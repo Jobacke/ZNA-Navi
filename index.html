@@ -484,8 +484,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.17.3';
-const APP_DATE = '2026-11-21';
+const APP_VERSION = '1.17.4';
+const APP_DATE = '2026-11-24';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -2121,6 +2121,8 @@ checkAppVersion();
 loadIls();
 starteIlsWache();
 if(!canStore) $('#storageWarn').hidden = false;
+// Aus dem Board: ?ansicht=leitstellen öffnet direkt die Leitstellen-Übersicht
+const startAnsicht = new URLSearchParams(location.search).get('ansicht');
 const qp = new URLSearchParams(location.search).get('q');
 if(qp){
   query = qp; $('#search').value = qp;
@@ -2130,6 +2132,10 @@ scheduleAddr();
 render();
 if(state.settings.autoSrv || !state.items.length) checkServer(false);
 locate(true); // Standort immer beim Start
+if(startAnsicht === 'leitstellen'){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  openIls(null);
+}
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible'){ state.settings.lastUse = Date.now(); save(); stoppeIlsWache(); return; }
   if(resetOnReturn) clearSearch();
