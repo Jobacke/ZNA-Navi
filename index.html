@@ -138,6 +138,9 @@
   .tile.missing .go{background:#555d75}
   .tile.addr .go{background:var(--addr)}
   .tile.waze .go{background:var(--wazego)}
+  .tile .side2{display:flex;gap:6px}
+  .tile .fill{width:30px;height:28px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;color:var(--muted)}
+  .tile .fill svg{width:16px;height:16px}
   .tile .save{width:30px;height:28px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;color:var(--muted);font-size:19px}
   .editing .tile .go{background:var(--panel2);border:1px solid var(--line)}
   .loading{color:var(--muted);font-size:14px;padding:6px 4px}
@@ -743,6 +746,23 @@ function navSearchUrl(q){
 }
 
 /* ---------- Adresssuche ---------- */
+// Vorschlag übernehmen: Straße ins Suchfeld, Cursor ans Ende – Hausnummer weitertippen. Ort wird bei der Suche still mitgegeben.
+let fillCtx = null;
+function fillSearch(r){
+  const s = $('#search');
+  const v = r.label.replace(/\s+\d+\s*[a-zA-Z]?$/, '') + ' ';
+  fillCtx = r.city ? { prefix: v.trim().toLowerCase(), city: r.city } : null;
+  s.value = v; query = v;
+  s.focus();
+  try{ s.setSelectionRange(v.length, v.length); }catch(e){}
+  scheduleAddr(); render(); $('#scroller').scrollTop = 0;
+}
+function withCtx(q){
+  if(!fillCtx) return q;
+  const l = q.toLowerCase();
+  if(!l.startsWith(fillCtx.prefix)){ fillCtx = null; return q; }
+  return l.includes(fillCtx.city.toLowerCase()) ? q : `${q}, ${fillCtx.city}`;
+}
 let addr = { q:'', status:'idle', results:[] };
 let addrTimer = null, addrCtrl = null;
 function scheduleAddr(){
@@ -767,7 +787,7 @@ async function runAddr(q){
     render(); return;
   }
   try{
-    const res = await geocode(q, ctrl.signal);
+    const res = await geocode(withCtx(q), ctrl.signal);
     if(ctrl.signal.aborted || query.trim() !== q) return;
     addr = { q, status:'done', results:res };
   }catch(e){
@@ -791,7 +811,7 @@ async function geocode(q, signal){
       const label = p.name || street || place || q;
       const sub = [p.name && street ? street : '', place].filter(Boolean).join(', ');
       const k = label + '|' + sub; if(seen.has(k)) continue; seen.add(k);
-      out.push({ label, sub, lat, lon });
+      out.push({ label, sub, lat, lon, city: p.city || p.town || p.village || '' });
     }
     if(out.length) return out;
   }catch(e){ if(e.name === 'AbortError') throw e; }
@@ -951,7 +971,7 @@ function render(){
       html += addr.results.map((r, idx) => tileHTML({ cls: ' addr', href: navUrl(r), attrs: `data-addr="${idx}"`, icon: ICON_ARROW, name: r.label,
         title: [r.label, r.sub].filter(Boolean).join(' – '),
         dist: pos ? fmtDist(haversine(pos, r)) : '', meta: r.sub ? `<span class="info">${esc(r.sub)}</span>` : '',
-        right: `<span class="save" role="button" data-save="${idx}" aria-label="Als Ziel speichern" title="Als Ziel speichern">☆</span>` })).join('');
+        right: `<span class="fill" role="button" data-fill="${idx}" aria-label="In Suchfeld übernehmen (z. B. für Hausnummer)" title="Übernehmen und weitertippen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L7 7M7 15V7h8"/></svg></span><span class="save" role="button" data-save="${idx}" aria-label="Als Ziel speichern" title="Als Ziel speichern">☆</span>` })).join('');
     }
     html += tileHTML({ cls: ' waze', href: navSearchUrl(query.trim()), icon: ICON_SEARCH, name: `In ${APPS[curApp()]} suchen`,
       meta: `<span class="info">„${esc(query.trim())}“ – falls oben nicht dabei</span>` });
@@ -971,8 +991,12 @@ let resetOnReturn = false;
 
 /* ---------- Interaktion Liste ---------- */
 function countUse(it){ it.uses = (it.uses||0) + 1; it.lastUsed = Date.now(); save(); }
+// Übernehmen-Knopf: Fokus im Suchfeld lassen, damit die Tastatur offen bleibt
+['pointerdown','mousedown'].forEach(ev => $('#list').addEventListener(ev, e => { if(e.target.closest('[data-fill]')) e.preventDefault(); }));
 $('#list').addEventListener('click', e => {
   const sv = e.target.closest('[data-save]');
+  const fl = e.target.closest('[data-fill]');
+  if(fl){ e.preventDefault(); e.stopPropagation(); const r = addr.results[+fl.dataset.fill]; if(r) fillSearch(r); return; }
   if(sv){ e.preventDefault(); e.stopPropagation(); const r = addr.results[+sv.dataset.save]; if(r) openEditor(null, { name:r.label, lat:r.lat, lon:r.lon, w3w:r.w3w||'', note:r.sub||'' }); return; }
   const a = e.target.closest('.tile'); if(!a) return;
   if(a.dataset.id){
