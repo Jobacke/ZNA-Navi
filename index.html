@@ -63,6 +63,12 @@
   .searchwrap{display:flex;gap:7px;margin-top:8px;min-width:0}
   .search{flex:1;min-width:0;padding:8.5px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);font-size:14.5px;outline:none;transition:border-color .15s,background .15s}
   .search:focus{border-color:rgba(51,204,255,.55);background:rgba(255,255,255,.08)}
+  /* Tastatur offen: Kopf schrumpfen und Höhe an den sichtbaren Bereich anpassen, damit die Vorschläge nicht verdeckt werden */
+  body.kbd{height:var(--vvh,100dvh)}
+  body.kbd .chipwrap,body.kbd .navsel,body.kbd .toolrow,body.kbd .status,body.kbd .banner{display:none!important}
+  body.kbd header{padding-top:calc(var(--sat) + 4px);padding-bottom:7px}
+  body.kbd .back{padding:8px;font-size:14px}
+  body.kbd #scroller{padding-bottom:12px}
 
   /* 1. Filterzeile: Alle Kategorien auf einen Blick mit individueller Farbcodierung (Leuchtpunkte) */
   .chipwrap{position:relative;margin-top:7px;min-width:0;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.085);border-radius:11px;padding:5px 6px}
@@ -484,7 +490,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.0.2';
 const APP_DATE = '2026-11-24';
 
 /* ---------- Speicher ---------- */
@@ -1081,7 +1087,17 @@ $('#chips').addEventListener('click', e => {
   box.addEventListener('contextmenu', e => { if(pend || drag) e.preventDefault(); });
   box.addEventListener('click', e => { if(blockClick){ e.stopPropagation(); e.preventDefault(); } }, true);
 })();
-$('#search').addEventListener('input', e => { query = e.target.value; scheduleAddr(); render(); });
+$('#search').addEventListener('input', e => { query = e.target.value; scheduleAddr(); render(); $('#scroller').scrollTop = 0; });
+/* Tastatur: Kopf kompakt + Liste endet über der Tastatur (sichtbarer Bereich = visualViewport) */
+function fitVV(){
+  const vv = window.visualViewport;
+  if(!vv || !document.body.classList.contains('kbd')){ document.documentElement.style.removeProperty('--vvh'); return; }
+  document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+  if(window.scrollY) window.scrollTo(0, 0);
+}
+$('#search').addEventListener('focus', () => { document.body.classList.add('kbd'); fitVV(); setTimeout(fitVV, 350); });
+$('#search').addEventListener('blur', () => { setTimeout(() => { if(document.activeElement !== $('#search')){ document.body.classList.remove('kbd'); fitVV(); } }, 120); });
+if(window.visualViewport){ visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); }
 $('#search').addEventListener('keydown', e => { if(e.key === 'Escape'){ e.preventDefault(); clearSearch(); $('#search').blur(); } });
 $('#searchForm').addEventListener('submit', e => {
   // Eingabetaste: ersten startbaren Treffer öffnen
