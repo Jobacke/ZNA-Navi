@@ -369,7 +369,7 @@
     <div class="ilsstat" id="vkStat" style="margin-top:12px"></div>
     <div class="vkfilt" id="vkFilt"></div>
     <div id="vkList"></div>
-    <div class="hint" style="margin-top:12px">Quellen: TomTom Traffic (live) · Landeshauptstadt München, Baustellen nächste 4 Wochen (dl-de/by-2.0). Angaben ohne Gewähr – vor Ort gilt die Beschilderung.</div>
+    <div class="hint" style="margin-top:12px">Quellen: HERE Traffic (live) · Landeshauptstadt München, Baustellen nächste 4 Wochen (dl-de/by-2.0). Angaben ohne Gewähr – vor Ort gilt die Beschilderung.</div>
   </div>
 </div>
 
@@ -406,15 +406,15 @@
     </div>
 
     <h3>Verkehrslage</h3>
-    <label for="ttKey">TomTom-Schlüssel</label>
-    <input class="field" id="ttKey" type="password" placeholder="Schlüssel von my.tomtom.com einfügen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="hereKey">HERE-API-Key</label>
+    <input class="field" id="hereKey" type="password" placeholder="API-Key von platform.here.com einfügen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <div class="row" style="margin-top:8px">
-      <button class="btn small" id="ttShow">Anzeigen</button>
-      <button class="btn small" id="ttTest">Schlüssel testen</button>
+      <button class="btn small" id="hereShow">Anzeigen</button>
+      <button class="btn small" id="hereTest">Schlüssel testen</button>
     </div>
-    <div class="hint" id="ttInfo"></div>
+    <div class="hint" id="hereInfo"></div>
     <div class="help" style="margin-top:8px">
-      Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von TomTom (kostenloser Schlüssel) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
+      Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von HERE (kostenloser API-Key, ca. 5.000 Abfragen/Monat frei; jedes Öffnen braucht 2) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
     </div>
 
     <h3>Blitzer.de PRO</h3>
@@ -563,7 +563,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const APP_DATE = '2026-11-30';
 
 /* ---------- Speicher ---------- */
@@ -1665,7 +1665,7 @@ function openSettings(){
   $('#blzGap').value = String(+blz().gap || 0);
   $('#blzState').textContent = blzStateText();
   $('#blzName').value = blz().name || '';
-  $('#ttKey').value = vkS().ttKey || ''; $('#ttKey').type = 'password'; $('#ttShow').textContent = 'Anzeigen'; $('#ttInfo').textContent = '';
+  $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = '';
   if(selGroups()[0]) $('#impGroup').value = selGroups()[0];
   $('#ovSet').classList.add('show');
 }
@@ -2217,12 +2217,10 @@ window.addEventListener('resize', fitHeader);
 window.addEventListener('orientationchange', () => setTimeout(fitHeader, 300));
 setTimeout(fitHeader, 500);
 
-/* ---------- Verkehrslage: TomTom live + Baustellen Stadt München ---------- */
+/* ---------- Verkehrslage: HERE live + Baustellen Stadt München ---------- */
 const VK_BOARD_KEY = 'zna_verkehr_v1';
 const VK_RADII = [1, 3, 5, 10, 20];
-const vkS = () => (state.settings.vk = { r:5, center:'pos', ttKey:'', filt:'all', addr:null, ...(state.settings.vk || {}) });
-const TT_CAT = { 0:['other','Meldung'], 1:['acc','Unfall'], 2:['haz','Nebel'], 3:['haz','Gefahr'], 4:['haz','Regen'], 5:['haz','Glätte'], 6:['jam','Stau'],
-  7:['works','Fahrstreifen gesperrt'], 8:['closed','Straße gesperrt'], 9:['works','Baustelle'], 10:['haz','Wind'], 11:['haz','Überflutung'], 14:['acc','Pannenfahrzeug'] };
+const vkS = () => (state.settings.vk = { r:5, center:'pos', hereKey:'', filt:'all', addr:null, ...(state.settings.vk || {}) });
 const VK_KIND = { closed:{ ico:'⛔', cls:'red' }, acc:{ ico:'💥', cls:'red' }, jam:{ ico:'🚗', cls:'orange' }, works:{ ico:'🚧', cls:'amber' }, haz:{ ico:'⚠️', cls:'amber' }, other:{ ico:'ℹ️', cls:'' } };
 const VK_FILT = [['all','Alle'], ['closed','Sperrungen'], ['jam','Staus'], ['works','Baustellen'], ['acc','Unfälle & Gefahren']];
 const vkFiltMatch = (f, k) => f === 'all' || f === k || (f === 'acc' && (k === 'acc' || k === 'haz' || k === 'other'));
@@ -2246,34 +2244,65 @@ const vkDay = d => d ? d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-d
 const vkTime = d => d ? d.toLocaleString('de-DE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
 function vkParseDe(t){ const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
 
-async function vkTomTom(c, r, signal, keyOverride){
-  const key = keyOverride || vkS().ttKey; if(!key) return null;
-  const fields = '{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,code,iconCategory},startTime,endTime,from,to,length,delay,roadNumbers,timeValidity}}}';
-  const u = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(key)}&bbox=${vkBBox(c, r).join(',')}&fields=${encodeURIComponent(fields)}&language=de-DE&timeValidityFilter=present,future`;
+const HERE_TYPE = { accident:['acc','Unfall'], congestion:['jam','Stau'], construction:['works','Baustelle'], disabledVehicle:['acc','Pannenfahrzeug'],
+  laneRestriction:['works','Fahrstreifen gesperrt'], roadClosure:['closed','Straße gesperrt'], roadHazard:['haz','Gefahr'], weather:['haz','Wetter'],
+  plannedEvent:['haz','Veranstaltung'], massTransit:['other','ÖPNV'], other:['other','Meldung'] };
+async function vkHereGet(path, params, signal){
+  const u = `https://data.traffic.hereapi.com/v7/${path}?${params}`;
   let res;
   try{ res = await fetch(u, { signal, cache:'no-store' }); }
-  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('TomTom nicht erreichbar (offline?)'); }
-  if(res.status === 401 || res.status === 403) throw new Error('TomTom-Schlüssel ungültig oder für diese Seite nicht freigegeben');
-  if(res.status === 429) throw new Error('TomTom-Abfragelimit erreicht – später nochmal');
-  if(!res.ok) throw new Error('TomTom-Fehler ' + res.status);
-  const d = await res.json();
-  return (d.incidents || []).map(inc => {
-    const p = inc.properties || {};
-    const [kind, lbl] = TT_CAT[p.iconCategory] || TT_CAT[0];
-    const near = vkNearest(c, inc.geometry);
-    const evs = (p.events || []).map(e => e.description).filter(Boolean);
-    const roads = (p.roadNumbers || []).join('/');
-    const fromTo = p.from && p.to && p.from !== p.to ? `${p.from} → ${p.to}` : (p.from || p.to || '');
-    const delayMin = p.delay ? Math.round(p.delay / 60) : 0;
-    const start = p.startTime ? new Date(p.startTime) : null, end = p.endTime ? new Date(p.endTime) : null;
-    const planned = p.timeValidity === 'future';
-    const sev = kind === 'jam' && p.magnitudeOfDelay >= 3 ? 'red' : null;
-    const sub = [roads, fromTo].filter(Boolean).join(' · ');
-    const meta = [delayMin ? `+${delayMin} min` : '', p.length >= 100 ? fmtDist(p.length) + ' lang' : '',
-      planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · ');
-    return { id:'tt:' + (p.id || Math.random()), src:'TomTom', kind, cls: sev, title: evs[0] || lbl, road: sub, meta, planned,
-      start, end, d: near.d, pt: near.pt, det: evs.slice(1), link:'' };
-  });
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('HERE nicht erreichbar (offline?)'); }
+  if(res.status === 401 || res.status === 403) throw new Error('HERE-Schlüssel ungültig oder für diese Seite nicht freigegeben');
+  if(res.status === 429) throw new Error('HERE-Abfragelimit erreicht – später nochmal');
+  if(!res.ok) throw Object.assign(new Error('HERE-Fehler ' + res.status), { status: res.status });
+  return res.json();
+}
+const hereGeom = loc => ({ coordinates: ((loc && loc.shape && loc.shape.links) || []).map(l => (l.points || []).map(p => [p.lng, p.lat])) });
+async function vkHere(c, r, signal, keyOverride){
+  const key = keyOverride || vkS().hereKey; if(!key) return null;
+  const inArea = `in=circle:${c.lat.toFixed(5)},${c.lon.toFixed(5)};r=${Math.round(r * 1000)}&locationReferencing=shape&apiKey=${encodeURIComponent(key)}`;
+  const [inc, flow] = await Promise.all([
+    vkHereGet('incidents', inArea + '&lang=de-DE', signal),
+    vkHereGet('flow', inArea + '&minJamFactor=7&functionalClasses=1,2,3,4', signal)
+      .catch(e => e.status === 400 ? vkHereGet('flow', inArea + '&minJamFactor=7', signal) : Promise.reject(e))
+  ]);
+  const now = Date.now(), out = [];
+  for(const x of (inc.results || [])){
+    const d = x.incidentDetails || {}, loc = x.location || {};
+    let [kind, lbl] = HERE_TYPE[d.type] || HERE_TYPE.other;
+    if(d.roadClosed) kind = 'closed';
+    const near = vkNearest(c, hereGeom(loc)); if(!near.pt) continue;
+    const start = d.startTime ? new Date(d.startTime) : null, end = d.endTime ? new Date(d.endTime) : null;
+    if(end && end.getTime() < now) continue;
+    const planned = !!(start && start.getTime() > now + 15 * 60000);
+    const typ = (d.typeDescription && d.typeDescription.value) || lbl;
+    const desc = (d.description && d.description.value) || '', sum = (d.summary && d.summary.value) || '';
+    const cls = d.criticality === 'critical' ? 'red' : (kind === 'jam' && d.criticality === 'major' ? 'orange' : null);
+    out.push({ id:'here:' + (d.id || out.length), src:'HERE', kind, cls, title: d.roadClosed ? 'Gesperrt' + (kind === 'closed' && d.type && d.type !== 'roadClosure' ? ' – ' + typ : '') : typ,
+      road: loc.description || '', meta: [loc.length >= 100 ? fmtDist(loc.length) + ' lang' : '', planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · '),
+      planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(Boolean))], link:'' });
+  }
+  // Staus aus dem Verkehrsfluss: gleiche Straße zusammenfassen
+  const jams = new Map();
+  for(const x of (flow.results || [])){
+    const f = x.currentFlow || {}, loc = x.location || {};
+    if(f.traversability === 'closed' || !(f.jamFactor >= 7) || !(loc.length >= 100)) continue;
+    const near = vkNearest(c, hereGeom(loc)); if(!near.pt) continue;
+    const sp = f.speed > 0.5 ? f.speed : 0.5, ff = f.freeFlow > sp ? f.freeFlow : sp;
+    const delay = loc.length / sp - loc.length / ff;
+    const k = loc.description || ('Abschnitt ' + near.pt.lat.toFixed(3) + ',' + near.pt.lon.toFixed(3));
+    const j = jams.get(k) || { road: loc.description || '', len: 0, delay: 0, jf: 0, d: Infinity, pt: null, kmh: [] };
+    j.len += loc.length; j.delay += delay; j.jf = Math.max(j.jf, f.jamFactor); j.kmh.push(Math.round(sp * 3.6));
+    if(near.d < j.d){ j.d = near.d; j.pt = near.pt; }
+    jams.set(k, j);
+  }
+  for(const [k, j] of jams){
+    const min = Math.round(j.delay / 60);
+    out.push({ id:'herejam:' + k, src:'HERE', kind:'jam', cls: j.jf >= 9 ? 'red' : 'orange', title: j.jf >= 9 ? 'Stau' : 'Stockender Verkehr', road: j.road,
+      meta: [min >= 1 ? `+${min} min` : '', fmtDist(j.len) + ' betroffen', `ca. ${Math.min(...j.kmh)} km/h`].filter(Boolean).join(' · '),
+      planned:false, start:null, end:null, d: j.d, pt: j.pt, det: [`Staufaktor ${j.jf.toFixed(1).replace('.', ',')} von 10 (aus dem aktuellen Verkehrsfluss)`], link:'' });
+  }
+  return out;
 }
 
 async function vkMuc(c, r, signal){
@@ -2325,9 +2354,9 @@ async function vkLoad(force){
   vkBusy = true; vkErr = ''; vkRender();
   try{
     const c = await vkCenterPt(), r = vkS().r;
-    const ck = [c.lat.toFixed(3), c.lon.toFixed(3), r, !!vkS().ttKey].join('|');
+    const ck = [c.lat.toFixed(3), c.lon.toFixed(3), r, !!vkS().hereKey].join('|');
     if(!force && vkCache && vkCache.k === ck && Date.now() - vkCache.res.t < 3 * 60000){ vkRes = { ...vkCache.res, c }; return; }
-    const [tt, muc] = await Promise.allSettled([vkTomTom(c, r, ac.signal), vkMuc(c, r, ac.signal)]);
+    const [tt, muc] = await Promise.allSettled([vkHere(c, r, ac.signal), vkMuc(c, r, ac.signal)]);
     if(ac.signal.aborted) return;
     const errs = [tt, muc].filter(x => x.status === 'rejected' && x.reason?.name !== 'AbortError').map(x => x.reason.message);
     const items = [...(tt.value || []), ...(muc.value || [])].filter(x => x.d <= r * 1000);
@@ -2358,7 +2387,7 @@ function vkItemHTML(x){
     const ll = `${x.pt.lat.toFixed(6)},${x.pt.lon.toFixed(6)}`;
     const maps = `https://maps.apple.com/?ll=${ll}&q=${encodeURIComponent(x.title + (x.road ? ' – ' + x.road : ''))}&z=17`;
     h += `<div class="vkdet">${x.det.map(t => `<p>${esc(t)}</p>`).join('')}
-      ${x.start && !x.planned ? `<p>Seit ${esc(x.src === 'TomTom' ? vkTime(x.start) : vkDay(x.start))}${x.end ? ' · voraussichtlich bis ' + esc(x.src === 'TomTom' ? vkTime(x.end) : vkDay(x.end)) : ''}</p>` : ''}
+      ${x.start && !x.planned ? `<p>Seit ${esc(x.src === 'HERE' ? vkTime(x.start) : vkDay(x.start))}${x.end ? ' · voraussichtlich bis ' + esc(x.src === 'HERE' ? vkTime(x.end) : vkDay(x.end)) : ''}</p>` : ''}
       <div class="row"><a class="btn small vkopen" href="${esc(maps)}" target="_blank" rel="noopener">Auf Karte zeigen</a>${x.link ? `<a class="btn small vkopen" href="${esc(x.link)}" target="_blank" rel="noopener">Mehr Infos</a>` : ''}</div></div>`;
   }
   return h;
@@ -2382,7 +2411,7 @@ function vkRender(){
   const stand = new Date(R.t).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
   st.innerHTML = `${all.length} Meldung${all.length === 1 ? '' : 'en'} im Umkreis ${R.r} km um ${esc(R.c.label)} · Stand ${stand}${vkBusy ? ' · lädt …' : ''} · <button type="button" id="vkReload">Aktualisieren</button>`;
   let h = R.errs.map(e => `<div class="ilsnote">${esc(e)}</div>`).join('');
-  if(!vkS().ttKey) h += `<div class="ilsnote">Ohne TomTom-Schlüssel siehst du nur die Münchner Baustellen. Für Staus, Sperrungen und Unfälle live: <button type="button" class="btn small" id="vkToSet" style="margin-top:6px">Schlüssel eintragen</button></div>`;
+  if(!vkS().hereKey) h += `<div class="ilsnote">Ohne HERE-Schlüssel siehst du nur die Münchner Baustellen. Für Staus, Sperrungen und Unfälle live: <button type="button" class="btn small" id="vkToSet" style="margin-top:6px">Schlüssel eintragen</button></div>`;
   if(now.length) h += `<div class="vksec">Aktuell</div>` + now.map(vkItemHTML).join('');
   if(later.length) h += `<div class="vksec">Geplant</div>` + later.map(vkItemHTML).join('');
   if(!list.length) h += `<div class="vkempty">Keine Meldungen im Umkreis ${R.r} km. 👍</div>`;
@@ -2426,7 +2455,7 @@ $('#vkFilt').onclick = e => {
 };
 $('#vkStat').onclick = e => { if(e.target.id === 'vkReload') vkLoad(true); };
 $('#vkList').onclick = e => {
-  if(e.target.id === 'vkToSet'){ openSettings(); setTimeout(() => $('#ttKey').scrollIntoView({ block:'center' }), 60); return; }
+  if(e.target.id === 'vkToSet'){ openSettings(); setTimeout(() => $('#hereKey').scrollIntoView({ block:'center' }), 60); return; }
   const a = e.target.closest('a.vkopen');
   if(a){ if(isInIframe()){ e.preventDefault(); try{ window.parent.postMessage({ type:'zna-open-url', url:a.href }, '*'); }catch(err){} } return; }
   const b = e.target.closest('[data-vk]'); if(!b) return;
@@ -2435,23 +2464,23 @@ $('#vkList').onclick = e => {
 /* Schlüssel: lokal + Board-Tresor (überlebt das Leeren des Speichers im Board) */
 function vkBoardSave(){
   if(window.parent === window) return;
-  try{ window.parent.postMessage({ type:'board-storage-set', key: VK_BOARD_KEY, value: JSON.stringify({ ttKey: vkS().ttKey || '' }) }, '*'); }catch(e){}
+  try{ window.parent.postMessage({ type:'board-storage-set', key: VK_BOARD_KEY, value: JSON.stringify({ hereKey: vkS().hereKey || '' }) }, '*'); }catch(e){}
 }
-function setTtKey(k){ vkS().ttKey = k; save(); vkCache = null; vkBoardSave(); }
+function setHereKey(k){ vkS().hereKey = k; save(); vkCache = null; vkBoardSave(); }
 if(window.parent !== window){
   window.addEventListener('message', e => {
     if(!e.data || e.data.type !== 'board-storage-value' || e.data.key !== VK_BOARD_KEY || !e.data.value) return;
-    try{ const d = JSON.parse(e.data.value); if(d.ttKey && !vkS().ttKey){ vkS().ttKey = d.ttKey; save(); } }catch(err){}
+    try{ const d = JSON.parse(e.data.value); if(d.hereKey && !vkS().hereKey){ vkS().hereKey = d.hereKey; save(); } }catch(err){}
   });
   try{ window.parent.postMessage({ type:'board-storage-get', key: VK_BOARD_KEY }, '*'); }catch(e){}
 }
-$('#ttKey').onchange = e => setTtKey(e.target.value.trim());
-$('#ttShow').onclick = () => { const i = $('#ttKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#ttShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
-$('#ttTest').onclick = async () => {
-  const k = $('#ttKey').value.trim(), info = $('#ttInfo');
+$('#hereKey').onchange = e => setHereKey(e.target.value.trim());
+$('#hereShow').onclick = () => { const i = $('#hereKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#hereShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
+$('#hereTest').onclick = async () => {
+  const k = $('#hereKey').value.trim(), info = $('#hereInfo');
   if(!k){ info.textContent = 'Erst den Schlüssel einfügen.'; return; }
-  setTtKey(k); info.textContent = 'Teste …';
-  try{ const r = await vkTomTom(MUC, 5, undefined, k); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
+  setHereKey(k); info.textContent = 'Teste …';
+  try{ const r = await vkHere(MUC, 5, undefined, k); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
   catch(e){ info.textContent = '✗ ' + e.message; }
 };
 
@@ -2504,7 +2533,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { vk: { vkTomTom, vkMuc, vkLoad, openVk, res: () => vkRes }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>
