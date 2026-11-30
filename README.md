@@ -21,6 +21,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.2.0 | 2026-11-30 | Siri-Kurzbefehl **„Route mit Here we go“** (`kurzbefehl/gen_route_here.py`): wie „Meine Route“, startet HERE WeGo; unbekannte Ziele per Adresssuche (Photon). `signieren.sh` signiert jetzt alle oder einen benannten Kurzbefehl |
 | 2.2.0 | 2026-11-30 | Neu: **HERE WeGo** als vierte Navi-App (here-route:// bzw. wego.here.com/g/… startet direkt die Zielführung); Navi-Auswahl zeigt bis 440 px Kurznamen |
 | 2.1.2 | 2026-11-30 | Verkehrslage: Zähler der HERE-Abfragen pro Monat (Einstellungen + Verkehrsansicht), Warnung ab 85 % des Anteils am Gratis-Kontingent (5.000/Monat, geteilt durch Anzahl Handys) |
 | 2.1.1 | 2026-11-30 | Verkehrslage: Live-Daten jetzt von **HERE** statt TomTom (Meldungen + Staus aus dem Verkehrsfluss, API-Key in den Einstellungen) |
