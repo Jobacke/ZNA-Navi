@@ -189,6 +189,39 @@
   .ilsdet h3{margin:6px 0 6px}
   .ilsdet ul{margin:0;padding-left:20px}.ilsdet li{margin:3px 0}
 
+  /* Verkehrslage */
+  .vkctl label{margin-top:8px}
+  .vkradii,.vkfilt{display:flex;gap:6px;flex-wrap:wrap}
+  .vkradii button,.vkfilt button{flex:1 1 auto;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:14px;cursor:pointer}
+  .vkradii button.on,.vkfilt button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .vkfilt{margin:2px 0 10px}
+  .vkradii{flex-wrap:nowrap}
+  .vkradii button{flex:1 1 0;min-width:0;padding:8px 4px;white-space:nowrap}
+  .toolrow #btnVk{flex:0 0 auto}
+  @media (max-width:380px){ .toolrow #btnVk span{display:none} .toolrow #btnVk{padding:6px 10px} }
+  .vkfilt button{flex:0 1 auto;font-size:13px;padding:6px 10px}
+  .vkaddr{display:grid;gap:6px;margin-top:8px}
+  .vkaddr[hidden]{display:none}
+  .vkaddr button{text-align:left}
+  .vksec{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 6px}
+  .vkit{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;
+    border:1px solid var(--line);border-left:5px solid var(--muted);background:var(--panel);color:var(--text);cursor:pointer;margin-bottom:8px;font:inherit}
+  .vkit.red{border-left-color:#e0283c}.vkit.orange{border-left-color:#ff7a1a}.vkit.amber{border-left-color:#f5a623}
+  .vkit.planned{border-left-style:dashed}
+  .vkit.open{border-radius:14px 14px 0 0;margin-bottom:0}
+  .vkico{font-size:19px;text-align:center;line-height:1}
+  .vkmain{min-width:0}
+  .vkmain b{font-size:15px}
+  .vkmain .rd{font-weight:600}
+  .vkmain small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .vkd{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
+  .vksrc{display:inline-block;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;color:var(--muted);vertical-align:1px}
+  .vkdet{margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--panel2);font-size:14px}
+  .vkdet p{margin:0 0 6px}
+  .vkdet .row{margin-top:8px}
+  .vkdet .row a{text-align:center;text-decoration:none;color:inherit}
+  .vkempty{padding:18px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
+
   .btn{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.ok{background:var(--ok);border-color:var(--ok);color:#04130b}
@@ -255,6 +288,7 @@
   </div>
   <div class="toolrow">
     <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
+    <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
     <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>Fahrt beenden</a>
   </div>
 </header>
@@ -315,6 +349,30 @@
   </div>
 </div>
 
+<!-- Verkehrslage -->
+<div class="ov" id="ovVk">
+  <div class="sheet">
+    <h2>Verkehrslage<button class="btn small" data-close>Schließen</button></h2>
+    <div class="vkctl">
+      <label for="vkCenter">Mittelpunkt</label>
+      <select class="field" id="vkCenter"></select>
+      <div class="vkaddr" id="vkAddrBox" hidden>
+        <form id="vkAddrForm" class="row" style="flex-wrap:nowrap" autocomplete="off">
+          <input class="field" id="vkAddr" type="search" enterkeyhint="search" placeholder="Adresse oder Ort" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="btn small" type="submit" style="flex:none">Suchen</button>
+        </form>
+        <div id="vkAddrRes" class="vkaddr"></div>
+      </div>
+      <label>Umkreis</label>
+      <div class="vkradii" id="vkRadii"></div>
+    </div>
+    <div class="ilsstat" id="vkStat" style="margin-top:12px"></div>
+    <div class="vkfilt" id="vkFilt"></div>
+    <div id="vkList"></div>
+    <div class="hint" style="margin-top:12px">Quellen: TomTom Traffic (live) · Landeshauptstadt München, Baustellen nächste 4 Wochen (dl-de/by-2.0). Angaben ohne Gewähr – vor Ort gilt die Beschilderung.</div>
+  </div>
+</div>
+
 <!-- Einstellungen -->
 <div class="ov" id="ovSet">
   <div class="sheet">
@@ -345,6 +403,18 @@
         <li>Einmal am iPhone mit entsperrtem Bildschirm starten und Standort sowie Zugriff auf <b>nominatim.openstreetmap.org</b> und <b>zna.vjbackhaus.de</b> mit „Immer erlauben“ freigeben</li>
       </ol>
       Siri liest Leitstelle und Kurzwahlen aus <code>leitstellen-index.json</code> – die App erneuert die Datei beim Hochladen jeder Leitstellen-Änderung. Änderst du <code>leitstellen.json</code> direkt auf GitHub, danach am Mac <code>python3 kurzbefehl/gen_kurzbefehl.py</code> ausführen.
+    </div>
+
+    <h3>Verkehrslage</h3>
+    <label for="ttKey">TomTom-Schlüssel</label>
+    <input class="field" id="ttKey" type="password" placeholder="Schlüssel von my.tomtom.com einfügen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" id="ttShow">Anzeigen</button>
+      <button class="btn small" id="ttTest">Schlüssel testen</button>
+    </div>
+    <div class="hint" id="ttInfo"></div>
+    <div class="help" style="margin-top:8px">
+      Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von TomTom (kostenloser Schlüssel) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
     </div>
 
     <h3>Blitzer.de PRO</h3>
@@ -493,8 +563,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.0.2';
-const APP_DATE = '2026-11-24';
+const APP_VERSION = '2.1.0';
+const APP_DATE = '2026-11-30';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -1595,6 +1665,7 @@ function openSettings(){
   $('#blzGap').value = String(+blz().gap || 0);
   $('#blzState').textContent = blzStateText();
   $('#blzName').value = blz().name || '';
+  $('#ttKey').value = vkS().ttKey || ''; $('#ttKey').type = 'password'; $('#ttShow').textContent = 'Anzeigen'; $('#ttInfo').textContent = '';
   if(selGroups()[0]) $('#impGroup').value = selGroups()[0];
   $('#ovSet').classList.add('show');
 }
@@ -2146,6 +2217,244 @@ window.addEventListener('resize', fitHeader);
 window.addEventListener('orientationchange', () => setTimeout(fitHeader, 300));
 setTimeout(fitHeader, 500);
 
+/* ---------- Verkehrslage: TomTom live + Baustellen Stadt München ---------- */
+const VK_BOARD_KEY = 'zna_verkehr_v1';
+const VK_RADII = [1, 3, 5, 10, 20];
+const vkS = () => (state.settings.vk = { r:5, center:'pos', ttKey:'', filt:'all', addr:null, ...(state.settings.vk || {}) });
+const TT_CAT = { 0:['other','Meldung'], 1:['acc','Unfall'], 2:['haz','Nebel'], 3:['haz','Gefahr'], 4:['haz','Regen'], 5:['haz','Glätte'], 6:['jam','Stau'],
+  7:['works','Fahrstreifen gesperrt'], 8:['closed','Straße gesperrt'], 9:['works','Baustelle'], 10:['haz','Wind'], 11:['haz','Überflutung'], 14:['acc','Pannenfahrzeug'] };
+const VK_KIND = { closed:{ ico:'⛔', cls:'red' }, acc:{ ico:'💥', cls:'red' }, jam:{ ico:'🚗', cls:'orange' }, works:{ ico:'🚧', cls:'amber' }, haz:{ ico:'⚠️', cls:'amber' }, other:{ ico:'ℹ️', cls:'' } };
+const VK_FILT = [['all','Alle'], ['closed','Sperrungen'], ['jam','Staus'], ['works','Baustellen'], ['acc','Unfälle & Gefahren']];
+const vkFiltMatch = (f, k) => f === 'all' || f === k || (f === 'acc' && (k === 'acc' || k === 'haz' || k === 'other'));
+let vkRes = null, vkBusy = false, vkErr = '', vkOpen = null, vkCache = null, vkAbort = null;
+
+function vkBBox(c, rKm){
+  const dLat = rKm / 111.32, dLon = rKm / (111.32 * Math.cos(c.lat * Math.PI / 180));
+  return [c.lon - dLon, c.lat - dLat, c.lon + dLon, c.lat + dLat].map(x => +x.toFixed(5));
+}
+function vkPts(g){
+  if(!g || !g.coordinates) return [];
+  const out = [], walk = a => { if(typeof a[0] === 'number') out.push({ lon:a[0], lat:a[1] }); else a.forEach(walk); };
+  walk(g.coordinates); return out;
+}
+function vkNearest(c, g){
+  let best = null, bd = Infinity;
+  for(const p of vkPts(g)){ const d = haversine(c, p); if(d < bd){ bd = d; best = p; } }
+  return { d: bd, pt: best };
+}
+const vkDay = d => d ? d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) : '';
+const vkTime = d => d ? d.toLocaleString('de-DE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+function vkParseDe(t){ const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+
+async function vkTomTom(c, r, signal, keyOverride){
+  const key = keyOverride || vkS().ttKey; if(!key) return null;
+  const fields = '{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,code,iconCategory},startTime,endTime,from,to,length,delay,roadNumbers,timeValidity}}}';
+  const u = `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(key)}&bbox=${vkBBox(c, r).join(',')}&fields=${encodeURIComponent(fields)}&language=de-DE&timeValidityFilter=present,future`;
+  let res;
+  try{ res = await fetch(u, { signal, cache:'no-store' }); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('TomTom nicht erreichbar (offline?)'); }
+  if(res.status === 401 || res.status === 403) throw new Error('TomTom-Schlüssel ungültig oder für diese Seite nicht freigegeben');
+  if(res.status === 429) throw new Error('TomTom-Abfragelimit erreicht – später nochmal');
+  if(!res.ok) throw new Error('TomTom-Fehler ' + res.status);
+  const d = await res.json();
+  return (d.incidents || []).map(inc => {
+    const p = inc.properties || {};
+    const [kind, lbl] = TT_CAT[p.iconCategory] || TT_CAT[0];
+    const near = vkNearest(c, inc.geometry);
+    const evs = (p.events || []).map(e => e.description).filter(Boolean);
+    const roads = (p.roadNumbers || []).join('/');
+    const fromTo = p.from && p.to && p.from !== p.to ? `${p.from} → ${p.to}` : (p.from || p.to || '');
+    const delayMin = p.delay ? Math.round(p.delay / 60) : 0;
+    const start = p.startTime ? new Date(p.startTime) : null, end = p.endTime ? new Date(p.endTime) : null;
+    const planned = p.timeValidity === 'future';
+    const sev = kind === 'jam' && p.magnitudeOfDelay >= 3 ? 'red' : null;
+    const sub = [roads, fromTo].filter(Boolean).join(' · ');
+    const meta = [delayMin ? `+${delayMin} min` : '', p.length >= 100 ? fmtDist(p.length) + ' lang' : '',
+      planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · ');
+    return { id:'tt:' + (p.id || Math.random()), src:'TomTom', kind, cls: sev, title: evs[0] || lbl, road: sub, meta, planned,
+      start, end, d: near.d, pt: near.pt, det: evs.slice(1), link:'' };
+  });
+}
+
+async function vkMuc(c, r, signal){
+  const b = vkBBox(c, r);
+  if(b[2] < 11.30 || b[0] > 11.80 || b[3] < 48.00 || b[1] > 48.27) return [];   // außerhalb Münchens: keine Stadtdaten
+  const cql = `art='Baumaßnahme' AND BBOX(shape,${b.join(',')},'EPSG:4326')`;
+  const u = 'https://geoportal.muenchen.de/geoserver/mor_wfs/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=mor_wfs:baustellen_opendata&outputFormat=application/json&srsName=EPSG:4326&cql_filter=' + encodeURIComponent(cql);
+  let res;
+  try{ res = await fetch(u, { signal }); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('Baustellen München nicht erreichbar'); }
+  if(!res.ok) throw new Error('Baustellen München: Fehler ' + res.status);
+  let d; try{ d = await res.json(); }catch(e){ throw new Error('Baustellen München: Antwort unlesbar'); }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const out = [];
+  for(const f of (d.features || [])){
+    const p = f.properties || {};
+    const ber = p.betroffene_bereiche || '', bee = p.beeintraechtigung || '', bes = p.beschreibung || '';
+    // nur, was den Autoverkehr betrifft (Fahrbahn, Sperrung, Spur weg …) – reine Gehweg-/Parkbucht-Baustellen weglassen
+    if(!/fahrbahn|\bfb\b|tunnel|fahrspur|stra(ß|ss)ensperr|einbahn|umleitung|halbseitig|vollsperr.*fahrbahn/i.test(ber + ' ' + bee)) continue;
+    const start = vkParseDe(p.beginn_datum_kombiniert), end = vkParseDe(p.ende_datum_kombiniert);
+    if(end && end < today) continue;
+    const near = vkNearest(c, f.geometry); if(!near.pt) continue;
+    const voll = /vollsperr|stra(ß|ss)ensperrung|komplett gesperrt|voll gesperrt/i.test(bee + ' ' + bes) && !/halbseitig/i.test(bee);
+    const planned = !!(start && start > today);
+    const link = ((p.weitere_info || '').match(/href="([^"]+)"/) || [])[1] || (/^https?:\/\//.test(p.weitere_info || '') ? p.weitere_info : '');
+    const art = bee.split(/,(?=[A-ZÄÖÜ])/).map(x => x.trim()).filter(Boolean);
+    out.push({ id:'muc:' + (p.fachliche_id || (p.strasse_hausnr + '|' + p.beginn_datum_kombiniert + '|' + near.pt.lat.toFixed(4))), src:'Stadt München',
+      kind: voll ? 'closed' : 'works', cls:null, title: voll ? 'Vollsperrung' : 'Baustelle', road: p.strasse_hausnr || '',
+      meta: [art[0] && art[0].length < 60 && !(voll && /^vollsperr/i.test(art[0])) ? art[0] : '', planned ? `geplant ${vkDay(start)} – ${vkDay(end)}` : (end ? 'bis ' + vkDay(end) : '')].filter(Boolean).join(' · '),
+      planned, start, end, d: near.d, pt: near.pt, det: [bes, art.length > 1 || (art[0] || '').length >= 60 ? art.join(' · ') : ''].filter(Boolean), link });
+  }
+  return out;
+}
+
+async function vkCenterPt(){
+  const s = vkS();
+  if(s.center.startsWith('item:')){
+    const it = state.items.find(i => i.id === s.center.slice(5));
+    if(it && hasCoords(it)) return { lat:it.lat, lon:it.lon, label:it.name };
+  }
+  if(s.center === 'addr' && s.addr) return { ...s.addr };
+  if(!pos || Date.now() - (pos.t || 0) > 120000) await locate(true);
+  if(!pos) throw new Error('Standort nicht verfügbar – oben ein Ziel oder eine Adresse wählen');
+  return { lat:pos.lat, lon:pos.lon, label:'deinen Standort' };
+}
+async function vkLoad(force){
+  if(vkAbort) vkAbort.abort();
+  const ac = vkAbort = new AbortController();
+  vkBusy = true; vkErr = ''; vkRender();
+  try{
+    const c = await vkCenterPt(), r = vkS().r;
+    const ck = [c.lat.toFixed(3), c.lon.toFixed(3), r, !!vkS().ttKey].join('|');
+    if(!force && vkCache && vkCache.k === ck && Date.now() - vkCache.res.t < 3 * 60000){ vkRes = { ...vkCache.res, c }; return; }
+    const [tt, muc] = await Promise.allSettled([vkTomTom(c, r, ac.signal), vkMuc(c, r, ac.signal)]);
+    if(ac.signal.aborted) return;
+    const errs = [tt, muc].filter(x => x.status === 'rejected' && x.reason?.name !== 'AbortError').map(x => x.reason.message);
+    const items = [...(tt.value || []), ...(muc.value || [])].filter(x => x.d <= r * 1000);
+    vkRes = { c, r, items, t: Date.now(), errs, ttOn: tt.status === 'fulfilled' && tt.value !== null, mucN: (muc.value || []).length };
+    vkCache = { k: ck, res: vkRes };
+  }catch(e){ if(e.name !== 'AbortError'){ vkErr = e.message; vkRes = null; } }
+  finally{ if(vkAbort === ac){ vkBusy = false; vkRender(); } }
+}
+function vkCenterOptions(){
+  const s = vkS(), gs = groups();
+  let h = '<option value="pos">📍 Mein Standort</option>';
+  if(s.addr) h += `<option value="addr">🔎 ${esc(s.addr.label)}</option>`;
+  for(const g of gs){
+    const its = state.items.filter(i => (i.group || 'ZNA') === g && hasCoords(i)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    if(its.length) h += `<optgroup label="${esc(g)}">` + its.map(i => `<option value="item:${esc(i.id)}">${esc(i.name)}</option>`).join('') + '</optgroup>';
+  }
+  h += '<option value="addr:new">🔎 Adresse eingeben …</option>';
+  const sel = $('#vkCenter'); sel.innerHTML = h;
+  sel.value = [...sel.options].some(o => o.value === s.center) ? s.center : 'pos';
+}
+function vkItemHTML(x){
+  const k = VK_KIND[x.kind] || VK_KIND.other, open = vkOpen === x.id;
+  let h = `<button type="button" class="vkit ${x.cls || k.cls}${x.planned ? ' planned' : ''}${open ? ' open' : ''}" data-vk="${esc(x.id)}">
+    <span class="vkico" aria-hidden="true">${k.ico}</span>
+    <span class="vkmain"><b>${esc(x.title)}</b>${x.road ? ` · <span class="rd">${esc(x.road)}</span>` : ''}<small>${esc(x.meta)}${x.meta ? ' ' : ''}<span class="vksrc">${esc(x.src)}</span></small></span>
+    <span class="vkd">${fmtDist(x.d)}</span></button>`;
+  if(open){
+    const ll = `${x.pt.lat.toFixed(6)},${x.pt.lon.toFixed(6)}`;
+    const maps = `https://maps.apple.com/?ll=${ll}&q=${encodeURIComponent(x.title + (x.road ? ' – ' + x.road : ''))}&z=17`;
+    h += `<div class="vkdet">${x.det.map(t => `<p>${esc(t)}</p>`).join('')}
+      ${x.start && !x.planned ? `<p>Seit ${esc(x.src === 'TomTom' ? vkTime(x.start) : vkDay(x.start))}${x.end ? ' · voraussichtlich bis ' + esc(x.src === 'TomTom' ? vkTime(x.end) : vkDay(x.end)) : ''}</p>` : ''}
+      <div class="row"><a class="btn small vkopen" href="${esc(maps)}" target="_blank" rel="noopener">Auf Karte zeigen</a>${x.link ? `<a class="btn small vkopen" href="${esc(x.link)}" target="_blank" rel="noopener">Mehr Infos</a>` : ''}</div></div>`;
+  }
+  return h;
+}
+function vkRender(){
+  if(!$('#ovVk').classList.contains('show')) return;
+  const s = vkS();
+  $('#vkRadii').innerHTML = VK_RADII.map(r => `<button type="button" data-r="${r}" class="${r === s.r ? 'on' : ''}">${r} km</button>`).join('');
+  $('#vkAddrBox').hidden = !(s.center === 'addr:new' || $('#vkCenter').value === 'addr:new');
+  const st = $('#vkStat'), L = $('#vkList'), F = $('#vkFilt');
+  if(vkBusy && !vkRes){ st.textContent = 'Lade Verkehrslage …'; L.innerHTML = ''; F.innerHTML = ''; return; }
+  if(vkErr){ st.textContent = ''; F.innerHTML = ''; L.innerHTML = `<div class="ilsnote">${esc(vkErr)}</div>`; return; }
+  if(!vkRes){ st.textContent = ''; L.innerHTML = ''; F.innerHTML = ''; return; }
+  const R = vkRes, all = R.items;
+  const cnt = k => all.filter(x => vkFiltMatch(k, x.kind)).length;
+  F.innerHTML = VK_FILT.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-f="${k}" class="${s.filt === k ? 'on' : ''}">${t} ${cnt(k)}</button>`).join('');
+  const f = VK_FILT.some(([k]) => k === s.filt) && (s.filt === 'all' || cnt(s.filt)) ? s.filt : 'all';
+  const list = all.filter(x => vkFiltMatch(f, x.kind));
+  const now = list.filter(x => !x.planned).sort((a, b) => a.d - b.d);
+  const later = list.filter(x => x.planned).sort((a, b) => (a.start || 0) - (b.start || 0) || a.d - b.d);
+  const stand = new Date(R.t).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+  st.innerHTML = `${all.length} Meldung${all.length === 1 ? '' : 'en'} im Umkreis ${R.r} km um ${esc(R.c.label)} · Stand ${stand}${vkBusy ? ' · lädt …' : ''} · <button type="button" id="vkReload">Aktualisieren</button>`;
+  let h = R.errs.map(e => `<div class="ilsnote">${esc(e)}</div>`).join('');
+  if(!vkS().ttKey) h += `<div class="ilsnote">Ohne TomTom-Schlüssel siehst du nur die Münchner Baustellen. Für Staus, Sperrungen und Unfälle live: <button type="button" class="btn small" id="vkToSet" style="margin-top:6px">Schlüssel eintragen</button></div>`;
+  if(now.length) h += `<div class="vksec">Aktuell</div>` + now.map(vkItemHTML).join('');
+  if(later.length) h += `<div class="vksec">Geplant</div>` + later.map(vkItemHTML).join('');
+  if(!list.length) h += `<div class="vkempty">Keine Meldungen im Umkreis ${R.r} km. 👍</div>`;
+  L.innerHTML = h;
+}
+function openVk(){
+  closeAll();
+  vkCenterOptions();
+  $('#ovVk').classList.add('show'); $('#ovVk .sheet').scrollTop = 0;
+  vkRender(); vkLoad(false);
+}
+$('#btnVk').onclick = openVk;
+$('#vkCenter').onchange = e => {
+  const v = e.target.value, s = vkS();
+  if(v === 'addr:new'){ $('#vkAddrBox').hidden = false; $('#vkAddrRes').innerHTML = ''; setTimeout(() => $('#vkAddr').focus(), 50); return; }
+  s.center = v; save(); vkOpen = null; vkRender(); vkLoad(false);
+};
+$('#vkAddrForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#vkAddr').value.trim(); if(!q) return;
+  const box = $('#vkAddrRes'); box.innerHTML = '<div class="hint">Suche …</div>';
+  try{
+    const res = await geocode(q);
+    box.innerHTML = res.length ? res.slice(0, 5).map((r, i) => `<button type="button" class="btn small" data-ai="${i}">${esc(r.label)}${r.sub ? `<br><span class="hint">${esc(r.sub)}</span>` : ''}</button>`).join('') : '<div class="hint">Nichts gefunden</div>';
+    box.onclick = ev => {
+      const b = ev.target.closest('[data-ai]'); if(!b) return;
+      const r = res[+b.dataset.ai], s = vkS();
+      s.addr = { label: r.label, lat: r.lat, lon: r.lon }; s.center = 'addr'; save();
+      $('#vkAddrBox').hidden = true; $('#vkAddr').value = ''; box.innerHTML = '';
+      vkCenterOptions(); vkOpen = null; vkLoad(false);
+    };
+  }catch(err){ box.innerHTML = '<div class="hint">Adresssuche gerade nicht erreichbar</div>'; }
+};
+$('#vkRadii').onclick = e => {
+  const b = e.target.closest('[data-r]'); if(!b) return;
+  vkS().r = +b.dataset.r; save(); vkOpen = null; vkLoad(false);
+};
+$('#vkFilt').onclick = e => {
+  const b = e.target.closest('[data-f]'); if(!b) return;
+  vkS().filt = b.dataset.f; save(); vkRender();
+};
+$('#vkStat').onclick = e => { if(e.target.id === 'vkReload') vkLoad(true); };
+$('#vkList').onclick = e => {
+  if(e.target.id === 'vkToSet'){ openSettings(); setTimeout(() => $('#ttKey').scrollIntoView({ block:'center' }), 60); return; }
+  const a = e.target.closest('a.vkopen');
+  if(a){ if(isInIframe()){ e.preventDefault(); try{ window.parent.postMessage({ type:'zna-open-url', url:a.href }, '*'); }catch(err){} } return; }
+  const b = e.target.closest('[data-vk]'); if(!b) return;
+  vkOpen = vkOpen === b.dataset.vk ? null : b.dataset.vk; vkRender();
+};
+/* Schlüssel: lokal + Board-Tresor (überlebt das Leeren des Speichers im Board) */
+function vkBoardSave(){
+  if(window.parent === window) return;
+  try{ window.parent.postMessage({ type:'board-storage-set', key: VK_BOARD_KEY, value: JSON.stringify({ ttKey: vkS().ttKey || '' }) }, '*'); }catch(e){}
+}
+function setTtKey(k){ vkS().ttKey = k; save(); vkCache = null; vkBoardSave(); }
+if(window.parent !== window){
+  window.addEventListener('message', e => {
+    if(!e.data || e.data.type !== 'board-storage-value' || e.data.key !== VK_BOARD_KEY || !e.data.value) return;
+    try{ const d = JSON.parse(e.data.value); if(d.ttKey && !vkS().ttKey){ vkS().ttKey = d.ttKey; save(); } }catch(err){}
+  });
+  try{ window.parent.postMessage({ type:'board-storage-get', key: VK_BOARD_KEY }, '*'); }catch(e){}
+}
+$('#ttKey').onchange = e => setTtKey(e.target.value.trim());
+$('#ttShow').onclick = () => { const i = $('#ttKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#ttShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
+$('#ttTest').onclick = async () => {
+  const k = $('#ttKey').value.trim(), info = $('#ttInfo');
+  if(!k){ info.textContent = 'Erst den Schlüssel einfügen.'; return; }
+  setTtKey(k); info.textContent = 'Teste …';
+  try{ const r = await vkTomTom(MUC, 5, undefined, k); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
+  catch(e){ info.textContent = '✗ ' + e.message; }
+};
+
 /* ---------- Start ---------- */
 load();
 if(window.parent !== window){
@@ -2172,6 +2481,10 @@ scheduleAddr();
 render();
 if(state.settings.autoSrv || !state.items.length) checkServer(false);
 locate(true); // Standort immer beim Start
+if(startAnsicht === 'verkehr'){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  openVk();
+}
 if(startAnsicht === 'leitstellen'){
   try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
   openIls(null);
@@ -2185,12 +2498,13 @@ document.addEventListener('visibilitychange', () => {
   checkAppVersion();
   loadIls(); starteIlsWache();
   if($('#ovIls').classList.contains('show')) ilsRefresh(false);
+  if($('#ovVk').classList.contains('show')) vkLoad(false);
 });
 if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { vk: { vkTomTom, vkMuc, vkLoad, openVk, res: () => vkRes }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>
