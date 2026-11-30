@@ -95,7 +95,7 @@
   .navsel{display:flex;min-width:0;margin-top:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:2.5px;gap:2.5px}
   .navsel button{flex:1 1 0;min-width:0;border:0;background:transparent;color:#8c9bb8;padding:5px 4px;border-radius:7px;font-weight:600;font-size:clamp(11.5px,3.3vw,13px);line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,color .16s,box-shadow .16s}
   .navsel .sm{display:none}
-  @media (max-width:360px){ .navsel .lg{display:none} .navsel .sm{display:inline} .navsel button .op{margin-left:3px} }
+  @media (max-width:440px){ .navsel .lg{display:none} .navsel .sm{display:inline} .navsel button .op{margin-left:3px} }
   .navsel button.on{background:linear-gradient(135deg,rgba(51,204,255,.22),rgba(31,111,235,.26));color:#eef8ff;box-shadow:inset 0 0 0 1px rgba(51,204,255,.46),0 1px 8px rgba(51,204,255,.15)}
   .navsel button .op{display:none;margin-left:4px;font-size:11.5px;color:#7ee0ff}
   .navsel button.on .op{display:inline}
@@ -285,7 +285,7 @@
   <div class="michint" id="micHint" hidden></div>
   <div class="chipwrap"><div class="chips" id="chips"></div></div>
   <div class="navsel" id="navSel" aria-label="Navigations-App">
-    <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button>
+    <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
   </div>
   <div class="toolrow">
     <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
@@ -430,7 +430,7 @@
       <option value="30">Nach 30 Minuten Pause</option>
       <option value="180">Nach 3 Stunden Pause</option>
     </select>
-    <div class="hint">Die Rückkehr aus Waze, Google Maps, Apple Karten oder Blitzer.de zählt nie als neues Öffnen. <span id="blzState"></span></div>
+    <div class="hint">Die Rückkehr aus Waze, Google Maps, Apple Karten, HERE WeGo oder Blitzer.de zählt nie als neues Öffnen. <span id="blzState"></span></div>
     <div class="help" style="margin-top:8px">
       Einmal einrichten (Blitzer.de hat keinen direkten Link, daher über einen Kurzbefehl):
       <ol>
@@ -473,10 +473,10 @@
     <div class="hint" id="ghInfo"></div>
 
     <h3>App-Start</h3>
-    <label for="setLink">Linkart (gilt für Waze, Google Maps, Apple Karten)</label>
+    <label for="setLink">Linkart (gilt für Waze, Google Maps, Apple Karten, HERE WeGo)</label>
     <select class="field" id="setLink">
       <option value="auto">Automatisch (empfohlen)</option>
-      <option value="scheme">Direkt per App-Schema (waze://, comgooglemaps://, maps://)</option>
+      <option value="scheme">Direkt per App-Schema (waze://, comgooglemaps://, maps://, here-route://)</option>
       <option value="universal">Universal-Link (https://…)</option>
     </select>
     <div class="hint">Öffnet sich statt der Navi-App eine Webseite, die andere Variante wählen.</div>
@@ -568,7 +568,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.1.2';
+const APP_VERSION = '2.2.0';
 const APP_DATE = '2026-11-30';
 
 /* ---------- Speicher ---------- */
@@ -589,7 +589,7 @@ function applyBoardFilter(raw){
       state.settings.group = state.settings.sel.length === 1 ? state.settings.sel[0] : '__all';
       changed = true;
     }
-    if(d.navApp && ['waze','gmaps','apple'].includes(d.navApp)){
+    if(d.navApp && ['waze','gmaps','apple','here'].includes(d.navApp)){
       state.settings.navApp = d.navApp;
       changed = true;
     }
@@ -792,7 +792,7 @@ async function locate(silent){
 }
 
 /* ---------- Navi-Apps ---------- */
-const APPS = { waze:'Waze', gmaps:'Google Maps', apple:'Apple Karten' };
+const APPS = { waze:'Waze', gmaps:'Google Maps', apple:'Apple Karten', here:'HERE WeGo' };
 const isAndroid = /Android/i.test(navigator.userAgent);
 const curApp = () => APPS[state.settings.navApp] ? state.settings.navApp : 'waze';
 const isInIframe = () => { try { return window.self !== window.top; } catch (e) { return true; } };
@@ -804,12 +804,17 @@ function navUrl(it, force, appOverride){
   if(app === 'gmaps') return sch ? `comgooglemaps://?daddr=${lat},${lon}&directionsmode=driving`
     : `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lon}&travelmode=driving&dir_action=navigate`;
   if(app === 'apple') return sch ? `maps://?daddr=${lat},${lon}&dirflg=d` : `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d`;
+  if(app === 'here'){
+    const t = encodeURIComponent(String(it.name || it.label || 'Ziel').replace(/[\/,]/g, ' ').trim());
+    return sch ? `here-route://mylocation/${lat},${lon},${t}?ref=zna-navi&m=d` : `https://wego.here.com/g/mylocation/${lat},${lon},${t}?m=d`;
+  }
   return sch ? `waze://?ll=${lat},${lon}&navigate=yes` : `https://waze.com/ul?ll=${lat}%2C${lon}&navigate=yes&utm_source=zna-navi`;
 }
 function appOpenUrl(app){
   const sch = linkMode() === 'scheme' && !(isAndroid && app !== 'waze');
   if(app === 'gmaps') return sch ? 'comgooglemaps://' : 'https://www.google.com/maps/';
   if(app === 'apple') return sch ? 'maps://' : 'https://maps.apple.com/';
+  if(app === 'here') return sch ? 'here-route://' : 'https://wego.here.com/';
   return sch ? 'waze://' : 'https://waze.com/ul?utm_source=zna-navi';
 }
 function navSearchUrl(q){
@@ -817,6 +822,7 @@ function navSearchUrl(q){
   const sch = linkMode() === 'scheme' && !(isAndroid && app !== 'waze');
   if(app === 'gmaps') return sch ? `comgooglemaps://?q=${e}` : `https://www.google.com/maps/search/?api=1&query=${e}`;
   if(app === 'apple') return sch ? `maps://?q=${e}` : `https://maps.apple.com/?q=${e}`;
+  if(app === 'here') return `https://wego.here.com/search/${e}`;
   return sch ? `waze://?q=${e}` : `https://waze.com/ul?q=${e}&utm_source=zna-navi`;
 }
 
