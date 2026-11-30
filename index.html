@@ -220,6 +220,7 @@
   .vkdet p{margin:0 0 6px}
   .vkdet .row{margin-top:8px}
   .vkdet .row a{text-align:center;text-decoration:none;color:inherit}
+  .vkuse.warn{color:var(--warntext);background:var(--warnbg);padding:8px 10px;border-radius:10px;font-weight:600}
   .vkempty{padding:18px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
 
   .btn{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
@@ -369,6 +370,7 @@
     <div class="ilsstat" id="vkStat" style="margin-top:12px"></div>
     <div class="vkfilt" id="vkFilt"></div>
     <div id="vkList"></div>
+    <div class="hint vkuse" id="vkUse" style="margin-top:10px"></div>
     <div class="hint" style="margin-top:12px">Quellen: HERE Traffic (live) · Landeshauptstadt München, Baustellen nächste 4 Wochen (dl-de/by-2.0). Angaben ohne Gewähr – vor Ort gilt die Beschilderung.</div>
   </div>
 </div>
@@ -413,6 +415,9 @@
       <button class="btn small" id="hereTest">Schlüssel testen</button>
     </div>
     <div class="hint" id="hereInfo"></div>
+    <label for="hereDev">Handys mit diesem Schlüssel</label>
+    <select class="field" id="hereDev"><option value="1">1 – nur dieses</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+    <div class="hint vkuse" id="hereUse"></div>
     <div class="help" style="margin-top:8px">
       Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von HERE (kostenloser API-Key, ca. 5.000 Abfragen/Monat frei; jedes Öffnen braucht 2) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
     </div>
@@ -563,7 +568,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.1.2';
 const APP_DATE = '2026-11-30';
 
 /* ---------- Speicher ---------- */
@@ -1665,7 +1670,7 @@ function openSettings(){
   $('#blzGap').value = String(+blz().gap || 0);
   $('#blzState').textContent = blzStateText();
   $('#blzName').value = blz().name || '';
-  $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = '';
+  $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = ''; $('#hereDev').value = String(+vkS().devices || 2); vkUpdUse();
   if(selGroups()[0]) $('#impGroup').value = selGroups()[0];
   $('#ovSet').classList.add('show');
 }
@@ -2252,10 +2257,37 @@ async function vkHereGet(path, params, signal){
   let res;
   try{ res = await fetch(u, { signal, cache:'no-store' }); }
   catch(e){ if(e.name === 'AbortError') throw e; throw new Error('HERE nicht erreichbar (offline?)'); }
+  vkCount();
   if(res.status === 401 || res.status === 403) throw new Error('HERE-Schlüssel ungültig oder für diese Seite nicht freigegeben');
   if(res.status === 429) throw new Error('HERE-Abfragelimit erreicht – später nochmal');
   if(!res.ok) throw Object.assign(new Error('HERE-Fehler ' + res.status), { status: res.status });
   return res.json();
+}
+/* Abfragezähler (pro Handy und Monat) – HERE: 5.000 Traffic-Abfragen/Monat frei, geteilt von allen Handys mit diesem Schlüssel */
+const VK_FREE = 5000, VK_WARN = 0.85;
+function vkUse(){
+  const m = new Date().toISOString().slice(0, 7);
+  let u = state.settings.vkUse;
+  if(!u || u.m !== m) u = state.settings.vkUse = { m, n:0, warned:false };
+  return u;
+}
+const vkShare = () => Math.floor(VK_FREE / Math.max(1, +vkS().devices || 2));
+const vkMonth = () => new Date().toLocaleDateString('de-DE', { month:'long' });
+const vkOver = () => vkUse().n >= vkShare() * VK_WARN;
+function vkCount(){
+  const u = vkUse(); u.n++;
+  if(!u.warned && vkOver()){ u.warned = true; setTimeout(() => toast(`Achtung: ${Math.floor(u.n / vkShare() * 100)} % der HERE-Abfragen für ${vkMonth()} verbraucht`, 4500), 300); }
+  save();
+}
+function vkUseText(){
+  const u = vkUse(), sh = vkShare(), dev = Math.max(1, +vkS().devices || 2);
+  return `HERE-Abfragen im ${vkMonth()} (dieses Handy): ${u.n.toLocaleString('de-DE')} von ${sh.toLocaleString('de-DE')} (${Math.floor(u.n / sh * 100)} %)` +
+    (dev > 1 ? ` · Anteil am Gratis-Kontingent von ${VK_FREE.toLocaleString('de-DE')}, geteilt mit ${dev - 1 === 1 ? 'dem zweiten Handy' : (dev - 1) + ' weiteren Handys'}` : '');
+}
+function vkUpdUse(){
+  const t = vkUseText();
+  const a = $('#vkUse'); if(a){ a.textContent = t; a.classList.toggle('warn', vkOver()); }
+  const b = $('#hereUse'); if(b){ b.textContent = t; b.classList.toggle('warn', vkOver()); }
 }
 const hereGeom = loc => ({ coordinates: ((loc && loc.shape && loc.shape.links) || []).map(l => (l.points || []).map(p => [p.lng, p.lat])) });
 async function vkHere(c, r, signal, keyOverride){
@@ -2411,11 +2443,13 @@ function vkRender(){
   const stand = new Date(R.t).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
   st.innerHTML = `${all.length} Meldung${all.length === 1 ? '' : 'en'} im Umkreis ${R.r} km um ${esc(R.c.label)} · Stand ${stand}${vkBusy ? ' · lädt …' : ''} · <button type="button" id="vkReload">Aktualisieren</button>`;
   let h = R.errs.map(e => `<div class="ilsnote">${esc(e)}</div>`).join('');
+  if(vkS().hereKey && vkOver()) h += `<div class="ilsnote">⚠️ ${Math.floor(vkUse().n / vkShare() * 100)} % der HERE-Abfragen für ${esc(vkMonth())} verbraucht. Darüber kostet es ca. 2,20 € je 1.000 Abfragen.</div>`;
   if(!vkS().hereKey) h += `<div class="ilsnote">Ohne HERE-Schlüssel siehst du nur die Münchner Baustellen. Für Staus, Sperrungen und Unfälle live: <button type="button" class="btn small" id="vkToSet" style="margin-top:6px">Schlüssel eintragen</button></div>`;
   if(now.length) h += `<div class="vksec">Aktuell</div>` + now.map(vkItemHTML).join('');
   if(later.length) h += `<div class="vksec">Geplant</div>` + later.map(vkItemHTML).join('');
   if(!list.length) h += `<div class="vkempty">Keine Meldungen im Umkreis ${R.r} km. 👍</div>`;
   L.innerHTML = h;
+  vkUpdUse();
 }
 function openVk(){
   closeAll();
@@ -2475,12 +2509,13 @@ if(window.parent !== window){
   try{ window.parent.postMessage({ type:'board-storage-get', key: VK_BOARD_KEY }, '*'); }catch(e){}
 }
 $('#hereKey').onchange = e => setHereKey(e.target.value.trim());
+$('#hereDev').onchange = e => { vkS().devices = +e.target.value; const u = vkUse(); if(!vkOver()) u.warned = false; save(); vkUpdUse(); };
 $('#hereShow').onclick = () => { const i = $('#hereKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#hereShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
 $('#hereTest').onclick = async () => {
   const k = $('#hereKey').value.trim(), info = $('#hereInfo');
   if(!k){ info.textContent = 'Erst den Schlüssel einfügen.'; return; }
   setHereKey(k); info.textContent = 'Teste …';
-  try{ const r = await vkHere(MUC, 5, undefined, k); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
+  try{ const r = await vkHere(MUC, 5, undefined, k); vkUpdUse(); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
   catch(e){ info.textContent = '✗ ' + e.message; }
 };
 
