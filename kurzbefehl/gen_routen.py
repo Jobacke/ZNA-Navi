@@ -91,7 +91,7 @@ def nav_url(uid, link, ll_parts, name_tok):
 def build(link):
     (u_ask, u_case, u_clean, u_enc, u_get, u_idx, u_val, u_ll, u_url,
      u_geo, u_feat, u_first, u_coord, u_lon, u_lat, u_url2,
-     u_nm, u_st, u_hn, u_ct, u_say, u_say2) = (U() for _ in range(22))
+     u_nm, u_st, u_hn, u_ct, u_say, u_say2, u_lat2, u_lon2) = (U() for _ in range(24))
     G1, G2 = U(), U()
     u_adr = [U() for _ in REGELN]
 
@@ -131,6 +131,9 @@ def build(link):
         if_has_value(G2, u_coord, "Dictionary Value"),
         act("getitemfromlist", UUID=u_lon, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="First Item"),
         act("getitemfromlist", UUID=u_lat, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="Last Item"),
+        # Kurzbefehle schreibt Zahlen mit deutschem Dezimalkomma („48,1354“) – für die Links Punkt erzwingen
+        replace(u_lat2, out(u_lat, "Item from List"), ",", ".", False),
+        replace(u_lon2, out(u_lon, "Item from List"), ",", ".", False),
         # gefundenes Ziel ansagen, damit ein falscher Treffer sofort auffällt
         act("getvalueforkey", UUID=u_nm, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
             WFDictionaryKey="properties.name"),
@@ -144,7 +147,7 @@ def build(link):
                                                          out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
         replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
         act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
-        nav_url(u_url2, link, [out(u_lat, "Item from List"), ",", out(u_lon, "Item from List")], out(u_enc, "URL Encoded Text")),
+        nav_url(u_url2, link, [out(u_lat2, "Updated Text"), ",", out(u_lon2, "Updated Text")], out(u_enc, "URL Encoded Text")),
         act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
         act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=1),
         act("speaktext", UUID=U(), WFText=tok("Adresse nicht gefunden")),
