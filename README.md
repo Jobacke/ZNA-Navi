@@ -8,6 +8,8 @@ PWA für iPhone: Ziele (z. B. ZNA-Liste aus what3words inkl. Koordinaten) import
 
 Die Zielliste steht in `zna.json` – ändern per Stift-Symbol auf GitHub, die Handys bieten das Update beim nächsten Öffnen an. Adresssuche über OpenStreetMap (Photon/Nominatim).
 
+**Verkehr & Report:** Knopf „Verkehr“ zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis (HERE live + Baustellen Stadt München). Darin erstellt „Report“ auf Knopfdruck einen Lagebericht – um einen Ort, über mehrere Ziele oder entlang einer Strecke – mit Filtern; Teilen als Text.
+
 **Leitstellen:** Knopf „Leitstellen“ zeigt die am Standort zuständige ILS (nach Landkreis, AVBayRDG Anlage 1) und alle 25 ILS Bayerns nach Entfernung. Solange die App offen ist, meldet sie einen Leitstellenwechsel (abschaltbar in den Einstellungen). Daten und Funkgruppen stehen in `leitstellen.json` – ändern in der App (Leitstelle antippen → „Bearbeiten“, mit GitHub-Schlüssel automatisch auf den Server) oder per Stift-Symbol auf GitHub, kein Code nötig.
 
 **Siri „Aktuelle Leitstelle“:** Kurzbefehl in `kurzbefehl/` – sagt die zuständige ILS mit Landkreis und Kurzwahlen an. Am Mac signieren: `bash kurzbefehl/signieren.sh`, dann `Aktuelle Leitstelle.shortcut` doppelklicken. Ansage und Kurzwahlen stehen fertig in `leitstellen-index.json` (Landkreis → ILS); die App erneuert die Datei beim Hochladen jeder Leitstellen-Änderung. Wird `leitstellen.json` direkt auf GitHub geändert, danach `python3 kurzbefehl/gen_kurzbefehl.py` ausführen.
@@ -21,6 +23,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.3.0 | 2026-12-01 | Neu: **Verkehrs-Report** (Knopf „Report“ im Verkehr-Fenster): Lagebericht um einen Ort, über mehrere Ziele (z. B. alle ZNAs – ein gemeinsamer HERE-Abfragekreis bis 50 km, 2 Abfragen) oder entlang einer Strecke (HERE-Routing + Korridor, „nach X km“, Fahrzeit mit Verkehr). Filter: Meldungsarten (mehrfach), Zeitraum bis 4 Wochen, Mindestschwere, Stau-Zeitverlust, Quellen, Straße/Stichwort; Gliederung nach Art, Entfernung, Straße, Ziel oder Fahrtreihenfolge; „Achtung“-Block; Teilen/Kopieren als Text. Board-Aufruf `?ansicht=report`. Routing-Zähler (30.000/Monat frei), „Schlüssel testen“ prüft Routing mit |
 | 2.2.0 | 2026-11-30 | Siri-Kurzbefehl **„Route mit Here we go“** (`kurzbefehl/gen_route_here.py`): wie „Meine Route“, startet HERE WeGo; unbekannte Ziele per Adresssuche (Photon). `signieren.sh` signiert jetzt alle oder einen benannten Kurzbefehl |
 | 2.2.0 | 2026-11-30 | Neu: **HERE WeGo** als vierte Navi-App (here-route:// bzw. wego.here.com/g/… startet direkt die Zielführung); Navi-Auswahl zeigt bis 440 px Kurznamen |
 | 2.1.2 | 2026-11-30 | Verkehrslage: Zähler der HERE-Abfragen pro Monat (Einstellungen + Verkehrsansicht), Warnung ab 85 % des Anteils am Gratis-Kontingent (5.000/Monat, geteilt durch Anzahl Handys) |

@@ -222,6 +222,27 @@
   .vkdet .row a{text-align:center;text-decoration:none;color:inherit}
   .vkuse.warn{color:var(--warntext);background:var(--warnbg);padding:8px 10px;border-radius:10px;font-weight:600}
   .vkempty{padding:18px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
+  /* Verkehrs-Report */
+  .vkhead{display:flex;gap:8px;flex:none}
+  .vkradii.repseg{flex-wrap:wrap}
+  .vkradii.repseg button{flex:1 1 auto;min-width:0;padding:8px 8px}
+  .repmulti{margin:2px 0 4px}
+  .repdet{margin-top:10px;font-size:14px}
+  .repdet summary{cursor:pointer;color:var(--blue);padding:4px 0}
+  .replist{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 10px 8px;background:var(--panel);margin-top:6px}
+  .replist .check{margin-top:8px;font-size:14px}
+  .replist .hint{margin:0 0 0 4px;display:inline}
+  .rephead{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;display:grid;gap:4px}
+  .rephead div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px}
+  .rephead b{color:var(--muted);font-weight:600}
+  .row.repact{margin:10px 0;flex-wrap:nowrap;gap:6px}
+  .row.repact .btn{flex:1 1 0;min-width:0;padding:8px 4px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .repcount{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .repcount span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:600}
+  .vkit.repit{cursor:default}
+  .repit small.repdtl{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .repmap{font-size:13px;text-decoration:none;color:var(--blue);align-self:start}
+  #repTxt{min-height:200px;font-size:13px;margin-bottom:4px}
 
   .btn{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -353,7 +374,7 @@
 <!-- Verkehrslage -->
 <div class="ov" id="ovVk">
   <div class="sheet">
-    <h2>Verkehrslage<button class="btn small" data-close>Schließen</button></h2>
+    <h2>Verkehrslage<span class="vkhead"><button class="btn small" id="vkRepBtn" title="Report über Verkehrsbehinderungen erstellen">Report</button><button class="btn small" data-close>Schließen</button></span></h2>
     <div class="vkctl">
       <label for="vkCenter">Mittelpunkt</label>
       <select class="field" id="vkCenter"></select>
@@ -372,6 +393,14 @@
     <div id="vkList"></div>
     <div class="hint vkuse" id="vkUse" style="margin-top:10px"></div>
     <div class="hint" style="margin-top:12px">Quellen: HERE Traffic (live) · Landeshauptstadt München, Baustellen nächste 4 Wochen (dl-de/by-2.0). Angaben ohne Gewähr – vor Ort gilt die Beschilderung.</div>
+  </div>
+</div>
+
+<!-- Verkehrs-Report -->
+<div class="ov" id="ovRep">
+  <div class="sheet">
+    <h2><span id="repTitle">Report erstellen</span><button class="btn small" data-close>Schließen</button></h2>
+    <div id="repBody"></div>
   </div>
 </div>
 
@@ -420,6 +449,7 @@
     <div class="hint vkuse" id="hereUse"></div>
     <div class="help" style="margin-top:8px">
       Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von HERE (kostenloser API-Key, ca. 5.000 Abfragen/Monat frei; jedes Öffnen braucht 2) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
+      <br><br><b>Report</b> (Knopf im Verkehr-Fenster): Lagebericht nach eigenen Filtern – um einen Ort, über mehrere Ziele (z. B. alle ZNAs, ein gemeinsamer Abfragekreis = 2 Abfragen) oder entlang einer Strecke (1 Routing-Abfrage, eigenes Gratis-Kontingent von 30.000/Monat, plus 2 Verkehrsabfragen). Teilen oder kopieren als Text.
     </div>
 
     <h3>Blitzer.de PRO</h3>
@@ -568,8 +598,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.2.0';
-const APP_DATE = '2026-11-30';
+const APP_VERSION = '2.3.0';
+const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -2257,7 +2287,7 @@ function vkParseDe(t){ const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(\
 
 const HERE_TYPE = { accident:['acc','Unfall'], congestion:['jam','Stau'], construction:['works','Baustelle'], disabledVehicle:['acc','Pannenfahrzeug'],
   laneRestriction:['works','Fahrstreifen gesperrt'], roadClosure:['closed','Straße gesperrt'], roadHazard:['haz','Gefahr'], weather:['haz','Wetter'],
-  plannedEvent:['haz','Veranstaltung'], massTransit:['other','ÖPNV'], other:['other','Meldung'] };
+  plannedEvent:['other','Veranstaltung'], massTransit:['other','ÖPNV'], other:['other','Meldung'] };
 async function vkHereGet(path, params, signal){
   const u = `https://data.traffic.hereapi.com/v7/${path}?${params}`;
   let res;
@@ -2288,7 +2318,8 @@ function vkCount(){
 function vkUseText(){
   const u = vkUse(), sh = vkShare(), dev = Math.max(1, +vkS().devices || 2);
   return `HERE-Abfragen im ${vkMonth()} (dieses Handy): ${u.n.toLocaleString('de-DE')} von ${sh.toLocaleString('de-DE')} (${Math.floor(u.n / sh * 100)} %)` +
-    (dev > 1 ? ` · Anteil am Gratis-Kontingent von ${VK_FREE.toLocaleString('de-DE')}, geteilt mit ${dev - 1 === 1 ? 'dem zweiten Handy' : (dev - 1) + ' weiteren Handys'}` : '');
+    (dev > 1 ? ` · Anteil am Gratis-Kontingent von ${VK_FREE.toLocaleString('de-DE')}, geteilt mit ${dev - 1 === 1 ? 'dem zweiten Handy' : (dev - 1) + ' weiteren Handys'}` : '') +
+    (vkRtUse().n ? ` · Routing (Strecken-Report): ${vkRtUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_RT_FREE / dev).toLocaleString('de-DE')}` : '');
 }
 function vkUpdUse(){
   const t = vkUseText();
@@ -2296,9 +2327,14 @@ function vkUpdUse(){
   const b = $('#hereUse'); if(b){ b.textContent = t; b.classList.toggle('warn', vkOver()); }
 }
 const hereGeom = loc => ({ coordinates: ((loc && loc.shape && loc.shape.links) || []).map(l => (l.points || []).map(p => [p.lng, p.lat])) });
-async function vkHere(c, r, signal, keyOverride){
+/* Geometrie einer Meldung, ausgedünnt (für Report: Abstand zu mehreren Zielen bzw. zur Strecke) */
+function vkThin(g, max = 80){
+  const p = vkPts(g); if(p.length <= max) return p;
+  const st = (p.length - 1) / (max - 1); return Array.from({ length:max }, (_, i) => p[Math.round(i * st)]);
+}
+async function vkHere(c, r, signal, keyOverride, area){
   const key = keyOverride || vkS().hereKey; if(!key) return null;
-  const inArea = `in=circle:${c.lat.toFixed(5)},${c.lon.toFixed(5)};r=${Math.round(r * 1000)}&locationReferencing=shape&apiKey=${encodeURIComponent(key)}`;
+  const inArea = `in=${area || `circle:${c.lat.toFixed(5)},${c.lon.toFixed(5)};r=${Math.round(Math.min(r, 50) * 1000)}`}&locationReferencing=shape&apiKey=${encodeURIComponent(key)}`;
   const [inc, flow] = await Promise.all([
     vkHereGet('incidents', inArea + '&lang=de-DE', signal),
     vkHereGet('flow', inArea + '&minJamFactor=7&functionalClasses=1,2,3,4', signal)
@@ -2318,7 +2354,8 @@ async function vkHere(c, r, signal, keyOverride){
     const cls = d.criticality === 'critical' ? 'red' : (kind === 'jam' && d.criticality === 'major' ? 'orange' : null);
     out.push({ id:'here:' + (d.id || out.length), src:'HERE', kind, cls, title: d.roadClosed ? 'Gesperrt' + (kind === 'closed' && d.type && d.type !== 'roadClosure' ? ' – ' + typ : '') : typ,
       road: loc.description || '', meta: [loc.length >= 100 ? fmtDist(loc.length) + ' lang' : '', planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · '),
-      planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(Boolean))], link:'' });
+      planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(Boolean))], link:'',
+      crit: d.criticality || '', lenM: loc.length || 0, pts: vkThin(hereGeom(loc)) });
   }
   // Staus aus dem Verkehrsfluss: gleiche Straße zusammenfassen
   const jams = new Map();
@@ -2329,8 +2366,9 @@ async function vkHere(c, r, signal, keyOverride){
     const sp = f.speed > 0.5 ? f.speed : 0.5, ff = f.freeFlow > sp ? f.freeFlow : sp;
     const delay = loc.length / sp - loc.length / ff;
     const k = loc.description || ('Abschnitt ' + near.pt.lat.toFixed(3) + ',' + near.pt.lon.toFixed(3));
-    const j = jams.get(k) || { road: loc.description || '', len: 0, delay: 0, jf: 0, d: Infinity, pt: null, kmh: [] };
+    const j = jams.get(k) || { road: loc.description || '', len: 0, delay: 0, jf: 0, d: Infinity, pt: null, kmh: [], pts: [] };
     j.len += loc.length; j.delay += delay; j.jf = Math.max(j.jf, f.jamFactor); j.kmh.push(Math.round(sp * 3.6));
+    if(j.pts.length < 160) j.pts.push(...vkThin(hereGeom(loc), 20));
     if(near.d < j.d){ j.d = near.d; j.pt = near.pt; }
     jams.set(k, j);
   }
@@ -2338,13 +2376,14 @@ async function vkHere(c, r, signal, keyOverride){
     const min = Math.round(j.delay / 60);
     out.push({ id:'herejam:' + k, src:'HERE', kind:'jam', cls: j.jf >= 9 ? 'red' : 'orange', title: j.jf >= 9 ? 'Stau' : 'Stockender Verkehr', road: j.road,
       meta: [min >= 1 ? `+${min} min` : '', fmtDist(j.len) + ' betroffen', `ca. ${Math.min(...j.kmh)} km/h`].filter(Boolean).join(' · '),
-      planned:false, start:null, end:null, d: j.d, pt: j.pt, det: [`Staufaktor ${j.jf.toFixed(1).replace('.', ',')} von 10 (aus dem aktuellen Verkehrsfluss)`], link:'' });
+      planned:false, start:null, end:null, d: j.d, pt: j.pt, det: [`Staufaktor ${j.jf.toFixed(1).replace('.', ',')} von 10 (aus dem aktuellen Verkehrsfluss)`], link:'',
+      crit:'', delayMin: min, lenM: j.len, jf: j.jf, pts: j.pts });
   }
   return out;
 }
 
-async function vkMuc(c, r, signal){
-  const b = vkBBox(c, r);
+async function vkMuc(c, r, signal, bbox){
+  const b = bbox || vkBBox(c, r);
   if(b[2] < 11.30 || b[0] > 11.80 || b[3] < 48.00 || b[1] > 48.27) return [];   // außerhalb Münchens: keine Stadtdaten
   const cql = `art='Baumaßnahme' AND BBOX(shape,${b.join(',')},'EPSG:4326')`;
   const u = 'https://geoportal.muenchen.de/geoserver/mor_wfs/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=mor_wfs:baustellen_opendata&outputFormat=application/json&srsName=EPSG:4326&cql_filter=' + encodeURIComponent(cql);
@@ -2370,7 +2409,8 @@ async function vkMuc(c, r, signal){
     out.push({ id:'muc:' + (p.fachliche_id || (p.strasse_hausnr + '|' + p.beginn_datum_kombiniert + '|' + near.pt.lat.toFixed(4))), src:'Stadt München',
       kind: voll ? 'closed' : 'works', cls:null, title: voll ? 'Vollsperrung' : 'Baustelle', road: p.strasse_hausnr || '',
       meta: [art[0] && art[0].length < 60 && !(voll && /^vollsperr/i.test(art[0])) ? art[0] : '', planned ? `geplant ${vkDay(start)} – ${vkDay(end)}` : (end ? 'bis ' + vkDay(end) : '')].filter(Boolean).join(' · '),
-      planned, start, end, d: near.d, pt: near.pt, det: [bes, art.length > 1 || (art[0] || '').length >= 60 ? art.join(' · ') : ''].filter(Boolean), link });
+      planned, start, end, d: near.d, pt: near.pt, det: [bes, art.length > 1 || (art[0] || '').length >= 60 ? art.join(' · ') : ''].filter(Boolean), link,
+      crit: voll ? 'critical' : '', pts: vkThin(f.geometry) });
   }
   return out;
 }
@@ -2522,8 +2562,563 @@ $('#hereTest').onclick = async () => {
   if(!k){ info.textContent = 'Erst den Schlüssel einfügen.'; return; }
   setHereKey(k); info.textContent = 'Teste …';
   try{ const r = await vkHere(MUC, 5, undefined, k); vkUpdUse(); info.textContent = `✓ Schlüssel funktioniert – gerade ${r.length} Meldung${r.length === 1 ? '' : 'en'} im Münchner Zentrum (5 km).`; }
-  catch(e){ info.textContent = '✗ ' + e.message; }
+  catch(e){ info.textContent = '✗ ' + e.message; return; }
+  try{ repCache.clear(); const rt = await vkRoute(MUC, { lat:48.1508, lon:11.5805 }); vkUpdUse(); info.textContent += ` ✓ Routing für den Strecken-Report freigegeben (Testroute ${fmtDist(rt.len)}).`; }
+  catch(e){ info.textContent += ' ⚠️ Strecken-Report: ' + e.message; }
 };
+
+/* ---------- Verkehrs-Report (manuell): Umkreis · mehrere Ziele · Strecke ---------- */
+// [kind, Abschnitt, Symbol, Einzahl, Mehrzahl]
+const REP_KINDS = [['closed','Sperrungen','⛔','Sperrung','Sperrungen'], ['acc','Unfälle','💥','Unfall','Unfälle'], ['haz','Gefahren & Wetter','⚠️','Gefahr','Gefahren'],
+  ['jam','Staus','🚗','Stau','Staus'], ['works','Baustellen','🚧','Baustelle','Baustellen'], ['other','Sonstiges','ℹ️','sonstige Meldung','sonstige Meldungen']];
+const REP_KORD = REP_KINDS.map(k => k[0]);
+const REP_ZEIT = [['now','jetzt','nur aktuell'], ['today','heute','aktuell + heute'], ['24h','24 h','aktuell + 24 h'], ['7d','7 Tage','aktuell + 7 Tage'], ['28d','4 Wochen','aktuell + 4 Wochen']];
+const REP_SEV = [[1,'Alle'], [2,'ab erheblich'], [3,'nur kritisch']];
+const REP_JAM = [[0,'alle'], [2,'ab 2 min'], [5,'ab 5 min'], [10,'ab 10 min']];
+const REP_MRAD = [0.5, 1, 2, 3, 5];
+const REP_KORR = [100, 250, 500];
+const REP_GLIED = [['art','Art'], ['dist','Entfernung'], ['road','Straße'], ['ziel','Ziel'], ['route','Fahrtreihenfolge']];
+const REP_DEF = { area:'circle', c:'pos', cAddr:null, r:5, groups:['ZNA'], ids:[], mr:2, from:'pos', fromAddr:null, to:'', toAddr:null, korr:250,
+  kinds:['closed','acc','haz','jam','works'], zeit:'today', sev:1, jam:2, src:{ here:true, muc:true }, q:'', glied:'art' };
+const REP_MAX_KM = 50;                 // HERE Traffic v7: Kreis höchstens 50 km Radius
+const REP_TEXT_MAX = 30;               // Textfassung: höchstens so viele Meldungen
+const VK_RT_FREE = 30000;              // HERE Routing (Pkw): 30.000 Abfragen/Monat frei
+function repS(){
+  const v = state.settings.vkRep || {}, c = v.cfg || {};
+  state.settings.vkRep = { ...v, cfg: { ...REP_DEF, ...c, src: { ...REP_DEF.src, ...(c.src || {}) } } };
+  return state.settings.vkRep;
+}
+const repC = () => repS().cfg;
+let repRes = null, repBusy = false, repErr = '', repAbort = null, repView = 'cfg', repAddrFor = null, repTxtShow = false;
+const repCache = new Map();
+
+/* Routing-Zähler (eigenes Gratis-Kontingent, getrennt vom Traffic-Kontingent) */
+function vkRtUse(){
+  const m = new Date().toISOString().slice(0, 7);
+  let u = state.settings.vkRtUse;
+  if(!u || u.m !== m) u = state.settings.vkRtUse = { m, n:0 };
+  return u;
+}
+function vkRtCount(){ vkRtUse().n++; save(); }
+
+/* Flexible Polyline (HERE) – lesen und schreiben */
+const FP_CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function fpDecode(s){
+  const vals = []; let v = 0, sh = 0;
+  for(const ch of String(s)){
+    const n = FP_CH.indexOf(ch); if(n < 0) throw new Error('Routenlinie unlesbar');
+    v += (n & 31) * 2 ** sh;
+    if(n & 32) sh += 5; else { vals.push(v); v = 0; sh = 0; }
+  }
+  if(vals[0] !== 1) throw new Error('Routenlinie: unbekanntes Format');
+  const h = vals[1], f = 10 ** (h & 15), step = ((h >> 4) & 7) ? 3 : 2;
+  const z = u => (u % 2) ? -(u + 1) / 2 : u / 2;
+  const out = []; let la = 0, lo = 0;
+  for(let i = 2; i + 1 < vals.length; i += step){ la += z(vals[i]); lo += z(vals[i + 1]); out.push({ lat: la / f, lon: lo / f }); }
+  return out;
+}
+function fpEncode(pts, prec = 5){
+  const f = 10 ** prec; let s = '';
+  const enc = u => { while(u >= 32){ s += FP_CH[(u % 32) | 32]; u = Math.floor(u / 32); } s += FP_CH[u]; };
+  const zz = v => v < 0 ? -2 * v - 1 : 2 * v;
+  enc(1); enc(prec);
+  let pla = 0, plo = 0;
+  for(const p of pts){ const la = Math.round(p.lat * f), lo = Math.round(p.lon * f); enc(zz(la - pla)); enc(zz(lo - plo)); pla = la; plo = lo; }
+  return s;
+}
+
+/* Geometrie: ebene Näherung in Metern (genügt für Strecken bis 500 km) */
+const repProj = lat0 => { const k = Math.cos(lat0 * Math.PI / 180); return p => ({ x: p.lon * 111320 * k, y: p.lat * 110574 }); };
+function dpKeep(xy, tol){
+  const n = xy.length; if(n < 3) return [...Array(n).keys()];
+  const keep = new Uint8Array(n), st = [[0, n - 1]], t2 = tol * tol; keep[0] = keep[n - 1] = 1;
+  while(st.length){
+    const [i, j] = st.pop(), a = xy[i], b = xy[j], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+    let md = -1, mi = -1;
+    for(let k = i + 1; k < j; k++){
+      const p = xy[k]; let t = L2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = a.x + t * dx - p.x, ey = a.y + t * dy - p.y, d = ex * ex + ey * ey;
+      if(d > md){ md = d; mi = k; }
+    }
+    if(md > t2){ keep[mi] = 1; st.push([i, mi], [mi, j]); }
+  }
+  const out = []; for(let k = 0; k < n; k++) if(keep[k]) out.push(k);
+  return out;
+}
+function repSimplify(pts, max){
+  if(pts.length <= max) return { pts, tol:0 };
+  const xy = pts.map(repProj(pts[0].lat));
+  for(let tol = 5, k = 0; k < 40; k++, tol *= 1.5){
+    const keep = dpKeep(xy, tol);
+    if(keep.length <= max) return { pts: keep.map(i => pts[i]), tol };
+  }
+  const s = (pts.length - 1) / (max - 1);
+  return { pts: Array.from({ length:max }, (_, i) => pts[Math.round(i * s)]), tol: Infinity };
+}
+function repRouteGeo(pts){
+  const P = repProj(pts[0].lat), all = pts.map(P), keep = all.length > 2500 ? dpKeep(all, 3) : null;
+  const xy = keep ? keep.map(i => all[i]) : all, cum = [0];
+  for(let i = 1; i < xy.length; i++) cum.push(cum[i - 1] + Math.hypot(xy[i].x - xy[i - 1].x, xy[i].y - xy[i - 1].y));
+  return { P, xy, cum };
+}
+function repOnRoute(G, p){
+  const q = G.P(p); let best = Infinity, at = 0;
+  for(let i = 0; i < G.xy.length - 1; i++){
+    const a = G.xy[i], b = G.xy[i + 1], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+    let t = L2 ? ((q.x - a.x) * dx + (q.y - a.y) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ex = a.x + t * dx - q.x, ey = a.y + t * dy - q.y, d2 = ex * ex + ey * ey;
+    if(d2 < best){ best = d2; at = G.cum[i] + t * Math.sqrt(L2); }
+  }
+  return { off: Math.sqrt(best), at };
+}
+const repPtsOf = x => (x.pts && x.pts.length) ? x.pts : (x.pt ? [x.pt] : []);
+function repNear(c, x){
+  let best = null, bd = Infinity;
+  for(const p of repPtsOf(x)){ const d = haversine(c, p); if(d < bd){ bd = d; best = p; } }
+  return { d: bd, pt: best };
+}
+function repDir(a, b){
+  const r = Math.PI / 180, dl = (b.lon - a.lon) * r;
+  const y = Math.sin(dl) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos(dl);
+  const deg = (Math.atan2(y, x) / r + 360) % 360;
+  return ['N','NO','O','SO','S','SW','W','NW'][Math.round(deg / 45) % 8];
+}
+/* Kreise (≤ 50 km), die alle Ziele samt Umkreis abdecken – meist reicht einer */
+function repCover(targets, radKm){
+  const out = []; let rest = targets.slice();
+  while(rest.length){
+    const la = rest.map(p => p.lat), lo = rest.map(p => p.lon);
+    const c = { lat:(Math.min(...la) + Math.max(...la)) / 2, lon:(Math.min(...lo) + Math.max(...lo)) / 2 };
+    const far = Math.max(...rest.map(p => haversine(c, p))) / 1000;
+    if(far + radKm <= REP_MAX_KM){ out.push({ c, r: Math.min(REP_MAX_KM, Math.ceil((far + radKm) * 10) / 10), n: rest.length }); break; }
+    const seed = rest[0], inC = rest.filter(p => haversine(seed, p) / 1000 + radKm <= REP_MAX_KM);
+    const r = Math.max(...inC.map(p => haversine(seed, p))) / 1000 + radKm;
+    out.push({ c:{ lat:seed.lat, lon:seed.lon }, r: Math.min(REP_MAX_KM, Math.ceil(r * 10) / 10), n: inC.length });
+    rest = rest.filter(p => !inC.includes(p));
+  }
+  return out;
+}
+function repTargets(c){
+  const gs = new Set(c.groups || []), ids = new Set(c.ids || []);
+  return state.items.filter(i => hasCoords(i) && (gs.has(i.group || 'ZNA') || ids.has(i.id)));
+}
+function repSev(x){
+  if(x.crit === 'critical') return 3;
+  if(x.kind === 'jam' && x.delayMin != null) return x.delayMin >= 10 ? 3 : (x.delayMin >= 5 || x.jf >= 9 ? 2 : 1);
+  if(x.crit === 'major' || x.kind === 'closed') return 2;
+  return 1;
+}
+
+/* Orte: Standort, Ziel aus der Liste oder gesuchte Adresse */
+async function repPlace(v, addr, what){
+  if(v && v.startsWith('item:')){
+    const it = state.items.find(i => i.id === v.slice(5));
+    if(it && hasCoords(it)) return { lat:it.lat, lon:it.lon, label:it.name };
+    throw new Error(what + ': Ziel ist nicht mehr in der Liste');
+  }
+  if(v === 'addr' && addr) return { ...addr };
+  if(v === 'pos'){
+    if(!pos || Date.now() - (pos.t || 0) > 120000) await locate(true);
+    if(!pos) throw new Error(`Standort nicht verfügbar – als ${what} ein Ziel oder eine Adresse wählen`);
+    return { lat:pos.lat, lon:pos.lon, label:'Mein Standort' };
+  }
+  throw new Error(what + ' fehlt – bitte auswählen');
+}
+
+/* Daten holen (mit 3-Minuten-Zwischenspeicher, auch aus der Verkehrsansicht) */
+async function repFetch(c, rKm, o, signal){
+  const base = [c.lat.toFixed(3), c.lon.toFixed(3), rKm].join('|');
+  if(!o.inArea && o.here && o.muc && vkCache && vkCache.k === base + '|true' && Date.now() - vkCache.res.t < 180000)
+    return { items: vkCache.res.items, errs: vkCache.res.errs };
+  const key = (o.tag || base) + '|' + o.here + '|' + o.muc, hit = repCache.get(key);
+  if(hit && Date.now() - hit.t < 180000) return hit;
+  const [tt, muc] = await Promise.allSettled([
+    o.here ? vkHere(c, rKm, signal, undefined, o.inArea) : Promise.resolve(null),
+    o.muc ? vkMuc(c, rKm, signal, o.bbox) : Promise.resolve([])
+  ]);
+  if(signal.aborted) throw Object.assign(new Error('abgebrochen'), { name:'AbortError' });
+  const errs = [tt, muc].filter(x => x.status === 'rejected' && x.reason?.name !== 'AbortError').map(x => x.reason.message);
+  const out = { items: [...(tt.value || []), ...(muc.value || [])], errs, t: Date.now() };
+  if(!errs.length) repCache.set(key, out);
+  return out;
+}
+async function vkRoute(a, b, signal){
+  const key = vkS().hereKey;
+  if(!key) throw new Error('Für die Strecke wird der HERE-Schlüssel gebraucht (Einstellungen → Verkehrslage)');
+  const ck = 'rt|' + [a.lat, a.lon, b.lat, b.lon].map(x => x.toFixed(4)).join(','), hit = repCache.get(ck);
+  if(hit && Date.now() - hit.t < 180000) return hit;
+  const u = `https://router.hereapi.com/v8/routes?transportMode=car&origin=${a.lat.toFixed(6)},${a.lon.toFixed(6)}&destination=${b.lat.toFixed(6)},${b.lon.toFixed(6)}&return=polyline,summary&lang=de-DE&apiKey=${encodeURIComponent(key)}`;
+  let res;
+  try{ res = await fetch(u, { signal, cache:'no-store' }); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('HERE-Routing nicht erreichbar (offline?)'); }
+  vkRtCount();
+  if(res.status === 401 || res.status === 403) throw new Error('HERE-Schlüssel ist für die Routenberechnung nicht freigegeben');
+  if(res.status === 429) throw new Error('HERE-Routing: Abfragelimit erreicht – später nochmal');
+  if(!res.ok) throw new Error('HERE-Routing: Fehler ' + res.status);
+  const d = await res.json(), r = (d.routes || [])[0];
+  if(!r || !(r.sections || []).length) throw new Error('Keine Route gefunden' + (d.notices && d.notices[0] && d.notices[0].title ? ' – ' + d.notices[0].title : ''));
+  let pts = [], dur = 0, base = 0, len = 0;
+  for(const s of r.sections){
+    const p = fpDecode(s.polyline); pts = pts.concat(pts.length ? p.slice(1) : p);
+    const sm = s.summary || {}; dur += sm.duration || 0; base += (sm.baseDuration ?? sm.duration) || 0; len += sm.length || 0;
+  }
+  if(pts.length < 2) throw new Error('Route ohne Verlauf');
+  const out = { pts, dur, base, len, t: Date.now() };
+  repCache.set(ck, out);
+  return out;
+}
+
+/* Filter */
+function repFilter(items, c){
+  const kinds = new Set(c.kinds), now = Date.now(), eod = new Date(); eod.setHours(23, 59, 59, 999);
+  const lim = { now: 0, today: eod.getTime(), '24h': now + 864e5, '7d': now + 7 * 864e5, '28d': now + 28 * 864e5 }[c.zeit] ?? eod.getTime();
+  const terms = String(c.q || '').split(',').map(t => norm(t)).filter(Boolean);
+  return items.filter(x => {
+    if(!kinds.has(x.kind)) return false;
+    if(x.src === 'HERE' ? !c.src.here : !c.src.muc) return false;
+    if(x.planned && (c.zeit === 'now' || (x.start && x.start.getTime() > lim))) return false;
+    if(repSev(x) < c.sev) return false;
+    if(x.kind === 'jam' && x.delayMin != null && x.delayMin < c.jam) return false;
+    if(terms.length){ const hay = norm([x.road, x.title, ...(x.det || [])].join(' ')); if(!terms.some(t => hay.includes(t))) return false; }
+    return true;
+  });
+}
+const repGlied = c => {
+  if(c.glied === 'ziel' && c.area !== 'multi') return 'art';
+  if(c.glied === 'route' && c.area !== 'route') return 'art';
+  return REP_GLIED.some(([k]) => k === c.glied) ? c.glied : 'art';
+};
+function repSections(list, c){
+  const g = repGlied(c), rt = c.area === 'route';
+  const near = (a, b) => rt ? a.at - b.at : a.d - b.d;
+  const byStart = (a, b) => (a.start || 0) - (b.start || 0) || near(a, b);
+  const byKind = (a, b) => REP_KORD.indexOf(a.kind) - REP_KORD.indexOf(b.kind) || (a.planned - b.planned) || near(a, b);
+  const nowFirst = arr => [...arr.filter(x => !x.planned).sort(near), ...arr.filter(x => x.planned).sort(byStart)];
+  if(g === 'art') return REP_KINDS.map(([k, t, ico]) => ({ title: `${ico} ${t}`, items: nowFirst(list.filter(x => x.kind === k)) })).filter(s => s.items.length);
+  if(g === 'dist' || g === 'route') return [
+    { title: g === 'route' ? 'Aktuell – in Fahrtreihenfolge' : 'Aktuell – nächste zuerst', items: list.filter(x => !x.planned).sort(near) },
+    { title: 'Geplant', items: list.filter(x => x.planned).sort(byStart) }].filter(s => s.items.length);
+  const keyOf = g === 'ziel' ? (x => x.ref || '') : (x => (String(x.road || '').split(/,|\s–\s|\s-\s/)[0].trim() || 'Ohne Straßenangabe'));
+  const m = new Map();
+  for(const x of list){ const k = keyOf(x); if(!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  const keys = [...m.keys()];
+  if(g === 'ziel') keys.sort((a, b) => m.get(b).length - m.get(a).length || a.localeCompare(b, 'de'));
+  else keys.sort((a, b) => (a === 'Ohne Straßenangabe') - (b === 'Ohne Straßenangabe') || a.localeCompare(b, 'de'));
+  return keys.map(k => ({ title: k, items: m.get(k).sort(byKind) }));
+}
+
+/* Texte */
+const repWhen = d => {
+  const wd = d.toLocaleDateString('de-DE', { weekday:'short' }).replace('.', '');
+  return `${wd} ${d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' })}, ${d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' })}`;
+};
+const repKm = km => String(km).replace('.', ',');
+function repFiltTxt(c){
+  const p = [];
+  p.push(c.kinds.length >= REP_KINDS.length ? 'alle Arten' : REP_KINDS.filter(k => c.kinds.includes(k[0])).map(k => k[1]).join(', '));
+  p.push((REP_ZEIT.find(z => z[0] === c.zeit) || REP_ZEIT[1])[2]);
+  if(c.sev > 1) p.push(c.sev === 3 ? 'nur kritisch' : 'ab erheblich');
+  if(c.kinds.includes('jam') && c.jam > 0) p.push(`Staus ab ${c.jam} min`);
+  if(c.q && c.q.trim()) p.push(`Stichwort „${c.q.trim()}“`);
+  if(!c.src.here || !c.src.muc) p.push('nur ' + (c.src.here ? 'HERE' : 'Stadt München'));
+  return p.join(' · ');
+}
+function repWhere(x, R){
+  if(R.area === 'route') return `nach ${fmtDist(x.at)}` + (x.d >= 60 ? ` · ${fmtDist(x.d)} neben der Strecke` : '');
+  const dir = x.d >= 150 && x.pt ? ' ' + repDir(R.area === 'multi' ? x.from : R.center, x.pt) : '';
+  return (R.area === 'multi' ? `bei ${x.ref} · ` : '') + fmtDist(x.d) + dir;
+}
+const repSrc = x => x.src === 'HERE' ? 'HERE' : 'München';
+const repLine = (x, R) => `${x.title}${x.road ? ' · ' + x.road : ''} · ${repWhere(x, R)}${x.meta ? ' · ' + x.meta : ''} [${repSrc(x)}]`;
+const repMin = s => Math.max(0, Math.round(s / 60));
+function repCountTxt(R){
+  return REP_KINDS.map(([k, , , one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `${n} ${n === 1 ? one : many}` : ''; }).filter(Boolean).join(' · ');
+}
+function repText(R){
+  const L = [`🚦 Verkehrsreport · ${R.when}`, 'Gebiet: ' + R.areaTxt, 'Filter: ' + R.filtTxt];
+  if(R.route) L.push(`Fahrzeit: ${repMin(R.route.dur)} min (davon +${repMin(R.route.dur - R.route.base)} min durch Verkehr) · ${fmtDist(R.route.len)}`);
+  L.push('', 'Auf einen Blick: ' + (repCountTxt(R) || 'keine Meldungen 👍'));
+  if(R.achtung.length){ L.push('', '❗ ACHTUNG'); for(const x of R.achtung) L.push('• ' + repLine(x, R)); }
+  let n = 0;
+  for(const s of R.secs){
+    if(n >= REP_TEXT_MAX) break;
+    L.push('', s.title.toUpperCase());
+    for(const x of s.items){ if(n >= REP_TEXT_MAX) break; L.push('• ' + repLine(x, R)); n++; }
+  }
+  if(R.list.length > n) L.push('', `… und ${R.list.length - n} weitere Meldung${R.list.length - n === 1 ? '' : 'en'} (vollständig in der App)`);
+  if(R.errs.length) L.push('', 'Hinweis: ' + R.errs.join(' · '));
+  L.push('', 'Quellen: ' + R.srcTxt, 'Angaben ohne Gewähr · ZNA-Navi ' + APP_VERSION);
+  return L.join('\n');
+}
+
+/* Report erstellen */
+async function repRun(){
+  if(repAbort) repAbort.abort();
+  const ac = repAbort = new AbortController(), c = repC();
+  repBusy = true; repErr = ''; repView = 'res'; repTxtShow = false; repRender();
+  try{
+    const key = !!vkS().hereKey, here = key && c.src.here;
+    let items = [], errs = [], center = null, route = null, areaTxt = '';
+    if(c.area === 'multi'){
+      const targets = repTargets(c);
+      if(!targets.length) throw new Error('Keine Ziele gewählt – mindestens eine Gruppe oder ein Ziel antippen');
+      const seen = new Map();
+      for(const k of repCover(targets, c.mr)){
+        const f = await repFetch(k.c, k.r, { here, muc: c.src.muc }, ac.signal);
+        errs.push(...f.errs);
+        for(const x of f.items) if(!seen.has(x.id)) seen.set(x.id, x);
+      }
+      for(const x of seen.values()){
+        let best = null, bd = Infinity, bp = null;
+        for(const t of targets){ const n = repNear(t, x); if(n.d < bd){ bd = n.d; best = t; bp = n.pt; } }
+        if(best && bd <= c.mr * 1000) items.push({ ...x, d: bd, pt: bp, ref: best.name, from: { lat: best.lat, lon: best.lon } });
+      }
+      const gs = (c.groups || []).filter(g => targets.some(t => (t.group || 'ZNA') === g));
+      const extra = targets.filter(t => !gs.includes(t.group || 'ZNA')).length;
+      areaTxt = `${targets.length} Ziel${targets.length === 1 ? '' : 'e'} (${[gs.join(', '), extra ? extra + ' einzeln' : ''].filter(Boolean).join(' + ')}), je ${repKm(c.mr)} km`;
+    }else if(c.area === 'route'){
+      const a = await repPlace(c.from, c.fromAddr, 'Start'), b = await repPlace(c.to, c.toAddr, 'Ziel');
+      if(haversine(a, b) < 200) throw new Error('Start und Ziel liegen weniger als 200 m auseinander');
+      const rt = await vkRoute(a, b, ac.signal);
+      if(rt.len > 500000) throw new Error('Strecke über 500 km – dafür ist der Report nicht gedacht');
+      const simp = repSimplify(rt.pts, 300), G = repRouteGeo(rt.pts);
+      const la = rt.pts.map(p => p.lat), lo = rt.pts.map(p => p.lon), m = c.korr + 100;
+      const dLat = m / 111320, dLon = m / (111320 * Math.cos(a.lat * Math.PI / 180));
+      const bbox = [Math.min(...lo) - dLon, Math.min(...la) - dLat, Math.max(...lo) + dLon, Math.max(...la) + dLat].map(x => +x.toFixed(5));
+      const inArea = `corridor:${fpEncode(simp.pts)};r=${c.korr}`;
+      const f = await repFetch(a, 0, { here, muc: c.src.muc, inArea, bbox, tag: 'kor|' + hash(inArea) }, ac.signal);
+      errs.push(...f.errs);
+      for(const x of f.items){
+        let best = { off: Infinity, at: 0 }, bp = null;
+        for(const p of repPtsOf(x)){ const o = repOnRoute(G, p); if(o.off < best.off){ best = o; bp = p; } }
+        if(best.off <= c.korr + 60) items.push({ ...x, d: best.off, at: best.at, pt: bp });
+      }
+      if(simp.tol > c.korr * 0.6) errs.push(`Lange Strecke: Korridor vereinfacht (bis ${Math.round(simp.tol)} m Abweichung) – Meldungen in engen Kurven können fehlen`);
+      route = { from: a, to: b, dur: rt.dur, base: rt.base, len: rt.len };
+      center = a;
+      areaTxt = `Strecke ${a.label} → ${b.label}, Korridor ${c.korr} m`;
+    }else{
+      center = await repPlace(c.c, c.cAddr, 'Mittelpunkt');
+      const f = await repFetch(center, c.r, { here, muc: c.src.muc }, ac.signal);
+      errs.push(...f.errs);
+      for(const x of f.items){ const n = repNear(center, x); if(n.pt && n.d <= c.r * 1000) items.push({ ...x, d: n.d, pt: n.pt }); }
+      areaTxt = `${c.r} km um ${center.label}`;
+    }
+    if(ac.signal.aborted) return;
+    const list = repFilter(items, c);
+    const achtung = list.filter(x => !x.planned && (repSev(x) >= 3 || (x.kind === 'closed' && x.d < 2000)))
+      .sort((a, b) => repSev(b) - repSev(a) || a.d - b.d).slice(0, 3);
+    if(route) achtung.sort((a, b) => a.at - b.at);
+    const srcTxt = [c.src.here && key ? `HERE Traffic${route ? ' + Routing' : ''}` : (route ? 'HERE Routing' : ''), c.src.muc ? 'Landeshauptstadt München, Baustellen (dl-de/by-2.0)' : ''].filter(Boolean).join(' · ');
+    repRes = { when: repWhen(new Date()), t: Date.now(), area: c.area, areaTxt, filtTxt: repFiltTxt(c), center, route, list, achtung,
+      secs: repSections(list, c), errs: [...new Set(errs)], noKey: !key, srcTxt, total: items.length };
+  }catch(e){
+    if(e.name === 'AbortError') return;
+    repErr = e.message; repRes = null;
+  }finally{
+    if(repAbort === ac){ repBusy = false; repRender(); vkUpdUse(); }
+  }
+}
+
+/* Darstellung */
+function repSeg(k, opts, cur){
+  return `<div class="vkradii repseg" data-k="${k}">` + opts.map(([v, t]) => `<button type="button" data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${esc(t)}</button>`).join('') + '</div>';
+}
+function repPlaceHTML(k, lbl, c, withPos, emptyLbl){
+  const v = c[k], addr = c[k + 'Addr'];
+  let h = emptyLbl ? `<option value="">${esc(emptyLbl)}</option>` : '';
+  if(withPos) h += '<option value="pos">📍 Mein Standort</option>';
+  if(addr) h += `<option value="addr">🔎 ${esc(addr.label)}</option>`;
+  for(const g of groups()){
+    const its = state.items.filter(i => (i.group || 'ZNA') === g && hasCoords(i)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    if(its.length) h += `<optgroup label="${esc(g)}">` + its.map(i => `<option value="item:${esc(i.id)}">${esc(i.name)}</option>`).join('') + '</optgroup>';
+  }
+  h += '<option value="addr:new">🔎 Adresse eingeben …</option>';
+  const open = repAddrFor === k;
+  return `<label>${lbl}</label><select class="field" data-place="${k}" data-val="${esc(open ? 'addr:new' : (v || ''))}">${h}</select>` +
+    (open ? `<div class="vkaddr"><form class="row" data-addrform="${k}" style="flex-wrap:nowrap" autocomplete="off">
+      <input class="field" type="search" enterkeyhint="search" placeholder="Adresse oder Ort" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="btn small" type="submit" style="flex:none">Suchen</button></form><div class="vkaddr" data-addrres="${k}"></div></div>` : '');
+}
+function repCostTxt(c){
+  const key = !!vkS().hereKey, here = key && c.src.here;
+  let t;
+  if(c.area === 'route'){
+    if(!key) return '⚠️ Für die Strecke wird der HERE-Schlüssel gebraucht (Einstellungen → Verkehrslage).';
+    t = `Benötigt 1 Routing-Abfrage${here ? ' und 2 HERE-Verkehrsabfragen' : ''}`;
+  }else if(c.area === 'multi'){
+    const tg = repTargets(c);
+    if(!tg.length) return 'Bitte mindestens eine Gruppe oder ein einzelnes Ziel wählen.';
+    const k = repCover(tg, c.mr).length;
+    t = `${tg.length} Ziel${tg.length === 1 ? '' : 'e'} · ` + (here ? `benötigt ${2 * k} HERE-Abfragen (${k === 1 ? 'ein gemeinsamer Abfragekreis' : k + ' Abfragekreise'})` : 'keine HERE-Abfragen');
+  }else t = here ? 'Benötigt 2 HERE-Abfragen (innerhalb von 3 Minuten erneut: keine)' : 'Keine HERE-Abfragen';
+  if(!key) t += ' · ohne HERE-Schlüssel nur Baustellen der Stadt München';
+  return t + '.';
+}
+function repCfgHTML(){
+  const c = repC();
+  let h = '<div class="vkctl">';
+  h += '<label>Gebiet</label>' + repSeg('area', [['circle','Umkreis'], ['multi','Mehrere Ziele'], ['route','Strecke']], c.area);
+  if(c.area === 'circle'){
+    h += repPlaceHTML('c', 'Mittelpunkt', c, true) + '<label>Umkreis</label>' + repSeg('r', VK_RADII.map(r => [r, r + ' km']), c.r);
+  }else if(c.area === 'multi'){
+    const gs = groups().map(g => [g, state.items.filter(i => (i.group || 'ZNA') === g && hasCoords(i)).length]).filter(x => x[1]);
+    h += '<label>Gruppen</label><div class="vkfilt repmulti" data-k="groups">' + gs.map(([g, n]) => `<button type="button" data-v="${esc(g)}" class="${c.groups.includes(g) ? 'on' : ''}">${esc(g)} ${n}</button>`).join('') + '</div>';
+    const its = state.items.filter(hasCoords).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    h += `<details class="repdet"${repAddrFor === '__ids' ? ' open' : ''}><summary>Einzelne Ziele zusätzlich (<span id="repIdsN">${(c.ids || []).filter(id => its.some(i => i.id === id)).length}</span> gewählt)</summary><div class="replist">` +
+      its.map(i => `<label class="check"><input type="checkbox" data-id="${esc(i.id)}"${(c.ids || []).includes(i.id) ? ' checked' : ''}> ${esc(i.name)} <span class="hint">${esc(i.group || 'ZNA')}</span></label>`).join('') + '</div></details>';
+    h += '<label>Umkreis je Ziel</label>' + repSeg('mr', REP_MRAD.map(r => [r, repKm(r) + ' km']), c.mr);
+  }else{
+    h += repPlaceHTML('from', 'Start', c, true) + repPlaceHTML('to', 'Ziel', c, true, 'Ziel wählen …');
+    h += '<label>Korridor beidseits der Strecke</label>' + repSeg('korr', REP_KORR.map(r => [r, r + ' m']), c.korr);
+  }
+  h += '<label>Meldungsarten</label><div class="vkfilt repmulti" data-k="kinds">' + REP_KINDS.map(([k, t, ico]) => `<button type="button" data-v="${k}" class="${c.kinds.includes(k) ? 'on' : ''}">${ico} ${esc(t)}</button>`).join('') + '</div>';
+  h += '<label>Zeitraum – Aktuelles plus Geplantes bis</label>' + repSeg('zeit', REP_ZEIT, c.zeit);
+  h += '<label>Mindestschwere</label>' + repSeg('sev', REP_SEV, c.sev);
+  if(c.kinds.includes('jam')) h += '<label>Staus mit Zeitverlust</label>' + repSeg('jam', REP_JAM, c.jam);
+  h += '<label>Quellen</label><div class="vkfilt repmulti" data-k="src">' + [['here','HERE live'], ['muc','Baustellen München']].map(([k, t]) => `<button type="button" data-v="${k}" class="${c.src[k] ? 'on' : ''}">${t}</button>`).join('') + '</div>';
+  h += `<label for="repQ">Straße / Stichwort (mehrere mit Komma)</label><input class="field" id="repQ" type="search" enterkeyhint="done" value="${esc(c.q)}" placeholder="z. B. A9, Mittlerer Ring, Leopold" autocomplete="off" autocorrect="off" spellcheck="false">`;
+  const gl = REP_GLIED.filter(([k]) => (k !== 'ziel' || c.area === 'multi') && (k !== 'route' || c.area === 'route'));
+  h += '<label>Gliederung nach</label>' + repSeg('glied', gl, repGlied(c));
+  h += `</div><div class="hint" id="repCost" style="margin-top:12px">${esc(repCostTxt(c))}</div>`;
+  h += '<button type="button" class="btn primary" data-ra="go" style="width:100%;margin-top:12px">Report erstellen</button>';
+  if(repRes) h += '<button type="button" class="btn" data-ra="last" style="width:100%;margin-top:8px">Zurück zum letzten Report</button>';
+  return h;
+}
+function repItemHTML(x, R){
+  const k = VK_KIND[x.kind] || VK_KIND.other;
+  const det = (x.det || []).find(Boolean) || '';
+  const maps = x.pt ? `https://maps.apple.com/?ll=${x.pt.lat.toFixed(6)},${x.pt.lon.toFixed(6)}&q=${encodeURIComponent(x.title + (x.road ? ' – ' + x.road : ''))}&z=17` : '';
+  return `<div class="vkit repit ${x.cls || k.cls}${x.planned ? ' planned' : ''}">
+    <span class="vkico" aria-hidden="true">${k.ico}</span>
+    <span class="vkmain"><b>${esc(x.title)}</b>${x.road ? ` · <span class="rd">${esc(x.road)}</span>` : ''}
+      <small>${esc(repWhere(x, R))}${x.meta ? ' · ' + esc(x.meta) : ''} <span class="vksrc">${esc(repSrc(x))}</span></small>
+      ${det ? `<small class="repdtl">${esc(det.length > 160 ? det.slice(0, 157) + ' …' : det)}</small>` : ''}</span>
+    ${maps ? `<a class="vkd repmap" href="${esc(maps)}" target="_blank" rel="noopener">Karte</a>` : '<span></span>'}</div>`;
+}
+function repResHTML(R){
+  let h = `<div class="rephead"><div><b>Erstellt</b>${esc(R.when)}</div><div><b>Gebiet</b>${esc(R.areaTxt)}</div><div><b>Filter</b>${esc(R.filtTxt)}</div>`;
+  if(R.route) h += `<div><b>Fahrzeit</b>${repMin(R.route.dur)} min · davon +${repMin(R.route.dur - R.route.base)} min durch Verkehr · ${esc(fmtDist(R.route.len))} (HERE-Route)</div>`;
+  h += '</div>';
+  h += `<div class="row repact"><button type="button" class="btn small" data-ra="share">Teilen</button><button type="button" class="btn small" data-ra="copy">Kopieren</button><button type="button" class="btn small" data-ra="again">Neu laden</button><button type="button" class="btn small" data-ra="cfg">Ändern</button></div>`;
+  if(repTxtShow) h += `<textarea class="field" id="repTxt" readonly>${esc(repText(R))}</textarea><div class="hint" style="margin-bottom:8px">Text markieren und kopieren.</div>`;
+  h += R.errs.map(e => `<div class="ilsnote">${esc(e)}</div>`).join('');
+  if(R.noKey) h += '<div class="ilsnote">Ohne HERE-Schlüssel enthält der Report nur die Münchner Baustellen.</div>';
+  h += '<div class="vksec">Auf einen Blick</div>';
+  const counts = REP_KINDS.map(([k, , ico, one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `<span>${ico} ${n} ${esc(n === 1 ? one : many)}</span>` : ''; }).join('');
+  h += counts ? `<div class="repcount">${counts}</div>` : `<div class="vkempty">Keine Meldungen für diese Auswahl. 👍</div>`;
+  if(R.list.length < R.total) h += `<div class="hint">${R.total - R.list.length} weitere Meldung${R.total - R.list.length === 1 ? '' : 'en'} im Gebiet durch die Filter ausgeblendet.</div>`;
+  if(R.achtung.length) h += '<div class="vksec">❗ Achtung</div>' + R.achtung.map(x => repItemHTML(x, R)).join('');
+  for(const s of R.secs) h += `<div class="vksec">${esc(s.title)} · ${s.items.length}</div>` + s.items.map(x => repItemHTML(x, R)).join('');
+  h += `<div class="hint" style="margin-top:14px">Quellen: ${esc(R.srcTxt)}. Angaben ohne Gewähr – vor Ort gilt die Beschilderung. ZNA-Navi ${esc(APP_VERSION)}.</div>`;
+  h += `<div class="hint vkuse">${esc(vkUseText())}</div>`;
+  return h;
+}
+function repRender(){
+  if(!$('#ovRep').classList.contains('show')) return;
+  $('#repTitle').textContent = repView === 'cfg' ? 'Report erstellen' : 'Verkehrsreport';
+  const B = $('#repBody');
+  if(repView === 'cfg'){
+    B.innerHTML = repCfgHTML();
+    B.querySelectorAll('select[data-place]').forEach(s => { s.value = [...s.options].some(o => o.value === s.dataset.val) ? s.dataset.val : (s.options[0] ? s.options[0].value : ''); });
+    const f = B.querySelector('form[data-addrform] input'); if(f) setTimeout(() => f.focus(), 50);
+    return;
+  }
+  if(repBusy){ B.innerHTML = '<div class="ilsstat">Report wird erstellt …</div>'; return; }
+  if(repErr){ B.innerHTML = `<div class="ilsnote">${esc(repErr)}</div><button type="button" class="btn" data-ra="cfg" style="width:100%">Einstellungen ändern</button>`; return; }
+  if(repRes) B.innerHTML = repResHTML(repRes);
+}
+function openRep(fromVk){
+  const c = repC();
+  if(fromVk){   // Mittelpunkt und Umkreis der Verkehrsansicht übernehmen
+    const s = vkS();
+    if(s.center === 'addr' && s.addr){ c.c = 'addr'; c.cAddr = { ...s.addr }; }
+    else if(s.center === 'pos' || s.center.startsWith('item:')) c.c = s.center;
+    c.r = s.r; save();
+  }
+  closeAll(); repView = 'cfg'; repAddrFor = null;
+  $('#ovRep').classList.add('show'); $('#ovRep .sheet').scrollTop = 0;
+  repRender();
+}
+async function repShare(){
+  if(!repRes) return;
+  const t = repText(repRes);
+  if(navigator.share && !isInIframe()){
+    try{ await navigator.share({ title:'Verkehrsreport', text:t }); return; }
+    catch(e){ if(e.name === 'AbortError') return; }
+  }
+  repCopy();
+}
+async function repCopy(){
+  if(!repRes) return;
+  const t = repText(repRes);
+  try{ await navigator.clipboard.writeText(t); toast('Report kopiert'); }
+  catch(e){ repTxtShow = true; repRender(); const a = $('#repTxt'); if(a){ a.focus(); a.select(); } toast('Bitte markieren und kopieren', 2600); }
+}
+$('#vkRepBtn').onclick = () => openRep(true);
+$('#repBody').addEventListener('click', e => {
+  const a = e.target.closest('a.repmap');
+  if(a){ if(isInIframe()){ e.preventDefault(); try{ window.parent.postMessage({ type:'zna-open-url', url:a.href }, '*'); }catch(err){} } return; }
+  const c = repC();
+  const ra = e.target.closest('[data-ra]');
+  if(ra){
+    const v = ra.dataset.ra;
+    if(v === 'go' || v === 'again'){ repRun(); $('#ovRep .sheet').scrollTop = 0; }
+    else if(v === 'cfg'){ repView = 'cfg'; repRender(); $('#ovRep .sheet').scrollTop = 0; }
+    else if(v === 'last'){ repView = 'res'; repRender(); $('#ovRep .sheet').scrollTop = 0; }
+    else if(v === 'share') repShare();
+    else if(v === 'copy') repCopy();
+    return;
+  }
+  const ai = e.target.closest('[data-ai]');
+  if(ai){
+    const k = ai.dataset.for, r = (repRender._addr || [])[+ai.dataset.ai]; if(!r) return;
+    c[k + 'Addr'] = { label: r.label, lat: r.lat, lon: r.lon }; c[k] = 'addr'; repAddrFor = null; save(); repRender();
+    return;
+  }
+  const seg = e.target.closest('.repseg [data-v]');
+  if(seg){
+    const k = seg.parentElement.dataset.k, v = seg.dataset.v;
+    c[k] = ['r','mr','korr','sev','jam'].includes(k) ? +v : v;
+    if(k === 'area') repAddrFor = null;
+    save(); repRender(); return;
+  }
+  const mul = e.target.closest('.repmulti [data-v]');
+  if(mul){
+    const k = mul.parentElement.dataset.k, v = mul.dataset.v;
+    if(k === 'src') c.src = { ...c.src, [v]: !c.src[v] };
+    else c[k] = c[k].includes(v) ? c[k].filter(x => x !== v) : [...c[k], v];
+    save(); repRender();
+  }
+});
+$('#repBody').addEventListener('change', e => {
+  const c = repC(), t = e.target;
+  if(t.matches('select[data-place]')){
+    const k = t.dataset.place;
+    if(t.value === 'addr:new'){ repAddrFor = k; repRender(); return; }
+    c[k] = t.value; repAddrFor = null; save(); repRender(); return;
+  }
+  if(t.id === 'repQ'){ c.q = t.value; save(); return; }
+  if(t.matches('input[data-id]')){
+    const id = t.dataset.id;
+    c.ids = t.checked ? [...new Set([...(c.ids || []), id])] : (c.ids || []).filter(x => x !== id);
+    save();
+    $('#repIdsN').textContent = c.ids.filter(x => state.items.some(i => i.id === x && hasCoords(i))).length;
+    $('#repCost').textContent = repCostTxt(c);
+  }
+});
+$('#repBody').addEventListener('input', e => { if(e.target.id === 'repQ'){ repC().q = e.target.value; save(); } });
+$('#repBody').addEventListener('toggle', e => { if(e.target.matches('details.repdet')) repAddrFor = e.target.open ? '__ids' : null; }, true);
+$('#repBody').addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-addrform]'); if(!f) return;
+  e.preventDefault();
+  const k = f.dataset.addrform, q = f.querySelector('input').value.trim(); if(!q) return;
+  const box = $(`[data-addrres="${k}"]`); box.innerHTML = '<div class="hint">Suche …</div>';
+  try{
+    const res = await geocode(q); repRender._addr = res.slice(0, 5);
+    box.innerHTML = res.length ? res.slice(0, 5).map((r, i) => `<button type="button" class="btn small" data-ai="${i}" data-for="${k}">${esc(r.label)}${r.sub ? `<br><span class="hint">${esc(r.sub)}</span>` : ''}</button>`).join('') : '<div class="hint">Nichts gefunden</div>';
+  }catch(err){ box.innerHTML = '<div class="hint">Adresssuche gerade nicht erreichbar</div>'; }
+});
 
 /* ---------- Start ---------- */
 load();
@@ -2555,6 +3150,10 @@ if(startAnsicht === 'verkehr'){
   try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
   openVk();
 }
+if(startAnsicht === 'report'){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  openRep(false);
+}
 if(startAnsicht === 'leitstellen'){
   try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
   openIls(null);
@@ -2574,7 +3173,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>
