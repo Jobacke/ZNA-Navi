@@ -13,8 +13,9 @@ Ablauf:
                   (jedes Wort zählt mit seinem Anfangsbuchstaben; ohne Signalwort ab 3 Funkalphabet-Wörtern)
                 · „Kreuzstraße 7, b München“ → „Kreuzstraße 7b, München“
                 → Photon (OpenStreetMap, Raum München bevorzugt) → Koordinaten mit Punkt (nicht Dezimalkomma)
-                → Straße genannt, aber gefundene Straße beginnt anders? → „Unsicher …“, keine Navigation
-                → sonst Ziel ansagen und Navi-App starten; nichts gefunden → Ansage
+                → passt der Treffer nicht zum Gesagten (oder nichts gefunden)? → Ansage + „Bitte buchstabieren.“
+                  → zweiter Versuch mit derselben Prüfung; passt auch der nicht → Ansage, keine Navigation
+                → sonst Ziel ansagen und Navi-App starten
 """
 import os, plistlib, uuid
 
@@ -122,29 +123,96 @@ def nav_url(uid, link, ll_parts, name_tok):
     return act("url", UUID=uid, WFURLActionURL=tok(*parts))
 
 
-def build(link):
-    (u_ask, u_case, u_clean, u_enc, u_get, u_idx, u_val, u_ll, u_url,
-     u_geo, u_feat, u_first, u_coord, u_lon, u_lat, u_url2,
-     u_nm, u_st, u_hn, u_ct, u_say, u_say2, u_lat2, u_lon2,
-     u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok,
-     u_cmp2, u_cmpl2, u_cmps2, u_cmpb2, u_ok2) = (U() for _ in range(35))
-    G1, G2, G3, G4, G5 = U(), U(), U(), U(), U()
-    u_adr = [U() for _ in REGELN]
+# Entscheidung aus „Straße genannt§Prüfung Straße§Prüfung ohne Straße“:
+# mit Straße muss die Straßenprüfung passen, ohne Straße die allgemeine Prüfung
+ENTSCHEIDUNG = r"(?s)^(?:[^§]+§[^§]+§.*|§[^§]*§.+)$"
 
-    acts = [
-        act("ask", UUID=u_ask, WFAskActionPrompt="Welches Ziel?", WFInputType="Text"),
-        # Schlüssel für die Zielliste: klein, ohne Satzzeichen
-        act("text.changecase", UUID=u_case, WFCaseType="lowercase", text=tok(out(u_ask, "Provided Input"))),
-        replace(u_clean, out(u_case, "Updated Text"), r"[.!?,]|^\s+|\s+$", "", False),
-    ]
-    # gesprochene Adresse bereinigen (für Suche und Zielnamen)
-    src = out(u_ask, "Provided Input")
+
+def suche(src, link, versuch):
+    """Bereinigen → Photon (nur Bayern) → Prüfen → passt: Ziel ansagen + Navi-App starten.
+    Passt nicht (oder nichts gefunden): im 1. Versuch ansagen und „Bitte buchstabieren.“ fragen → 2. Versuch;
+    im 2. Versuch nur ansagen, nicht losfahren."""
+    (u_enc, u_geo, u_feat, u_first, u_coord, u_lon, u_lat, u_lat2, u_lon2, u_url,
+     u_nm, u_st, u_hn, u_ct, u_say, u_say2,
+     u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok,
+     u_cmp2, u_cmpl2, u_cmps2, u_cmpb2, u_ok2,
+     u_dec, u_dec2, u_msg, u_msg2, u_ask2) = (U() for _ in range(32))
+    G = U()
+    u_adr = [U() for _ in REGELN]
+    acts = []
     for uid, (find, repl) in zip(u_adr, REGELN):
         acts.append(replace(uid, src, find, repl))
         src = out(uid, "Updated Text")
     adresse = src
     acts += [
-        act("urlencode", UUID=u_enc, WFEncodeMode="Encode", WFInput=tok(src)),
+        act("urlencode", UUID=u_enc, WFEncodeMode="Encode", WFInput=tok(adresse)),
+        act("downloadurl", UUID=u_geo, WFHTTPMethod="GET",
+            WFURL=tok("https://photon.komoot.io/api/?q=", out(u_enc, "URL Encoded Text"), PHOTON)),
+        act("getvalueforkey", UUID=u_feat, WFInput=att(u_geo, "Contents of URL"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="features"),
+        act("getitemfromlist", UUID=u_first, WFInput=att(u_feat, "Dictionary Value"), WFItemSpecifier="First Item"),
+        act("getvalueforkey", UUID=u_coord, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="geometry.coordinates"),
+        act("getitemfromlist", UUID=u_lon, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="First Item"),
+        act("getitemfromlist", UUID=u_lat, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="Last Item"),
+        # Kurzbefehle schreibt Zahlen mit deutschem Dezimalkomma („48,1354“) – für die Links Punkt erzwingen
+        replace(u_lat2, out(u_lat, "Item from List"), ",", ".", False),
+        replace(u_lon2, out(u_lon, "Item from List"), ",", ".", False),
+        nav_url(u_url, link, [out(u_lat2, "Updated Text"), ",", out(u_lon2, "Updated Text")], out(u_enc, "URL Encoded Text")),
+    ]
+    for uid, key in ((u_nm, "name"), (u_st, "street"), (u_hn, "housenumber"), (u_ct, "city")):
+        acts.append(act("getvalueforkey", UUID=uid, WFInput=att(u_first, "Item from List"),
+                        WFGetDictionaryValueType="Value", WFDictionaryKey="properties." + key))
+    acts += [
+        # gefundenes Ziel als Ansagetext
+        act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
+                                                         out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
+        replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
+        # Prüfung 1: Straße genannt → Straße oder Name des Treffers beginnt mit denselben 4 Buchstaben
+        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
+        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
+        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
+        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
+        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|#]", ""),
+        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
+        # Prüfung 2: ohne Straße → die ersten 4 Buchstaben kommen irgendwo im Treffer vor
+        act("gettext", UUID=u_cmp2, WFTextActionText=tok(adresse, "|", out(u_nm, "Dictionary Value"), " ",
+                                                          out(u_st, "Dictionary Value"), " ", out(u_ct, "Dictionary Value"))),
+        act("text.changecase", UUID=u_cmpl2, WFCaseType="lowercase", text=tok(out(u_cmp2, "Text"))),
+        replace(u_cmps2, out(u_cmpl2, "Updated Text"), "ß", "ss"),
+        replace(u_cmpb2, out(u_cmps2, "Updated Text"), r"[^\p{L}|]", ""),
+        act("text.match", UUID=u_ok2, WFMatchTextPattern=GLEICH_IRGENDWO, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb2, "Updated Text"))),
+        # Entscheidung (eine Stelle, damit es nur einen Erfolgs- und einen Fehlerweg gibt)
+        act("gettext", UUID=u_dec, WFTextActionText=tok(out(u_has, "Matches"), "§", out(u_ok, "Matches"), "§", out(u_ok2, "Matches"))),
+        act("text.match", UUID=u_dec2, WFMatchTextPattern=ENTSCHEIDUNG, WFMatchTextCaseSensitive=True, text=tok(out(u_dec, "Text"))),
+        if_has_value(G, u_dec2, "Matches"),
+        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
+        act("openurl", UUID=U(), WFInput=att(u_url, "URL")),
+        act("conditional", UUID=U(), GroupingIdentifier=G, WFControlFlowMode=1),
+        # passt nicht / nichts gefunden
+        act("gettext", UUID=u_msg, WFTextActionText=tok("Unsicher. Gefunden wurde ", out(u_say2, "Updated Text"), ".")),
+        replace(u_msg2, out(u_msg, "Text"), r"^Unsicher\. Gefunden wurde \.$", "Adresse nicht gefunden."),
+    ]
+    if versuch == 1:
+        acts += [
+            act("speaktext", UUID=U(), WFText=tok(out(u_msg2, "Updated Text"))),
+            act("ask", UUID=u_ask2, WFAskActionPrompt="Bitte buchstabieren.", WFInputType="Text"),
+            *suche(out(u_ask2, "Provided Input"), link, 2),
+        ]
+    else:
+        acts.append(act("speaktext", UUID=U(), WFText=tok(out(u_msg2, "Updated Text"), " Bitte die Adresse in der App eingeben.")))
+    acts.append(act("conditional", UUID=U(), GroupingIdentifier=G, WFControlFlowMode=2))
+    return acts
+
+
+def build(link):
+    (u_ask, u_case, u_clean, u_get, u_idx, u_val, u_ll, u_enc, u_url) = (U() for _ in range(9))
+    G1 = U()
+    return [
+        act("ask", UUID=u_ask, WFAskActionPrompt="Welches Ziel?", WFInputType="Text"),
+        # Schlüssel für die Zielliste: klein, ohne Satzzeichen
+        act("text.changecase", UUID=u_case, WFCaseType="lowercase", text=tok(out(u_ask, "Provided Input"))),
+        replace(u_clean, out(u_case, "Updated Text"), r"[.!?,]|^\s+|\s+$", "", False),
         act("downloadurl", UUID=u_get, WFURL="https://zna.vjbackhaus.de/zna.json", WFHTTPMethod="GET"),
         act("getvalueforkey", UUID=u_idx, WFInput=att(u_get, "Contents of URL"), WFGetDictionaryValueType="Value",
             WFDictionaryKey="index"),
@@ -153,78 +221,18 @@ def build(link):
         if_has_value(G1, u_val, "Dictionary Value"),
         # bekanntes Ziel: "waze://?ll=LAT,LON&navigate=yes" → "LAT,LON"
         replace(u_ll, out(u_val, "Dictionary Value"), r"^.*ll=([^&]+).*$", "$1", False),
+        act("urlencode", UUID=u_enc, WFEncodeMode="Encode", WFInput=tok(out(u_ask, "Provided Input"))),
         nav_url(u_url, link, [out(u_ll, "Updated Text")], out(u_enc, "URL Encoded Text")),
         act("openurl", UUID=U(), WFInput=att(u_url, "URL")),
         act("conditional", UUID=U(), GroupingIdentifier=G1, WFControlFlowMode=1),
-        # unbekanntes Ziel: Adresse suchen
-        act("downloadurl", UUID=u_geo, WFHTTPMethod="GET",
-            WFURL=tok("https://photon.komoot.io/api/?q=", out(u_enc, "URL Encoded Text"),
-                      PHOTON)),
-        act("getvalueforkey", UUID=u_feat, WFInput=att(u_geo, "Contents of URL"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="features"),
-        act("getitemfromlist", UUID=u_first, WFInput=att(u_feat, "Dictionary Value"), WFItemSpecifier="First Item"),
-        act("getvalueforkey", UUID=u_coord, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="geometry.coordinates"),
-        if_has_value(G2, u_coord, "Dictionary Value"),
-        act("getitemfromlist", UUID=u_lon, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="First Item"),
-        act("getitemfromlist", UUID=u_lat, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="Last Item"),
-        # Kurzbefehle schreibt Zahlen mit deutschem Dezimalkomma („48,1354“) – für die Links Punkt erzwingen
-        replace(u_lat2, out(u_lat, "Item from List"), ",", ".", False),
-        replace(u_lon2, out(u_lon, "Item from List"), ",", ".", False),
-        # gefundenes Ziel ansagen, damit ein falscher Treffer sofort auffällt
-        act("getvalueforkey", UUID=u_nm, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="properties.name"),
-        act("getvalueforkey", UUID=u_st, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="properties.street"),
-        act("getvalueforkey", UUID=u_hn, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="properties.housenumber"),
-        act("getvalueforkey", UUID=u_ct, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
-            WFDictionaryKey="properties.city"),
-        act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
-                                                         out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
-        replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
-        nav_url(u_url2, link, [out(u_lat2, "Updated Text"), ",", out(u_lon2, "Updated Text")], out(u_enc, "URL Encoded Text")),
-        # Plausibilität: Straße genannt? Dann müssen die ersten 4 Buchstaben zur gefundenen Straße passen
-        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
-        if_has_value(G3, u_has, "Matches"),
-        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
-        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|#]", ""),
-        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
-        if_has_value(G4, u_ok, "Matches"),
-        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
-        act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
-        act("conditional", UUID=U(), GroupingIdentifier=G4, WFControlFlowMode=1),
-        act("speaktext", UUID=U(), WFText=tok("Unsicher. Gefunden wurde ", out(u_say2, "Updated Text"),
-                                              ". Bitte nochmal, am besten buchstabiert.")),
-        act("conditional", UUID=U(), GroupingIdentifier=G4, WFControlFlowMode=2),
-        act("conditional", UUID=U(), GroupingIdentifier=G3, WFControlFlowMode=1),
-        # keine Straße genannt (Klinik, Ort, abgeschnittenes Buchstabieren): Anfang muss im Treffer vorkommen
-        act("gettext", UUID=u_cmp2, WFTextActionText=tok(adresse, "|", out(u_nm, "Dictionary Value"), " ",
-                                                          out(u_st, "Dictionary Value"), " ", out(u_ct, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl2, WFCaseType="lowercase", text=tok(out(u_cmp2, "Text"))),
-        replace(u_cmps2, out(u_cmpl2, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb2, out(u_cmps2, "Updated Text"), r"[^\p{L}|]", ""),
-        act("text.match", UUID=u_ok2, WFMatchTextPattern=GLEICH_IRGENDWO, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb2, "Updated Text"))),
-        if_has_value(G5, u_ok2, "Matches"),
-        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
-        act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
-        act("conditional", UUID=U(), GroupingIdentifier=G5, WFControlFlowMode=1),
-        act("speaktext", UUID=U(), WFText=tok("Unsicher. Gefunden wurde ", out(u_say2, "Updated Text"),
-                                              ". Bitte nochmal, am besten buchstabiert.")),
-        act("conditional", UUID=U(), GroupingIdentifier=G5, WFControlFlowMode=2),
-        act("conditional", UUID=U(), GroupingIdentifier=G3, WFControlFlowMode=2),
-        act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=1),
-        act("speaktext", UUID=U(), WFText=tok("Adresse nicht gefunden")),
-        act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=2),
+        # unbekanntes Ziel: Adresse suchen, prüfen, ggf. einmal buchstabieren lassen
+        *suche(out(u_ask, "Provided Input"), link, 1),
         act("conditional", UUID=U(), GroupingIdentifier=G1, WFControlFlowMode=2),
     ]
-    return acts
 
 
 def build_test():
-    """„Ziel Test“: gleiche Bereinigung, Suche und Prüfung wie „Route mit …“, startet aber keine Navigation,
+    """„Route mit Test“: gleiche Bereinigung, Suche und Prüfung wie „Route mit …“, startet aber keine Navigation,
     sondern zeigt Gehörtes, Bereinigtes, Treffer und Prüfung an (und legt den Text in die Zwischenablage)."""
     (u_ask, u_enc, u_geo, u_feat, u_first, u_nm, u_st, u_hn, u_ct, u_say, u_say2,
      u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok, u_rep,
@@ -305,7 +313,7 @@ if __name__ == "__main__":
             plistlib.dump(workflow(build(link), color), f, fmt=plistlib.FMT_BINARY)
         back = plistlib.load(open(path, "rb"))
         print("ok:", name, "–", len(back["WFWorkflowActions"]), "Aktionen")
-    path = os.path.join(HIER, "Ziel Test.unsigned.shortcut")
+    path = os.path.join(HIER, "Route mit Test.unsigned.shortcut")
     with open(path, "wb") as f:
         plistlib.dump(workflow(build_test(), 4294951175), f, fmt=plistlib.FMT_BINARY)
-    print("ok: Ziel Test –", len(plistlib.load(open(path, "rb"))["WFWorkflowActions"]), "Aktionen (nur zum Prüfen)")
+    print("ok: Route mit Test –", len(plistlib.load(open(path, "rb"))["WFWorkflowActions"]), "Aktionen (nur zum Prüfen)")

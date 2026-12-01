@@ -6,7 +6,7 @@ Aufruf im Repo-Ordner:  python3 kurzbefehl/test_routen.py
 import ctypes, glob, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO  # noqa: E402
+from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO, ENTSCHEIDUNG  # noqa: E402
 
 
 def _lade():
@@ -142,6 +142,16 @@ PRUEF_OHNE = [  # ohne Straßenwort: (Eingabe, Treffer „Name Straße Ort“, e
 STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True), ('Hauptbahnhof', False), ('Friedhof am Perlacher Forst', False),
                    ('Klinikum Großhadern', False), ('Tor 6 Rechts der Isar', False), ('Ringseisstraße 1', True)]
 
+ENTSCHEIDUNGEN = [  # Text „Straße genannt§Prüfung Straße§Prüfung ohne Straße“ → losfahren?
+    ('Straße§söltlstrassemünchen|sölt§söltlstrassemünchen|sölt', True),
+    ('Straße§§seidlstrasse|seid', False),          # Straße genannt, Straße passt nicht → nicht los
+    ('§§klinikumgrosshadern|klinikum', True),        # keine Straße, allgemeine Prüfung passt
+    ('§§', False),                                   # nichts passt
+    ('Straße\nweg§kreuzstrasse|kreu§', True),       # mehrere Treffer (Zeilenumbruch)
+]
+MELDUNGEN = [('Unsicher. Gefunden wurde .', 'Adresse nicht gefunden.'),
+             ('Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.', 'Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.')]
+
 if __name__ == '__main__':
     fehler = 0
     for ein, soll in FAELLE:
@@ -165,5 +175,13 @@ if __name__ == '__main__':
         ist = passt(ein, HAT_STRASSE)
         fehler += ist != soll
         print(('✅' if ist == soll else '❌'), 'Straße genannt', repr(ein), '→', ist)
+    for txt, soll in ENTSCHEIDUNGEN:
+        ist = passt(txt, ENTSCHEIDUNG)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'losfahren', repr(txt), '→', ist)
+    for txt, soll in MELDUNGEN:
+        ist = ersetzen(txt, r"^Unsicher\. Gefunden wurde \.$", "Adresse nicht gefunden.")
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'Ansage', repr(ist))
     print('\nAlles in Ordnung.' if not fehler else f'\n{fehler} Fehler!')
     sys.exit(1 if fehler else 0)
