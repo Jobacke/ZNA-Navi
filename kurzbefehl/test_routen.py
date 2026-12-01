@@ -6,7 +6,7 @@ Aufruf im Repo-Ordner:  python3 kurzbefehl/test_routen.py
 import ctypes, glob, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_routen import REGELN, HAT_STRASSE, GLEICH  # noqa: E402
+from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO  # noqa: E402
 
 
 def _lade():
@@ -73,12 +73,19 @@ def bereinigen(s):
     return s
 
 
-def plausibel(eingabe, strasse):
-    """Wie im Kurzbefehl: Text „Eingabe|Straße“ → klein → ß→ss → nur Buchstaben und | → ^(4 Buchstaben)…|gleiche 4"""
-    t = (eingabe + '|' + strasse).lower()
+def plausibel(eingabe, strasse, treffer=None, name=None):
+    """Wie im Kurzbefehl: Straße genannt → „Eingabe|Straße“ muss gleich beginnen;
+    sonst → die ersten 4 Buchstaben müssen irgendwo in „Name Straße Ort“ des Treffers vorkommen."""
+    mit = passt(eingabe, HAT_STRASSE)
+    if mit:
+        t = (eingabe + '|' + strasse + '#' + (name or '')).lower()
+        rest = r'[^\p{L}|#]'
+    else:
+        t = (eingabe + '|' + (treffer or strasse)).lower()
+        rest = r'[^\p{L}|]'
     t = ersetzen(t, 'ß', 'ss')
-    t = ersetzen(t, r'[^\p{L}|]', '')
-    return passt(t, GLEICH)
+    t = ersetzen(t, rest, '')
+    return passt(t, GLEICH if mit else GLEICH_IRGENDWO)
 
 
 FAELLE = [
@@ -94,6 +101,9 @@ FAELLE = [
     ('Gustav Richard Österreich Eszett Heinrich Anton Dora Emil Richard Nordpol Straße 1', 'GRÖßHADERN Straße 1'),
     ('buchstabiert Anton Berta Cäsar Mama Straße 1', 'ABCM Straße 1'),
     ('buchstabiert Siegfried Österreich Ludwig Theodor Ludwig in München', 'SÖLTL in München'),
+    ('Buch stabiert Siegfried Österreich Ludwig Theodor Ludwig Straße 10', 'SÖLTL Straße 10'),
+    ('Buchstaben Siegfried Österreich Ludwig Theodor Ludwig Straße 10', 'SÖLTL Straße 10'),
+    ('buchstabiere Siegfried Österreich', 'SÖ'),
     ('buchstabiert Martha Anton Ida Siegfried Anton Cäsar Heinrich Weg 4', 'MAISACH Weg 4'),
     ('Ludwigstraße 5', 'Ludwigstraße 5'),
     ('Theodor-Heuss-Platz 2', 'Theodor-Heuss-Platz 2'),
@@ -117,7 +127,19 @@ PRUEF = [  # (Eingabe nach Bereinigung, gefundene Straße, erwartet plausibel?)
     ('Grosshadernstraße 1', 'Großhaderner Straße', True),
     ('Söltlstraße 10', '', False),
 ]
-STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True),
+PRUEF_NAME = [  # Straße genannt, Treffer ohne Straße aber mit Namen (z. B. Platz)
+    ('Marienplatz 1', '', 'Marienplatz', True),
+    ('Marienplatz 1', 'Rindermarkt', 'Kaufhaus', False),
+]
+PRUEF_OHNE = [  # ohne Straßenwort: (Eingabe, Treffer „Name Straße Ort“, erwartet)
+    ('SÖ', 'Großmarkthalle München Schäftlarnstraße München', False),
+    ('Klinikum Großhadern', 'Klinikum Großhadern Marchioninistraße München', True),
+    ('Hauptbahnhof', 'München Hauptbahnhof Bayerstraße München', True),
+    ('Garching', 'Garching b. München', True),
+    ('SÖLTL in München', ' Söltlstraße München', True),
+    ('Neubiberg', 'Neubiberg', True),
+]
+STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True), ('Hauptbahnhof', False), ('Friedhof am Perlacher Forst', False),
                    ('Klinikum Großhadern', False), ('Tor 6 Rechts der Isar', False), ('Ringseisstraße 1', True)]
 
 if __name__ == '__main__':
@@ -131,6 +153,14 @@ if __name__ == '__main__':
         ist = plausibel(ein, st)
         fehler += ist != soll
         print(('✅' if ist == soll else '❌'), 'plausibel', repr(ein), 'vs', repr(st), '→', ist)
+    for ein, st, nm, soll in PRUEF_NAME:
+        ist = plausibel(ein, st, None, nm)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'plausibel mit Namen', repr(ein), 'vs', repr(st), repr(nm), '→', ist)
+    for ein, tr, soll in PRUEF_OHNE:
+        ist = plausibel(ein, '', tr)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'plausibel ohne Straße', repr(ein), 'vs', repr(tr), '→', ist)
     for ein, soll in STRASSE_GENANNT:
         ist = passt(ein, HAT_STRASSE)
         fehler += ist != soll

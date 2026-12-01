@@ -626,7 +626,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.2';
+const APP_VERSION = '2.4.3';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -1318,7 +1318,7 @@ const SP_ALPHA = '(?:Anton|Berta|Bertha|Cäsar|Caesar|Charlotte|Dora|Emil|Friedr
 const SP_WORD = new RegExp(`${SP_SEP}*(?!(?:${SP_STR})(?!\\p{L})|\\d|⁋|(?:in|bei)(?!\\p{L})|$)(?:(sch)|(\\p{L}))\\p{L}*?(?=(?:${SP_END})(?!\\p{L})|[^\\p{L}]|$)`, 'iuy');
 const SP_RUN = new RegExp(`(?<![\\p{L}\\d])(${SP_ALPHA}(?:${SP_SEP}+${SP_ALPHA}){2,})(?=(?:${SP_END})(?!\\p{L})|[^\\p{L}]|$)`, 'giu');
 function spellRun(s){
-  const start = /(?:ich\s+)?buchstabier\p{L}*|⁂/giu;
+  const start = /(?:ich\s+)?buch\s?stab\p{L}*|⁂/giu;
   let out = '', pos = 0, m;
   while((m = start.exec(s))){
     let p = m.index + m[0].length, letters = '', w;
