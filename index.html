@@ -450,6 +450,7 @@
     <div class="help" style="margin-top:8px">
       Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von HERE (kostenloser API-Key, ca. 5.000 Abfragen/Monat frei; jedes Öffnen braucht 2) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
       <br><br><b>Report</b> (Knopf im Verkehr-Fenster): Lagebericht nach eigenen Filtern – um einen Ort, über mehrere Ziele (z. B. alle ZNAs, ein gemeinsamer Abfragekreis = 2 Abfragen) oder entlang einer Strecke (1 Routing-Abfrage, eigenes Gratis-Kontingent von 30.000/Monat, plus 2 Verkehrsabfragen). Teilen oder kopieren als Text.
+      <br><br>Fehlt bei einer HERE-Meldung der Straßenname, schlägt die App ihn über die Koordinate nach (höchstens 40 je Abruf, eigenes Gratis-Kontingent von 30.000/Monat) und merkt ihn sich dauerhaft.
     </div>
 
     <h3>Blitzer.de PRO</h3>
@@ -598,7 +599,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -2319,7 +2320,8 @@ function vkUseText(){
   const u = vkUse(), sh = vkShare(), dev = Math.max(1, +vkS().devices || 2);
   return `HERE-Abfragen im ${vkMonth()} (dieses Handy): ${u.n.toLocaleString('de-DE')} von ${sh.toLocaleString('de-DE')} (${Math.floor(u.n / sh * 100)} %)` +
     (dev > 1 ? ` · Anteil am Gratis-Kontingent von ${VK_FREE.toLocaleString('de-DE')}, geteilt mit ${dev - 1 === 1 ? 'dem zweiten Handy' : (dev - 1) + ' weiteren Handys'}` : '') +
-    (vkRtUse().n ? ` · Routing (Strecken-Report): ${vkRtUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_RT_FREE / dev).toLocaleString('de-DE')}` : '');
+    (vkRtUse().n ? ` · Routing (Strecken-Report): ${vkRtUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_RT_FREE / dev).toLocaleString('de-DE')}` : '') +
+    (vkGcUse().n ? ` · Straßennamen: ${vkGcUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_GC_FREE / dev).toLocaleString('de-DE')}` : '');
 }
 function vkUpdUse(){
   const t = vkUseText();
@@ -2352,9 +2354,11 @@ async function vkHere(c, r, signal, keyOverride, area){
     const typ = (d.typeDescription && d.typeDescription.value) || lbl;
     const desc = (d.description && d.description.value) || '', sum = (d.summary && d.summary.value) || '';
     const cls = d.criticality === 'critical' ? 'red' : (kind === 'jam' && d.criticality === 'major' ? 'orange' : null);
-    out.push({ id:'here:' + (d.id || out.length), src:'HERE', kind, cls, title: d.roadClosed ? 'Gesperrt' + (kind === 'closed' && d.type && d.type !== 'roadClosure' ? ' – ' + typ : '') : typ,
+    const title = d.roadClosed ? 'Gesperrt' + (kind === 'closed' && d.type && d.type !== 'roadClosure' ? ' – ' + typ : '') : typ;
+    const dup = t => [title, typ, lbl].some(v => norm(v) === norm(t));   // Beschreibung, die nur den Titel wiederholt
+    out.push({ id:'here:' + (d.id || out.length), src:'HERE', kind, cls, title,
       road: loc.description || '', meta: [loc.length >= 100 ? fmtDist(loc.length) + ' lang' : '', planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · '),
-      planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(Boolean))], link:'',
+      planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(t => t && !dup(t)))], link:'',
       crit: d.criticality || '', lenM: loc.length || 0, pts: vkThin(hereGeom(loc)) });
   }
   // Staus aus dem Verkehrsfluss: gleiche Straße zusammenfassen
@@ -2426,6 +2430,54 @@ async function vkCenterPt(){
   if(!pos) throw new Error('Standort nicht verfügbar – oben ein Ziel oder eine Adresse wählen');
   return { lat:pos.lat, lon:pos.lon, label:'deinen Standort' };
 }
+/* Straßennamen für HERE-Meldungen ohne Straße: HERE Reverse Geocoding (eigenes Gratis-Kontingent 30.000/Monat),
+   Ergebnis dauerhaft auf dem Handy gemerkt – dieselbe Stelle kostet nie zweimal */
+const VK_GC_KEY = 'zna-navi-strassen', VK_GC_MAX = 40, VK_GC_FREE = 30000;
+let vkGcMap = null;
+function vkGcCache(){ if(!vkGcMap){ try{ vkGcMap = JSON.parse(localStorage.getItem(VK_GC_KEY) || '{}') || {}; }catch(e){ vkGcMap = {}; } } return vkGcMap; }
+function vkGcSave(){
+  try{ const m = vkGcCache(), k = Object.keys(m); if(k.length > 1500) for(const x of k.slice(0, k.length - 1200)) delete m[x]; localStorage.setItem(VK_GC_KEY, JSON.stringify(m)); }catch(e){}
+}
+function vkGcUse(){
+  const m = new Date().toISOString().slice(0, 7);
+  let u = state.settings.vkGcUse;
+  if(!u || u.m !== m) u = state.settings.vkGcUse = { m, n:0 };
+  return u;
+}
+async function vkRevGeo(p, key, signal){
+  const u = `https://revgeocode.search.hereapi.com/v1/revgeocode?at=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&types=street&lang=de-DE&limit=1&apiKey=${encodeURIComponent(key)}`;
+  let res;
+  try{ res = await fetch(u, { signal, cache:'no-store' }); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('Straßennamen: HERE nicht erreichbar'); }
+  vkGcUse().n++;
+  if(!res.ok) throw Object.assign(new Error(res.status === 401 || res.status === 403 ? 'HERE-Schlüssel ist für Straßennamen (Reverse Geocoding) nicht freigegeben' : 'Straßennamen: Fehler ' + res.status), { status: res.status });
+  const d = await res.json(), it = (d.items || [])[0], a = (it && it.address) || {};
+  return a.street || (it && it.title ? String(it.title).split(',')[0] : '') || '';
+}
+async function vkFillRoads(items, signal){
+  const key = vkS().hereKey; if(!key) return 0;
+  const m = vkGcCache(), todo = [];
+  let changed = 0;
+  for(const x of items){
+    if(x.road || x.src !== 'HERE') continue;
+    const P = (x.pts && x.pts.length) ? x.pts : (x.pt ? [x.pt] : []); if(!P.length) continue;
+    const p = P[Math.floor((P.length - 1) / 2)], k = p.lat.toFixed(4) + ',' + p.lon.toFixed(4);
+    if(Object.prototype.hasOwnProperty.call(m, k)){ if(m[k]){ x.road = m[k]; changed++; } }
+    else todo.push({ x, p, k });
+  }
+  todo.sort((a, b) => (a.x.d || 0) - (b.x.d || 0));          // nächste zuerst
+  const run = todo.slice(0, VK_GC_MAX); let i = 0, stop = false;
+  const worker = async () => {
+    while(!stop && i < run.length){
+      const t = run[i++];
+      try{ const s = await vkRevGeo(t.p, key, signal); m[t.k] = s; if(s){ t.x.road = s; changed++; } }
+      catch(e){ if(e.name === 'AbortError' || e.status === 401 || e.status === 403 || e.status === 429) stop = true; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if(run.length){ vkGcSave(); save(); }
+  return changed;
+}
 async function vkLoad(force){
   if(vkAbort) vkAbort.abort();
   const ac = vkAbort = new AbortController();
@@ -2433,15 +2485,21 @@ async function vkLoad(force){
   try{
     const c = await vkCenterPt(), r = vkS().r;
     const ck = [c.lat.toFixed(3), c.lon.toFixed(3), r, !!vkS().hereKey].join('|');
-    if(!force && vkCache && vkCache.k === ck && Date.now() - vkCache.res.t < 3 * 60000){ vkRes = { ...vkCache.res, c }; return; }
+    if(!force && vkCache && vkCache.k === ck && Date.now() - vkCache.res.t < 3 * 60000){ vkRes = { ...vkCache.res, c }; vkRoadsLater(vkRes, ac); return; }
     const [tt, muc] = await Promise.allSettled([vkHere(c, r, ac.signal), vkMuc(c, r, ac.signal)]);
     if(ac.signal.aborted) return;
     const errs = [tt, muc].filter(x => x.status === 'rejected' && x.reason?.name !== 'AbortError').map(x => x.reason.message);
     const items = [...(tt.value || []), ...(muc.value || [])].filter(x => x.d <= r * 1000);
     vkRes = { c, r, items, t: Date.now(), errs, ttOn: tt.status === 'fulfilled' && tt.value !== null, mucN: (muc.value || []).length };
     vkCache = { k: ck, res: vkRes };
+    vkRoadsLater(vkRes, ac);
   }catch(e){ if(e.name !== 'AbortError'){ vkErr = e.message; vkRes = null; } }
   finally{ if(vkAbort === ac){ vkBusy = false; vkRender(); } }
+}
+/* Liste sofort zeigen, Straßennamen im Hintergrund ergänzen und dann neu zeichnen */
+function vkRoadsLater(res, ac){
+  if(!res.items.some(x => !x.road && x.src === 'HERE')) return;
+  vkFillRoads(res.items, ac.signal).then(n => { if(n && vkRes && vkRes.items === res.items) vkRender(); }).catch(() => {});
 }
 function vkCenterOptions(){
   const s = vkS(), gs = groups();
@@ -2565,6 +2623,8 @@ $('#hereTest').onclick = async () => {
   catch(e){ info.textContent = '✗ ' + e.message; return; }
   try{ repCache.clear(); const rt = await vkRoute(MUC, { lat:48.1508, lon:11.5805 }); vkUpdUse(); info.textContent += ` ✓ Routing für den Strecken-Report freigegeben (Testroute ${fmtDist(rt.len)}).`; }
   catch(e){ info.textContent += ' ⚠️ Strecken-Report: ' + e.message; }
+  try{ const st = await vkRevGeo({ lat:48.13738, lon:11.57549 }, k); vkUpdUse(); info.textContent += ` ✓ Straßennamen freigegeben (Test: ${st || 'ohne Namen'}).`; }
+  catch(e){ info.textContent += ' ⚠️ ' + e.message; }
 };
 
 /* ---------- Verkehrs-Report (manuell): Umkreis · mehrere Ziele · Strecke ---------- */
@@ -2905,7 +2965,10 @@ async function repRun(){
       areaTxt = `${c.r} km um ${center.label}`;
     }
     if(ac.signal.aborted) return;
-    const list = repFilter(items, c);
+    const pre = repFilter(items, { ...c, q:'' });
+    await vkFillRoads(pre, ac.signal);
+    if(ac.signal.aborted) return;
+    const list = repFilter(pre, c);
     const achtung = list.filter(x => !x.planned && (repSev(x) >= 3 || (x.kind === 'closed' && x.d < 2000)))
       .sort((a, b) => repSev(b) - repSev(a) || a.d - b.d).slice(0, 3);
     if(route) achtung.sort((a, b) => a.at - b.at);

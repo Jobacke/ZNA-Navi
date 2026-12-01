@@ -23,6 +23,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.3.1 | 2026-12-01 | Verkehr & Report: fehlende Straßennamen bei HERE-Meldungen werden über die Koordinate ergänzt (HERE Reverse Geocoding, max. 40 je Abruf, dauerhaft gemerkt, eigener Zähler); Beschreibungen, die nur den Titel wiederholen („Gesperrt“), entfallen; „Schlüssel testen“ prüft auch Straßennamen |
 | 2.3.0 | 2026-12-01 | Neu: **Verkehrs-Report** (Knopf „Report“ im Verkehr-Fenster): Lagebericht um einen Ort, über mehrere Ziele (z. B. alle ZNAs – ein gemeinsamer HERE-Abfragekreis bis 50 km, 2 Abfragen) oder entlang einer Strecke (HERE-Routing + Korridor, „nach X km“, Fahrzeit mit Verkehr). Filter: Meldungsarten (mehrfach), Zeitraum bis 4 Wochen, Mindestschwere, Stau-Zeitverlust, Quellen, Straße/Stichwort; Gliederung nach Art, Entfernung, Straße, Ziel oder Fahrtreihenfolge; „Achtung“-Block; Teilen/Kopieren als Text. Board-Aufruf `?ansicht=report`. Routing-Zähler (30.000/Monat frei), „Schlüssel testen“ prüft Routing mit |
 | 2.2.0 | 2026-11-30 | Siri-Kurzbefehl **„Route mit Here we go“** (`kurzbefehl/gen_route_here.py`): wie „Meine Route“, startet HERE WeGo; unbekannte Ziele per Adresssuche (Photon). `signieren.sh` signiert jetzt alle oder einen benannten Kurzbefehl |
 | 2.2.0 | 2026-11-30 | Neu: **HERE WeGo** als vierte Navi-App (here-route:// bzw. wego.here.com/g/… startet direkt die Zielführung); Navi-Auswahl zeigt bis 440 px Kurznamen |
