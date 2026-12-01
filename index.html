@@ -446,8 +446,6 @@
       <button class="btn small" id="hereTest">Schlüssel testen</button>
     </div>
     <div class="hint" id="hereInfo"></div>
-    <label for="hereDev">Handys mit diesem Schlüssel</label>
-    <select class="field" id="hereDev"><option value="1">1 – nur dieses</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
     <div class="hint vkuse" id="hereUse"></div>
     <div class="help" style="margin-top:8px">
       Der Knopf <b>Verkehr</b> zeigt Sperrungen, Staus, Unfälle und Baustellen im Umkreis – live von HERE (kostenloser API-Key, ca. 5.000 Abfragen/Monat frei; jedes Öffnen braucht 2) plus die Baustellen der Stadt München inklusive der geplanten für die nächsten 4 Wochen (ohne Schlüssel). Der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
@@ -601,7 +599,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.3.3';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -1709,7 +1707,7 @@ function openSettings(){
   $('#blzGap').value = String(+blz().gap || 0);
   $('#blzState').textContent = blzStateText();
   $('#blzName').value = blz().name || '';
-  $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = ''; $('#hereDev').value = String(+vkS().devices || 2); vkUpdUse();
+  $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = ''; vkUpdUse();
   if(selGroups()[0]) $('#impGroup').value = selGroups()[0];
   $('#ovSet').classList.add('show');
 }
@@ -2303,7 +2301,8 @@ async function vkHereGet(path, params, signal){
   if(!res.ok) throw Object.assign(new Error('HERE-Fehler ' + res.status), { status: res.status });
   return res.json();
 }
-/* Abfragezähler (pro Handy und Monat) – HERE: 5.000 Traffic-Abfragen/Monat frei, geteilt von allen Handys mit diesem Schlüssel */
+/* Abfragezähler pro Handy und Monat – jedes Handy zählt für sich gegen die vollen Gratis-Kontingente
+   (HERE: 5.000 Traffic, 30.000 Routing, 30.000 Straßennamen); frei ist die Summe aller Handys */
 const VK_FREE = 5000, VK_WARN = 0.85;
 function vkUse(){
   const m = new Date().toISOString().slice(0, 7);
@@ -2311,7 +2310,7 @@ function vkUse(){
   if(!u || u.m !== m) u = state.settings.vkUse = { m, n:0, warned:false };
   return u;
 }
-const vkShare = () => Math.floor(VK_FREE / Math.max(1, +vkS().devices || 2));
+const vkShare = () => VK_FREE;
 const vkMonth = () => new Date().toLocaleDateString('de-DE', { month:'long' });
 const vkOver = () => vkUse().n >= vkShare() * VK_WARN;
 function vkCount(){
@@ -2320,11 +2319,10 @@ function vkCount(){
   save();
 }
 function vkUseText(){
-  const u = vkUse(), sh = vkShare(), dev = Math.max(1, +vkS().devices || 2);
-  return `HERE-Abfragen im ${vkMonth()} (dieses Handy): ${u.n.toLocaleString('de-DE')} von ${sh.toLocaleString('de-DE')} (${Math.floor(u.n / sh * 100)} %)` +
-    (dev > 1 ? ` · Anteil am Gratis-Kontingent von ${VK_FREE.toLocaleString('de-DE')}, geteilt mit ${dev - 1 === 1 ? 'dem zweiten Handy' : (dev - 1) + ' weiteren Handys'}` : '') +
-    (vkRtUse().n ? ` · Routing (Strecken-Report): ${vkRtUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_RT_FREE / dev).toLocaleString('de-DE')}` : '') +
-    (vkGcUse().n ? ` · Straßennamen: ${vkGcUse().n.toLocaleString('de-DE')} von ${Math.floor(VK_GC_FREE / dev).toLocaleString('de-DE')}` : '');
+  const u = vkUse(), n = x => x.toLocaleString('de-DE');
+  return `HERE-Abfragen im ${vkMonth()} auf diesem Handy: Verkehr ${n(u.n)} von ${n(VK_FREE)} (${Math.floor(u.n / VK_FREE * 100)} %)` +
+    ` · Routing ${n(vkRtUse().n)} von ${n(VK_RT_FREE)} · Straßennamen ${n(vkGcUse().n)} von ${n(VK_GC_FREE)}` +
+    ` · gratis ist die Summe aller Handys`;
 }
 function vkUpdUse(){
   const t = vkUseText();
@@ -2616,7 +2614,6 @@ if(window.parent !== window){
   try{ window.parent.postMessage({ type:'board-storage-get', key: VK_BOARD_KEY }, '*'); }catch(e){}
 }
 $('#hereKey').onchange = e => setHereKey(e.target.value.trim());
-$('#hereDev').onchange = e => { vkS().devices = +e.target.value; const u = vkUse(); if(!vkOver()) u.warned = false; save(); vkUpdUse(); };
 $('#hereShow').onclick = () => { const i = $('#hereKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#hereShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
 $('#hereTest').onclick = async () => {
   const k = $('#hereKey').value.trim(), info = $('#hereInfo');
