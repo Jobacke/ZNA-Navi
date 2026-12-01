@@ -1,0 +1,185 @@
+"""Erzeugt die vier Siri-Kurzbefehle „Route mit …“ (unsigniert) – gleiche Logik für alle Navi-Apps.
+
+Aufruf (im Repo-Ordner):  python3 kurzbefehl/gen_routen.py
+Signieren am Mac:          bash kurzbefehl/signieren.sh            (alle)
+                           bash kurzbefehl/signieren.sh "Route mit Waze"   (nur einer)
+
+Ablauf:
+  Siri fragt „Welches Ziel?“ → Name kleingeschrieben, Satzzeichen weg → zna.json → index[Name]
+  - gefunden:   Koordinaten aus dem Waze-Link ziehen → Navi-App startet die Zielführung
+  - unbekannt:  gesprochene Adresse bereinigen (Siri macht aus „7b München“ gern „7, b München“ –
+                „b München“ findet dann „Kirchheim b. München“) → Photon (OpenStreetMap, Raum München
+                bevorzugt) → gefundenes Ziel ansagen → Navi-App startet; nichts gefunden → Ansage
+"""
+import os, plistlib, uuid
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+OBJ = "￼"
+U = lambda: str(uuid.uuid4()).upper()
+
+# Name → (Link mit LAT,LON als Platzhalter; Name des Ziels wird nur bei HERE gebraucht)
+APPS = {
+    "Route mit Waze":       ("waze://?ll={LL}&navigate=yes", 4282601983),
+    "Route mit Google":     ("comgooglemaps://?daddr={LL}&directionsmode=driving", 4292093695),
+    "Route mit Karte":      ("maps://?daddr={LL}&dirflg=d", 4271458815),
+    "Route mit Here we go": ("here-route://mylocation/{LL},{NAME}?ref=zna-navi&m=d", 4282601983),
+}
+
+# Adress-Bereinigung (ICU-Regex wie in Kurzbefehle; gleiche Regeln wie cleanSpoken() in index.html)
+STRASSE = r"(?i:stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)"
+REGELN = [
+    # Schlusspunkt/-zeichen weg
+    (r"[.!?…]+\s*$", ""),
+    # „Kreuzstraße 7, b München“ / „7 B. München“ → „Kreuzstraße 7b München“ (nur direkt nach einem Straßenwort)
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*([a-hA-H])\.?(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))", "$1$2"),
+    # „7b bei München“ / „7b, in München“ → „7b, München“
+    (r"\b(\d{1,4}[a-hA-H]?)\s*,?\s+(?:bei|in)\s+(?=[A-ZÄÖÜ])", "$1, "),
+    # „7b München“ / „7b 80331 München“ → „7b, München“
+    (r"\b(\d{1,4}[a-hA-H]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)", "$1, "),
+]
+
+
+def out(uid, name):
+    return {"Type": "ActionOutput", "OutputUUID": uid, "OutputName": name}
+
+
+def att(uid, name):
+    return {"Value": out(uid, name), "WFSerializationType": "WFTextTokenAttachment"}
+
+
+def tok(*parts):
+    """Text aus Stücken: str = fester Text, dict = Variable (ActionOutput)."""
+    s, atts = "", {}
+    for p in parts:
+        if isinstance(p, str):
+            s += p
+        else:
+            atts[f"{{{len(s.encode('utf-16-le')) // 2}, 1}}"] = p
+            s += OBJ
+    v = {"string": s}
+    if atts:
+        v["attachmentsByRange"] = atts
+    return {"Value": v, "WFSerializationType": "WFTextTokenString"}
+
+
+def act(i, **p):
+    return {"WFWorkflowActionIdentifier": "is.workflow.actions." + i, "WFWorkflowActionParameters": p}
+
+
+def if_has_value(group, uid, name):
+    return act("conditional", UUID=U(), GroupingIdentifier=group, WFControlFlowMode=0, WFCondition=100,
+               WFInput={"Type": "Variable", "Variable": att(uid, name)})
+
+
+def replace(uid, src, find, repl, case_sensitive=True):
+    return act("text.replace", UUID=uid, WFInput=tok(src), WFReplaceTextRegularExpression=True,
+               WFReplaceTextCaseSensitive=case_sensitive, WFReplaceTextFind=find, WFReplaceTextReplace=repl)
+
+
+def nav_url(uid, link, ll_parts, name_tok):
+    """Link-Vorlage → URL-Aktion; {LL} = Koordinaten-Teile, {NAME} = codierter Zielname."""
+    vor, rest = link.split("{LL}")
+    parts = [vor, *ll_parts]
+    if "{NAME}" in rest:
+        a, b = rest.split("{NAME}")
+        parts += [a, name_tok, b]
+    else:
+        parts.append(rest)
+    return act("url", UUID=uid, WFURLActionURL=tok(*parts))
+
+
+def build(link):
+    (u_ask, u_case, u_clean, u_enc, u_get, u_idx, u_val, u_ll, u_url,
+     u_geo, u_feat, u_first, u_coord, u_lon, u_lat, u_url2,
+     u_nm, u_st, u_hn, u_ct, u_say, u_say2) = (U() for _ in range(22))
+    G1, G2 = U(), U()
+    u_adr = [U() for _ in REGELN]
+
+    acts = [
+        act("ask", UUID=u_ask, WFAskActionPrompt="Welches Ziel?", WFInputType="Text"),
+        # Schlüssel für die Zielliste: klein, ohne Satzzeichen
+        act("text.changecase", UUID=u_case, WFCaseType="lowercase", text=tok(out(u_ask, "Provided Input"))),
+        replace(u_clean, out(u_case, "Updated Text"), r"[.!?,]|^\s+|\s+$", "", False),
+    ]
+    # gesprochene Adresse bereinigen (für Suche und Zielnamen)
+    src = out(u_ask, "Provided Input")
+    for uid, (find, repl) in zip(u_adr, REGELN):
+        acts.append(replace(uid, src, find, repl))
+        src = out(uid, "Updated Text")
+    acts += [
+        act("urlencode", UUID=u_enc, WFEncodeMode="Encode", WFInput=tok(src)),
+        act("downloadurl", UUID=u_get, WFURL="https://zna.vjbackhaus.de/zna.json", WFHTTPMethod="GET"),
+        act("getvalueforkey", UUID=u_idx, WFInput=att(u_get, "Contents of URL"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="index"),
+        act("getvalueforkey", UUID=u_val, WFInput=att(u_idx, "Dictionary Value"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey=tok(out(u_clean, "Updated Text"))),
+        if_has_value(G1, u_val, "Dictionary Value"),
+        # bekanntes Ziel: "waze://?ll=LAT,LON&navigate=yes" → "LAT,LON"
+        replace(u_ll, out(u_val, "Dictionary Value"), r"^.*ll=([^&]+).*$", "$1", False),
+        nav_url(u_url, link, [out(u_ll, "Updated Text")], out(u_enc, "URL Encoded Text")),
+        act("openurl", UUID=U(), WFInput=att(u_url, "URL")),
+        act("conditional", UUID=U(), GroupingIdentifier=G1, WFControlFlowMode=1),
+        # unbekanntes Ziel: Adresse suchen
+        act("downloadurl", UUID=u_geo, WFHTTPMethod="GET",
+            WFURL=tok("https://photon.komoot.io/api/?q=", out(u_enc, "URL Encoded Text"),
+                      "&lang=de&limit=1&lat=48.137&lon=11.575")),
+        act("getvalueforkey", UUID=u_feat, WFInput=att(u_geo, "Contents of URL"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="features"),
+        act("getitemfromlist", UUID=u_first, WFInput=att(u_feat, "Dictionary Value"), WFItemSpecifier="First Item"),
+        act("getvalueforkey", UUID=u_coord, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="geometry.coordinates"),
+        if_has_value(G2, u_coord, "Dictionary Value"),
+        act("getitemfromlist", UUID=u_lon, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="First Item"),
+        act("getitemfromlist", UUID=u_lat, WFInput=att(u_coord, "Dictionary Value"), WFItemSpecifier="Last Item"),
+        # gefundenes Ziel ansagen, damit ein falscher Treffer sofort auffällt
+        act("getvalueforkey", UUID=u_nm, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="properties.name"),
+        act("getvalueforkey", UUID=u_st, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="properties.street"),
+        act("getvalueforkey", UUID=u_hn, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="properties.housenumber"),
+        act("getvalueforkey", UUID=u_ct, WFInput=att(u_first, "Item from List"), WFGetDictionaryValueType="Value",
+            WFDictionaryKey="properties.city"),
+        act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
+                                                         out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
+        replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
+        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
+        nav_url(u_url2, link, [out(u_lat, "Item from List"), ",", out(u_lon, "Item from List")], out(u_enc, "URL Encoded Text")),
+        act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
+        act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=1),
+        act("speaktext", UUID=U(), WFText=tok("Adresse nicht gefunden")),
+        act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=2),
+        act("conditional", UUID=U(), GroupingIdentifier=G1, WFControlFlowMode=2),
+    ]
+    return acts
+
+
+def workflow(acts, color):
+    return {
+        "WFWorkflowClientVersion": "2607.0.2",
+        "WFWorkflowMinimumClientVersion": 900,
+        "WFWorkflowMinimumClientVersionString": "900",
+        "WFWorkflowIcon": {"WFWorkflowIconStartColor": color, "WFWorkflowIconGlyphNumber": 59511},
+        "WFWorkflowImportQuestions": [],
+        "WFWorkflowTypes": [],
+        "WFQuickActionSurfaces": [],
+        "WFWorkflowHasShortcutInputVariables": False,
+        "WFWorkflowHasOutputFallback": False,
+        "WFWorkflowInputContentItemClasses": [
+            "WFAppContentItem", "WFAppStoreAppContentItem", "WFArticleContentItem", "WFContactContentItem",
+            "WFDateContentItem", "WFEmailAddressContentItem", "WFFolderContentItem", "WFGenericFileContentItem",
+            "WFImageContentItem", "WFiTunesProductContentItem", "WFLocationContentItem", "WFDCMapsLinkContentItem",
+            "WFAVAssetContentItem", "WFPDFContentItem", "WFPhoneNumberContentItem", "WFRichTextContentItem",
+            "WFSafariWebPageContentItem", "WFStringContentItem", "WFURLContentItem"],
+        "WFWorkflowOutputContentItemClasses": [],
+        "WFWorkflowActions": acts,
+    }
+
+
+if __name__ == "__main__":
+    for name, (link, color) in APPS.items():
+        path = os.path.join(HIER, name + ".unsigned.shortcut")
+        with open(path, "wb") as f:
+            plistlib.dump(workflow(build(link), color), f, fmt=plistlib.FMT_BINARY)
+        back = plistlib.load(open(path, "rb"))
+        print("ok:", name, "–", len(back["WFWorkflowActions"]), "Aktionen")

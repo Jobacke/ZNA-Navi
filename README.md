@@ -12,6 +12,8 @@ Die Zielliste steht in `zna.json` – ändern per Stift-Symbol auf GitHub, die H
 
 **Leitstellen:** Knopf „Leitstellen“ zeigt die am Standort zuständige ILS (nach Landkreis, AVBayRDG Anlage 1) und alle 25 ILS Bayerns nach Entfernung. Solange die App offen ist, meldet sie einen Leitstellenwechsel (abschaltbar in den Einstellungen). Daten und Funkgruppen stehen in `leitstellen.json` – ändern in der App (Leitstelle antippen → „Bearbeiten“, mit GitHub-Schlüssel automatisch auf den Server) oder per Stift-Symbol auf GitHub, kein Code nötig.
 
+**Siri „Route mit …“:** vier Kurzbefehle (Waze, Google, Karte, Here we go) aus `python3 kurzbefehl/gen_routen.py` – Siri fragt „Welches Ziel?“, bekannte Ziele kommen aus `zna.json`, unbekannte Adressen werden bereinigt („Kreuzstraße 7, b München“ → „Kreuzstraße 7b, München“), über Photon gesucht und vor dem Start angesagt. Am Mac signieren: `bash kurzbefehl/signieren.sh`, dann die `.shortcut`-Dateien doppelklicken.
+
 **Siri „Aktuelle Leitstelle“:** Kurzbefehl in `kurzbefehl/` – sagt die zuständige ILS mit Landkreis und Kurzwahlen an. Am Mac signieren: `bash kurzbefehl/signieren.sh`, dann `Aktuelle Leitstelle.shortcut` doppelklicken. Ansage und Kurzwahlen stehen fertig in `leitstellen-index.json` (Landkreis → ILS); die App erneuert die Datei beim Hochladen jeder Leitstellen-Änderung. Wird `leitstellen.json` direkt auf GitHub geändert, danach `python3 kurzbefehl/gen_kurzbefehl.py` ausführen.
 
 ## Versionen
@@ -23,6 +25,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.4.1 | 2026-12-01 | Kurzbefehle: neuer Generator `kurzbefehl/gen_routen.py` für **alle vier** „Route mit Waze/Google/Karte/Here we go“ (ersetzt `gen_route_here.py`): gesprochene Adresse wird vor der Suche bereinigt (Siri-Fehler „7, b München“ landete in Kirchheim b. München), gefundenes Ziel wird vor dem Start angesagt |
 | 2.4.1 | 2026-12-01 | Mikrofon-Knopf: neuer Modus **Spokenly-Tastatur** (Parakeet V3 lokal auf dem iPhone, empfohlen) mit Anleitung in den Einstellungen; diktierter Text im Suchfeld wird wie gesprochene Adressen bereinigt („7, b München“ → „7b, München“), egal ob Spokenly- oder iPhone-Diktat. Groq bleibt als Alternative mit Auto-Stopp wählbar |
 | 2.4.0 | 2026-12-01 | Neu: **Spracheingabe über Groq** (Whisper large-v3): Mikrofon antippen → sprechen → Auto-Stopp nach ~1,3 s Pause (erneutes Tippen beendet sofort, max. 15 s) → Text ins Suchfeld. Zielnamen gehen als Hilfe an Whisper mit; Nachbearbeitung von Adressen („Kreuzstraße 7, b München“ → „Kreuzstraße 7b, München“), auch für `?q=` vom Siri-Kurzbefehl. Groq-Schlüssel in den Einstellungen (lokal + Board-Tresor), „Schlüssel testen“ stellt den Mikrofon-Knopf auf Groq um |
 | 2.3.3 | 2026-12-01 | HERE-Zähler: jedes Handy zählt für sich gegen die vollen Gratis-Kontingente (Verkehr 5.000, Routing 30.000, Straßennamen 30.000 pro Monat; gratis ist die Summe aller Handys); Auswahl „Handys mit diesem Schlüssel“ entfällt, Warnung ab 85 % von 5.000 |
