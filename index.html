@@ -527,12 +527,32 @@
 
     <label for="setMic">Mikrofon-Knopf</label>
     <select class="field" id="setMic">
-      <option value="shortcut">Siri-Kurzbefehl – 1× tippen, sprechen, fertig (empfohlen)</option>
+      <option value="spokenly">Spokenly-Tastatur (Parakeet V3, auf dem iPhone) – empfohlen</option>
+      <option value="groq">Groq (Whisper large-v3, Cloud) – mit Auto-Stopp (Groq-Schlüssel nötig)</option>
+      <option value="shortcut">Siri-Kurzbefehl – 1× tippen, sprechen, fertig</option>
       <option value="auto">Automatisch (Home-Bildschirm: Tastatur-Diktat)</option>
       <option value="keyboard">Immer Diktat der iPhone-Tastatur</option>
       <option value="speech">Immer Spracherkennung der App (nur im Browser)</option>
     </select>
-    <div class="hint">Apple sperrt die Spracherkennung in Home-Bildschirm-Apps. Am schnellsten ist daher der Siri-Kurzbefehl: Mikrofon antippen → sofort sprechen → los.</div>
+    <div class="help" style="margin-top:8px">
+      <b>Spokenly mit Parakeet V3</b> – Mikrofon antippen → Spokenly-Tastatur: <b>Start</b> → Ziel sprechen → <b>✓</b>. Die App bereinigt Adressen danach automatisch („Kreuzstraße 7, b München“ → „Kreuzstraße 7b, München“). Einmal einrichten:
+      <ol>
+        <li>App <b>Spokenly</b> aus dem App Store laden, öffnen und als Modell <b>Parakeet V3</b> (lokal) wählen bzw. laden</li>
+        <li>iPhone-Einstellungen → Allgemein → Tastatur → Tastaturen → <b>Tastatur hinzufügen</b> → <b>Spokenly</b>; dort <b>Vollen Zugriff erlauben</b> (nötig fürs Diktat)</li>
+        <li>In ZNA-Navi einmal das Mikrofon antippen und mit dem Globus 🌐 zur Spokenly-Tastatur wechseln – iOS merkt sich die Wahl</li>
+      </ol>
+    </div>
+    <div class="hint">Mit <b>Groq</b> stoppt die Aufnahme nach einer Sprechpause von selbst; die Erkennung läuft dann in der Cloud.</div>
+    <label for="groqKey">Groq-API-Key (Spracherkennung)</label>
+    <input class="field" id="groqKey" type="password" placeholder="gsk_… von console.groq.com einfügen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" id="groqShow">Anzeigen</button>
+      <button class="btn small" id="groqTest">Schlüssel testen</button>
+    </div>
+    <div class="hint" id="groqInfo"></div>
+    <div class="help" style="margin-top:8px">
+      Groq wandelt die Aufnahme mit dem Modell <b>Whisper large-v3</b> in Text um – deutlich genauer als das Diktat, gerade bei Hausnummern mit Buchstaben und bei Klinik- und Ortsnamen (deine Zielnamen werden als Hilfe mitgeschickt). Kostenloser Schlüssel: console.groq.com → API Keys. Die Aufnahme geht nur zur Erkennung an Groq; der Schlüssel bleibt auf diesem Gerät (und im Board-Tresor) und wird nicht auf GitHub hochgeladen.
+    </div>
     <div class="help" style="margin-top:8px">
       Kurzbefehl einmal anlegen (Kurzbefehle-App → <b>+</b>), Name: <b id="micScName">ZNA Sprache</b>
       <ol>
@@ -599,7 +619,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.3.3';
+const APP_VERSION = '2.4.1';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -1223,7 +1243,13 @@ $('#chips').addEventListener('click', e => {
   box.addEventListener('contextmenu', e => { if(pend || drag) e.preventDefault(); });
   box.addEventListener('click', e => { if(blockClick){ e.stopPropagation(); e.preventDefault(); } }, true);
 })();
-$('#search').addEventListener('input', e => { query = e.target.value; scheduleAddr(); render(); $('#scroller').scrollTop = 0; });
+let lastSearchVal = '';
+$('#search').addEventListener('input', e => {
+  let v = e.target.value;
+  // Diktat (Spokenly-/iPhone-Tastatur) fügt den ganzen Text auf einmal ein → wie gesprochene Adressen bereinigen
+  if(v.length - lastSearchVal.length >= 4 && e.inputType !== 'insertFromPaste'){ const c = cleanSpoken(v); if(c !== v){ v = c; e.target.value = c; } }
+  lastSearchVal = v; query = v; scheduleAddr(); render(); $('#scroller').scrollTop = 0;
+});
 /* Tastatur: Kopf kompakt + Liste endet über der Tastatur (sichtbarer Bereich = visualViewport) */
 function fitVV(){
   const vv = window.visualViewport;
@@ -1259,13 +1285,151 @@ document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => {
 function closeAll(){ document.querySelectorAll('.ov').forEach(o => o.classList.remove('show')); }
 
 /* ---------- Sprache ---------- */
+/* ---------- Spracheingabe über Groq (Whisper large-v3) ---------- */
+// Aufnahme im Browser (MediaRecorder) → Groq Whisper → Text ins Suchfeld. Auto-Stopp nach Sprechpause.
+const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const GROQ_MODEL = 'whisper-large-v3';
+const GROQ_BOARD_KEY = 'zna_groq_v1';
+let gq = null;   // laufende Aufnahme: { stream, recorder, chunks, ctx, timer, hard, spoke, silentSince, start }
+const groqKey = () => (state.settings.groqKey || '').trim();
+/* Prompt für Whisper (max. 224 Tokens): Zusammenhang, Schreibweise von Hausnummern und die eigenen Zielnamen */
+function groqPrompt(){
+  let p = 'Navigationsziel in München und Umgebung, z. B. Kreuzstraße 7b, 80331 München; Leopoldstraße 12a; Klinikum rechts der Isar.';
+  const names = [...new Set(state.items.map(i => String(i.name || '').trim()).filter(n => n && n.length <= 40))];
+  let list = '';
+  for(const n of names){ if((list + n).length > 520) break; list += (list ? ', ' : ' Ziele: ') + n; }
+  return p + list;
+}
+/* Nachbearbeitung: „7, b“ / „7 b“ → „7b“, „b München“ → „München“, Schlusspunkt weg */
+function cleanSpoken(t){
+  let s = String(t || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/[.!?…]+$/, '').trim();
+  s = s.replace(/,\s*(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, ', ');
+  // nur bei Straßenadressen: Hausnummer-Buchstabe anhängen, Ort per Komma abtrennen (Zielnamen wie „Tor 6 …“ bleiben unberührt)
+  if(/(stra(ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)\s*\d/i.test(s)){
+    s = s.replace(/(\d{1,4})\s*,?\s*([a-hA-H])(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))/g, (m, n, b) => n + b.toLowerCase());
+    s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, '$1, ');
+    s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)/g, '$1, ');
+  }
+  return s.replace(/\s+,/g, ',').trim();
+}
+function groqBoardSave(){
+  if(window.parent === window) return;
+  try{ window.parent.postMessage({ type:'board-storage-set', key: GROQ_BOARD_KEY, value: JSON.stringify({ groqKey: groqKey() }) }, '*'); }catch(e){}
+}
+if(window.parent !== window){
+  window.addEventListener('message', e => {
+    if(!e.data || e.data.type !== 'board-storage-value' || e.data.key !== GROQ_BOARD_KEY || !e.data.value) return;
+    try{ const d = JSON.parse(e.data.value); if(d.groqKey && !groqKey()){ state.settings.groqKey = d.groqKey; save(); } }catch(err){}
+  });
+  try{ window.parent.postMessage({ type:'board-storage-get', key: GROQ_BOARD_KEY }, '*'); }catch(e){}
+}
+function groqUse(){
+  const d = new Date().toISOString().slice(0, 10);
+  let u = state.settings.groqUse;
+  if(!u || u.d !== d) u = state.settings.groqUse = { d, n:0 };
+  return u;
+}
+async function groqTranscribe(blob, key, signal){
+  const ext = /mp4|m4a|aac/.test(blob.type) ? 'm4a' : (/ogg/.test(blob.type) ? 'ogg' : (/wav/.test(blob.type) ? 'wav' : 'webm'));
+  const fd = new FormData();
+  fd.append('file', blob, 'ziel.' + ext);
+  fd.append('model', GROQ_MODEL);
+  fd.append('language', 'de');
+  fd.append('temperature', '0');
+  fd.append('response_format', 'json');
+  fd.append('prompt', groqPrompt());
+  let res;
+  try{ res = await fetch(GROQ_URL, { method:'POST', headers:{ Authorization:'Bearer ' + key }, body: fd, signal }); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new Error('Groq nicht erreichbar (offline?)'); }
+  groqUse().n++; save();
+  if(res.status === 401) throw new Error('Groq-Schlüssel ungültig');
+  if(res.status === 429) throw new Error('Groq-Limit erreicht – kurz warten');
+  if(!res.ok){ let m = ''; try{ m = (await res.json()).error.message; }catch(e){} throw new Error('Groq-Fehler ' + res.status + (m ? ': ' + m : '')); }
+  const d = await res.json();
+  return String(d.text || '').trim();
+}
+function groqCleanup(){
+  if(!gq) return;
+  clearInterval(gq.timer); clearTimeout(gq.hard);
+  try{ gq.stream.getTracks().forEach(t => t.stop()); }catch(e){}   // Mikrofon sofort freigeben (orangener Punkt aus)
+  try{ gq.ctx && gq.ctx.close(); }catch(e){}
+}
+function groqStop(){ if(gq && gq.recorder.state === 'recording'){ try{ gq.recorder.stop(); }catch(e){} } }
+async function groqStart(preCtx){   // preCtx: im Tipp erzeugter AudioContext (iOS startet ihn sonst stumm)
+  const key = groqKey();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    try{ preCtx && preCtx.close(); }catch(e){}
+    micHint('Dieses Gerät erlaubt hier keine Aufnahme – es geht über das Diktat der Tastatur.', 6000); return startKeyboardDictation();
+  }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } }); }
+  catch(e){
+    try{ preCtx && preCtx.close(); }catch(err){}
+    micHint(isInIframe() ? 'Im Board ist das Mikrofon für ZNA-Navi gesperrt. ZNA-Navi direkt öffnen oder das Tastatur-Diktat nutzen.' : 'Kein Zugriff aufs Mikrofon – in den iPhone-Einstellungen für Safari/ZNA-Navi erlauben.', 8000);
+    return;
+  }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => { try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+  const recorder = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 64000 } : undefined);
+  gq = { stream, recorder, chunks: [], ctx: null, timer: null, hard: null, spoke: false, silentSince: 0, start: Date.now() };
+  const me = gq;
+  recorder.ondataavailable = e => { if(e.data && e.data.size) me.chunks.push(e.data); };
+  recorder.onstop = async () => {
+    groqCleanup();
+    const blob = new Blob(me.chunks, { type: recorder.mimeType || type || 'audio/webm' });
+    if(gq === me) gq = null;
+    $('#btnMic').classList.remove('on');
+    if(!me.spoke || blob.size < 1500){ $('#search').placeholder = PH; toast('Nichts verstanden – Mikrofon nochmal antippen', 2500); return; }
+    $('#search').placeholder = 'Erkenne …';
+    try{
+      const raw = await groqTranscribe(blob, key);
+      const t = cleanSpoken(raw);
+      $('#search').placeholder = PH;
+      if(!t){ toast('Nichts verstanden – Mikrofon nochmal antippen', 2500); return; }
+      query = t; $('#search').value = t;
+      addr = { q:'', status:'idle', results:[] }; scheduleAddr(); render();
+      $('#search').blur();
+    }catch(e){
+      $('#search').placeholder = PH;
+      micHint(esc(e.message) + ' – Mikrofon nochmal antippen.', 7000);
+    }
+  };
+  // Pegel messen: Aufnahme endet ~1,3 s nach dem letzten Wort, ohne Sprache nach 6 s, spätestens nach 15 s
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = preCtx || new AC(); me.ctx = ctx;
+    if(ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let noise = 0.004;
+    me.timer = setInterval(() => {
+      if(ctx.state !== 'running'){ me.spoke = true; if(Date.now() - me.start > 7000) groqStop(); return; }   // Pegel unbekannt: nach 7 s senden
+      an.getFloatTimeDomainData(buf);
+      let s = 0; for(let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      const rms = Math.sqrt(s / buf.length), now = Date.now();
+      if(now - me.start < 400){ noise = Math.max(noise, rms * 1.2); return; }   // Grundrauschen der ersten 0,4 s
+      const loud = rms > Math.max(0.012, noise * 2.2);
+      if(loud){ me.spoke = true; me.silentSince = 0; }
+      else if(me.spoke){ if(!me.silentSince) me.silentSince = now; else if(now - me.silentSince > 1300) groqStop(); }
+      else if(now - me.start > 6000) groqStop();
+    }, 80);
+  }catch(e){ me.spoke = true; }   // ohne Pegelmessung: Stopp per erneutem Tippen oder nach 15 s
+  me.hard = setTimeout(groqStop, 15000);
+  recorder.start(250);
+  $('#btnMic').classList.add('on');
+  $('#search').value = ''; query = ''; $('#search').placeholder = 'Sprich jetzt …'; render();
+}
+
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, recText = '', recTimer = null, recHard = null, recStart = 0, recErr = false;
 const PH = $('#search').placeholder;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 function micMode(){
   const m = state.settings.micMode || 'auto';
+  if(m === 'spokenly') return 'spokenly';
+  if(m === 'groq') return groqKey() ? 'groq' : 'keyboard';
   if(m === 'shortcut') return 'shortcut';
+  if(m === 'auto' && groqKey()) return 'groq';
   if(m === 'keyboard' || !SR) return 'keyboard';
   if(m === 'speech') return 'speech';
   // Automatisch: In iOS-Home-Bildschirm-Apps sperrt Apple die Spracherkennung → gleich Tastatur-Diktat
@@ -1280,6 +1444,12 @@ function micHint(text, ms){
   micHint._t = setTimeout(() => { h.hidden = true; }, ms || 7000);
 }
 function markSrFailed(){ if((state.settings.micMode || 'auto') === 'auto'){ state.settings.srFailed = true; save(); } }
+function startSpokenly(){
+  // Muss direkt im Tipp passieren – sonst öffnet iOS die Tastatur nicht
+  const s = $('#search'); s.focus();
+  try{ s.setSelectionRange(0, s.value.length); }catch(e){}
+  micHint('🎤 <b>Spokenly</b>: unten auf der Tastatur <b>Start</b> antippen, Ziel sprechen, mit <b>✓</b> beenden. Ist eine andere Tastatur da: Globus 🌐 antippen → Spokenly.', 9000);
+}
 function startKeyboardDictation(){
   // Muss direkt im Tipp passieren – sonst öffnet iOS die Tastatur nicht
   const s = $('#search'); s.focus();
@@ -1294,9 +1464,16 @@ function micReset(){
 $('#search').addEventListener('input', () => micHint(''));
 $('#btnMic').onclick = () => {
   if(rec){ stopRec(); return; }
+  if(gq){ groqStop(); return; }
   micHint('');
   const mode = micMode();
+  if(mode === 'groq'){
+    let c = null;   // AudioContext direkt im Tipp anlegen – sonst bleibt er auf dem iPhone stumm
+    try{ const AC = window.AudioContext || window.webkitAudioContext; c = new AC(); if(c.resume) c.resume().catch(() => {}); }catch(e){ c = null; }
+    groqStart(c); return;
+  }
   if(mode === 'shortcut'){ skipNextOpen = true; location.href = micScUrl(); return; }
+  if(mode === 'spokenly') return startSpokenly();
   if(mode === 'keyboard') return startKeyboardDictation();
   try{
     rec = new SR(); recText = ''; recErr = false; recStart = Date.now();
@@ -1693,6 +1870,8 @@ function openSettings(){
   $('#setTop').value = state.settings.topPad || 'auto';
   $('#setTheme').value = state.settings.theme || 'auto';
   $('#setMic').value = state.settings.micMode || 'auto';
+  $('#groqKey').value = groqKey(); $('#groqKey').type = 'password'; $('#groqShow').textContent = 'Anzeigen';
+  $('#groqInfo').textContent = groqKey() ? `Spracherkennungen heute: ${groqUse().n}` : '';
   $('#micSc').value = state.settings.micSc || '';
   $('#micScName').textContent = state.settings.micSc || 'ZNA Sprache';
   $('#setAutoSrv').checked = !!state.settings.autoSrv;
@@ -1712,7 +1891,24 @@ function openSettings(){
   $('#ovSet').classList.add('show');
 }
 $('#setLink').onchange = e => { state.settings.linkMode = e.target.value; save(); render(); };
-$('#setMic').onchange = e => { state.settings.micMode = e.target.value; state.settings.srFailed = false; save(); };
+$('#setMic').onchange = e => {
+  state.settings.micMode = e.target.value; state.settings.srFailed = false; save();
+  if(e.target.value === 'groq' && !groqKey()) $('#groqInfo').textContent = 'Bitte unten den Groq-Schlüssel eintragen – bis dahin geht es über das Tastatur-Diktat.';
+};
+$('#groqKey').onchange = e => { state.settings.groqKey = e.target.value.trim(); save(); groqBoardSave(); };
+$('#groqShow').onclick = () => { const i = $('#groqKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#groqShow').textContent = show ? 'Verbergen' : 'Anzeigen'; };
+$('#groqTest').onclick = async () => {
+  const k = $('#groqKey').value.trim(), info = $('#groqInfo');
+  if(!k){ info.textContent = 'Erst den Schlüssel einfügen.'; return; }
+  state.settings.groqKey = k; save(); groqBoardSave(); info.textContent = 'Teste …';
+  try{
+    const r = await fetch('https://api.groq.com/openai/v1/models/' + GROQ_MODEL, { headers:{ Authorization:'Bearer ' + k }, cache:'no-store' });
+    if(r.status === 401){ info.textContent = '✗ Schlüssel ungültig'; return; }
+    if(!r.ok){ info.textContent = '✗ Groq-Fehler ' + r.status; return; }
+    if((state.settings.micMode || 'auto') !== 'groq'){ state.settings.micMode = 'groq'; state.settings.srFailed = false; save(); $('#setMic').value = 'groq'; }
+    info.textContent = '✓ Schlüssel funktioniert – der Mikrofon-Knopf nutzt jetzt Groq (Whisper large-v3).';
+  }catch(e){ info.textContent = '✗ Groq nicht erreichbar (offline?)'; }
+};
 $('#micSc').onchange = e => { state.settings.micSc = e.target.value.trim(); $('#micScName').textContent = state.settings.micSc || 'ZNA Sprache'; save(); };
 $('#setTheme').onchange = e => { state.settings.theme = e.target.value; save(); applyTheme(); };
 $('#setTop').onchange = e => { state.settings.topPad = e.target.value; save(); fitHeader(); };
@@ -3209,7 +3405,7 @@ if(!canStore) $('#storageWarn').hidden = false;
 const startAnsicht = new URLSearchParams(location.search).get('ansicht');
 const qp = new URLSearchParams(location.search).get('q');
 if(qp){
-  query = qp; $('#search').value = qp;
+  query = cleanSpoken(qp); $('#search').value = query;
   try{ history.replaceState(null, '', location.pathname); }catch(e){}
 }
 scheduleAddr();
@@ -3243,7 +3439,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { groq: { cleanSpoken, groqPrompt, groqTranscribe }, vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>
