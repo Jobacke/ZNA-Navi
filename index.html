@@ -215,6 +215,7 @@
   .vkmain .rd{font-weight:600}
   .vkmain small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .vkd{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
+  .vkumltag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:0 7px;margin-left:4px;background:var(--warnbg);color:var(--warntext);vertical-align:1px;white-space:nowrap}
   .vksrc{display:inline-block;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;color:var(--muted);vertical-align:1px}
   .vkdet{margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--panel2);font-size:14px}
   .vkdet p{margin:0 0 6px}
@@ -238,6 +239,7 @@
   .row.repact{margin:10px 0;flex-wrap:nowrap;gap:6px}
   .row.repact .btn{flex:1 1 0;min-width:0;padding:8px 4px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .repcount{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .repcount span.repuml{background:var(--warnbg);color:var(--warntext);border-color:transparent}
   .repcount span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:600}
   .vkit.repit{cursor:default}
   .repit small.repdtl{color:var(--muted);font-size:12.5px;margin-top:3px}
@@ -599,7 +601,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.3.2';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -2289,6 +2291,7 @@ function vkParseDe(t){ const m = String(t || '').match(/(\d{1,2})\.(\d{1,2})\.(\
 const HERE_TYPE = { accident:['acc','Unfall'], congestion:['jam','Stau'], construction:['works','Baustelle'], disabledVehicle:['acc','Pannenfahrzeug'],
   laneRestriction:['works','Fahrstreifen gesperrt'], roadClosure:['closed','Straße gesperrt'], roadHazard:['haz','Gefahr'], weather:['haz','Wetter'],
   plannedEvent:['other','Veranstaltung'], massTransit:['other','ÖPNV'], other:['other','Meldung'] };
+const VK_UML = /umleit|umgeleitet|ausweichroute|detour|diversion/i;   // Meldung erwähnt eine Umleitung
 async function vkHereGet(path, params, signal){
   const u = `https://data.traffic.hereapi.com/v7/${path}?${params}`;
   let res;
@@ -2359,7 +2362,7 @@ async function vkHere(c, r, signal, keyOverride, area){
     out.push({ id:'here:' + (d.id || out.length), src:'HERE', kind, cls, title,
       road: loc.description || '', meta: [loc.length >= 100 ? fmtDist(loc.length) + ' lang' : '', planned && start ? 'ab ' + vkTime(start) : (end ? 'bis ' + vkTime(end) : '')].filter(Boolean).join(' · '),
       planned, start, end, d: near.d, pt: near.pt, det: [...new Set([sum, desc].filter(t => t && !dup(t)))], link:'',
-      crit: d.criticality || '', lenM: loc.length || 0, pts: vkThin(hereGeom(loc)) });
+      crit: d.criticality || '', lenM: loc.length || 0, pts: vkThin(hereGeom(loc)), uml: VK_UML.test([typ, sum, desc].join(' ')) });
   }
   // Staus aus dem Verkehrsfluss: gleiche Straße zusammenfassen
   const jams = new Map();
@@ -2414,7 +2417,7 @@ async function vkMuc(c, r, signal, bbox){
       kind: voll ? 'closed' : 'works', cls:null, title: voll ? 'Vollsperrung' : 'Baustelle', road: p.strasse_hausnr || '',
       meta: [art[0] && art[0].length < 60 && !(voll && /^vollsperr/i.test(art[0])) ? art[0] : '', planned ? `geplant ${vkDay(start)} – ${vkDay(end)}` : (end ? 'bis ' + vkDay(end) : '')].filter(Boolean).join(' · '),
       planned, start, end, d: near.d, pt: near.pt, det: [bes, art.length > 1 || (art[0] || '').length >= 60 ? art.join(' · ') : ''].filter(Boolean), link,
-      crit: voll ? 'critical' : '', pts: vkThin(f.geometry) });
+      crit: voll ? 'critical' : '', pts: vkThin(f.geometry), uml: VK_UML.test([ber, bee, bes].join(' ')) });
   }
   return out;
 }
@@ -2517,7 +2520,7 @@ function vkItemHTML(x){
   const k = VK_KIND[x.kind] || VK_KIND.other, open = vkOpen === x.id;
   let h = `<button type="button" class="vkit ${x.cls || k.cls}${x.planned ? ' planned' : ''}${open ? ' open' : ''}" data-vk="${esc(x.id)}">
     <span class="vkico" aria-hidden="true">${k.ico}</span>
-    <span class="vkmain"><b>${esc(x.title)}</b>${x.road ? ` · <span class="rd">${esc(x.road)}</span>` : ''}<small>${esc(x.meta)}${x.meta ? ' ' : ''}<span class="vksrc">${esc(x.src)}</span></small></span>
+    <span class="vkmain"><b>${esc(x.title)}</b>${x.road ? ` · <span class="rd">${esc(x.road)}</span>` : ''}<small>${esc(x.meta)}${x.meta ? ' ' : ''}${x.uml ? '<span class="vkumltag">↪ Umleitung</span>' : ''}<span class="vksrc">${esc(x.src)}</span></small></span>
     <span class="vkd">${fmtDist(x.d)}</span></button>`;
   if(open){
     const ll = `${x.pt.lat.toFixed(6)},${x.pt.lon.toFixed(6)}`;
@@ -2639,12 +2642,13 @@ const REP_MRAD = [0.5, 1, 2, 3, 5];
 const REP_KORR = [100, 250, 500];
 const REP_GLIED = [['art','Art'], ['dist','Entfernung'], ['road','Straße'], ['ziel','Ziel'], ['route','Fahrtreihenfolge']];
 const REP_DEF = { area:'circle', c:'pos', cAddr:null, r:5, groups:['ZNA'], ids:[], mr:2, from:'pos', fromAddr:null, to:'', toAddr:null, korr:250,
-  kinds:['closed','acc','haz','jam','works'], zeit:'today', sev:1, jam:2, src:{ here:true, muc:true }, q:'', glied:'art' };
+  kinds:['closed','acc'], uml:1, zeit:'today', sev:1, jam:2, src:{ here:true, muc:true }, q:'', glied:'art', v:2 };
 const REP_MAX_KM = 50;                 // HERE Traffic v7: Kreis höchstens 50 km Radius
 const REP_TEXT_MAX = 30;               // Textfassung: höchstens so viele Meldungen
 const VK_RT_FREE = 30000;              // HERE Routing (Pkw): 30.000 Abfragen/Monat frei
 function repS(){
-  const v = state.settings.vkRep || {}, c = v.cfg || {};
+  const v = state.settings.vkRep || {}, c = { ...(v.cfg || {}) };
+  if(v.cfg && (c.v || 0) < 2){ c.kinds = REP_DEF.kinds.slice(); c.uml = 1; c.v = 2; }   // 2.3.2: neuer Standard Sperrungen + Unfälle
   state.settings.vkRep = { ...v, cfg: { ...REP_DEF, ...c, src: { ...REP_DEF.src, ...(c.src || {}) } } };
   return state.settings.vkRep;
 }
@@ -2764,6 +2768,7 @@ function repTargets(c){
 }
 function repSev(x){
   if(x.crit === 'critical') return 3;
+  if(x.uml && !x.planned) return 2;      // Umleitung = mindestens erheblich
   if(x.kind === 'jam' && x.delayMin != null) return x.delayMin >= 10 ? 3 : (x.delayMin >= 5 || x.jf >= 9 ? 2 : 1);
   if(x.crit === 'major' || x.kind === 'closed') return 2;
   return 1;
@@ -2834,7 +2839,7 @@ function repFilter(items, c){
   const lim = { now: 0, today: eod.getTime(), '24h': now + 864e5, '7d': now + 7 * 864e5, '28d': now + 28 * 864e5 }[c.zeit] ?? eod.getTime();
   const terms = String(c.q || '').split(',').map(t => norm(t)).filter(Boolean);
   return items.filter(x => {
-    if(!kinds.has(x.kind)) return false;
+    if(!kinds.has(x.kind) && !(x.uml && c.uml)) return false;
     if(x.src === 'HERE' ? !c.src.here : !c.src.muc) return false;
     if(x.planned && (c.zeit === 'now' || (x.start && x.start.getTime() > lim))) return false;
     if(repSev(x) < c.sev) return false;
@@ -2878,6 +2883,7 @@ function repFiltTxt(c){
   p.push(c.kinds.length >= REP_KINDS.length ? 'alle Arten' : REP_KINDS.filter(k => c.kinds.includes(k[0])).map(k => k[1]).join(', '));
   p.push((REP_ZEIT.find(z => z[0] === c.zeit) || REP_ZEIT[1])[2]);
   if(c.sev > 1) p.push(c.sev === 3 ? 'nur kritisch' : 'ab erheblich');
+  if(c.uml && c.kinds.length < REP_KINDS.length) p.push('Umleitungen immer');
   if(c.kinds.includes('jam') && c.jam > 0) p.push(`Staus ab ${c.jam} min`);
   if(c.q && c.q.trim()) p.push(`Stichwort „${c.q.trim()}“`);
   if(!c.src.here || !c.src.muc) p.push('nur ' + (c.src.here ? 'HERE' : 'Stadt München'));
@@ -2889,10 +2895,11 @@ function repWhere(x, R){
   return (R.area === 'multi' ? `bei ${x.ref} · ` : '') + fmtDist(x.d) + dir;
 }
 const repSrc = x => x.src === 'HERE' ? 'HERE' : 'München';
-const repLine = (x, R) => `${x.title}${x.road ? ' · ' + x.road : ''} · ${repWhere(x, R)}${x.meta ? ' · ' + x.meta : ''} [${repSrc(x)}]`;
+const repLine = (x, R) => `${x.title}${x.road ? ' · ' + x.road : ''} · ${repWhere(x, R)}${x.meta ? ' · ' + x.meta : ''}${x.uml ? ' · ↪ Umleitung' : ''} [${repSrc(x)}]`;
 const repMin = s => Math.max(0, Math.round(s / 60));
 function repCountTxt(R){
-  return REP_KINDS.map(([k, , , one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `${n} ${n === 1 ? one : many}` : ''; }).filter(Boolean).join(' · ');
+  const nU = R.list.filter(x => x.uml).length;
+  return [...REP_KINDS.map(([k, , , one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `${n} ${n === 1 ? one : many}` : ''; }), nU ? `davon ${nU} mit Umleitung` : ''].filter(Boolean).join(' · ');
 }
 function repText(R){
   const L = [`🚦 Verkehrsreport · ${R.when}`, 'Gebiet: ' + R.areaTxt, 'Filter: ' + R.filtTxt];
@@ -2969,8 +2976,8 @@ async function repRun(){
     await vkFillRoads(pre, ac.signal);
     if(ac.signal.aborted) return;
     const list = repFilter(pre, c);
-    const achtung = list.filter(x => !x.planned && (repSev(x) >= 3 || (x.kind === 'closed' && x.d < 2000)))
-      .sort((a, b) => repSev(b) - repSev(a) || a.d - b.d).slice(0, 3);
+    const achtung = list.filter(x => !x.planned && (repSev(x) >= 3 || x.uml || (x.kind === 'closed' && x.d < 2000)))
+      .sort((a, b) => repSev(b) - repSev(a) || (b.uml ? 1 : 0) - (a.uml ? 1 : 0) || a.d - b.d).slice(0, 5);
     if(route) achtung.sort((a, b) => a.at - b.at);
     const srcTxt = [c.src.here && key ? `HERE Traffic${route ? ' + Routing' : ''}` : (route ? 'HERE Routing' : ''), c.src.muc ? 'Landeshauptstadt München, Baustellen (dl-de/by-2.0)' : ''].filter(Boolean).join(' · ');
     repRes = { when: repWhen(new Date()), t: Date.now(), area: c.area, areaTxt, filtTxt: repFiltTxt(c), center, route, list, achtung,
@@ -3036,6 +3043,7 @@ function repCfgHTML(){
     h += '<label>Korridor beidseits der Strecke</label>' + repSeg('korr', REP_KORR.map(r => [r, r + ' m']), c.korr);
   }
   h += '<label>Meldungsarten</label><div class="vkfilt repmulti" data-k="kinds">' + REP_KINDS.map(([k, t, ico]) => `<button type="button" data-v="${k}" class="${c.kinds.includes(k) ? 'on' : ''}">${ico} ${esc(t)}</button>`).join('') + '</div>';
+  h += '<label>Meldungen mit Umleitung</label>' + repSeg('uml', [[1,'↪ immer zeigen'], [0,'nur bei gewählten Arten']], c.uml ? 1 : 0);
   h += '<label>Zeitraum – Aktuelles plus Geplantes bis</label>' + repSeg('zeit', REP_ZEIT, c.zeit);
   h += '<label>Mindestschwere</label>' + repSeg('sev', REP_SEV, c.sev);
   if(c.kinds.includes('jam')) h += '<label>Staus mit Zeitverlust</label>' + repSeg('jam', REP_JAM, c.jam);
@@ -3055,7 +3063,7 @@ function repItemHTML(x, R){
   return `<div class="vkit repit ${x.cls || k.cls}${x.planned ? ' planned' : ''}">
     <span class="vkico" aria-hidden="true">${k.ico}</span>
     <span class="vkmain"><b>${esc(x.title)}</b>${x.road ? ` · <span class="rd">${esc(x.road)}</span>` : ''}
-      <small>${esc(repWhere(x, R))}${x.meta ? ' · ' + esc(x.meta) : ''} <span class="vksrc">${esc(repSrc(x))}</span></small>
+      <small>${esc(repWhere(x, R))}${x.meta ? ' · ' + esc(x.meta) : ''} ${x.uml ? '<span class="vkumltag">↪ Umleitung</span>' : ''}<span class="vksrc">${esc(repSrc(x))}</span></small>
       ${det ? `<small class="repdtl">${esc(det.length > 160 ? det.slice(0, 157) + ' …' : det)}</small>` : ''}</span>
     ${maps ? `<a class="vkd repmap" href="${esc(maps)}" target="_blank" rel="noopener">Karte</a>` : '<span></span>'}</div>`;
 }
@@ -3068,7 +3076,9 @@ function repResHTML(R){
   h += R.errs.map(e => `<div class="ilsnote">${esc(e)}</div>`).join('');
   if(R.noKey) h += '<div class="ilsnote">Ohne HERE-Schlüssel enthält der Report nur die Münchner Baustellen.</div>';
   h += '<div class="vksec">Auf einen Blick</div>';
-  const counts = REP_KINDS.map(([k, , ico, one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `<span>${ico} ${n} ${esc(n === 1 ? one : many)}</span>` : ''; }).join('');
+  const nU = R.list.filter(x => x.uml).length;
+  const counts = REP_KINDS.map(([k, , ico, one, many]) => { const n = R.list.filter(x => x.kind === k).length; return n ? `<span>${ico} ${n} ${esc(n === 1 ? one : many)}</span>` : ''; }).join('') +
+    (nU ? `<span class="repuml">↪ ${nU} mit Umleitung</span>` : '');
   h += counts ? `<div class="repcount">${counts}</div>` : `<div class="vkempty">Keine Meldungen für diese Auswahl. 👍</div>`;
   if(R.list.length < R.total) h += `<div class="hint">${R.total - R.list.length} weitere Meldung${R.total - R.list.length === 1 ? '' : 'en'} im Gebiet durch die Filter ausgeblendet.</div>`;
   if(R.achtung.length) h += '<div class="vksec">❗ Achtung</div>' + R.achtung.map(x => repItemHTML(x, R)).join('');
@@ -3142,7 +3152,7 @@ $('#repBody').addEventListener('click', e => {
   const seg = e.target.closest('.repseg [data-v]');
   if(seg){
     const k = seg.parentElement.dataset.k, v = seg.dataset.v;
-    c[k] = ['r','mr','korr','sev','jam'].includes(k) ? +v : v;
+    c[k] = ['r','mr','korr','sev','jam','uml'].includes(k) ? +v : v;
     if(k === 'area') repAddrFor = null;
     save(); repRender(); return;
   }
