@@ -1,15 +1,20 @@
 """Erzeugt die vier Siri-Kurzbefehle „Route mit …“ (unsigniert) – gleiche Logik für alle Navi-Apps.
 
 Aufruf (im Repo-Ordner):  python3 kurzbefehl/gen_routen.py
+Prüfen der Adress-Regeln: python3 kurzbefehl/test_routen.py   (echte ICU-Regex wie in Kurzbefehle)
 Signieren am Mac:          bash kurzbefehl/signieren.sh            (alle)
                            bash kurzbefehl/signieren.sh "Route mit Waze"   (nur einer)
 
 Ablauf:
   Siri fragt „Welches Ziel?“ → Name kleingeschrieben, Satzzeichen weg → zna.json → index[Name]
   - gefunden:   Koordinaten aus dem Waze-Link ziehen → Navi-App startet die Zielführung
-  - unbekannt:  gesprochene Adresse bereinigen (Siri macht aus „7b München“ gern „7, b München“ –
-                „b München“ findet dann „Kirchheim b. München“) → Photon (OpenStreetMap, Raum München
-                bevorzugt) → gefundenes Ziel ansagen → Navi-App startet; nichts gefunden → Ansage
+  - unbekannt:  gesprochene Adresse bereinigen:
+                · Buchstabieren: „buchstabiert Siegfried Österreich Ludwig Theodor Ludwig Straße 10“ → „SÖLTL Straße 10“
+                  (jedes Wort zählt mit seinem Anfangsbuchstaben; ohne Signalwort ab 3 Funkalphabet-Wörtern)
+                · „Kreuzstraße 7, b München“ → „Kreuzstraße 7b, München“
+                → Photon (OpenStreetMap, Raum München bevorzugt) → Koordinaten mit Punkt (nicht Dezimalkomma)
+                → Straße genannt, aber gefundene Straße beginnt anders? → „Unsicher …“, keine Navigation
+                → sonst Ziel ansagen und Navi-App starten; nichts gefunden → Ansage
 """
 import os, plistlib, uuid
 
@@ -26,10 +31,32 @@ APPS = {
 }
 
 # Adress-Bereinigung (ICU-Regex wie in Kurzbefehle; gleiche Regeln wie cleanSpoken() in index.html)
+# Geprüft mit der echten ICU-Engine: python3 kurzbefehl/test_routen.py
 STRASSE = r"(?i:stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)"
+ENDUNG = r"(?i:stra(?:ß|ss)e|weg|platz|allee|gasse)"          # darf direkt an ein Wort angehängt sein („Ludwigstraße“)
+TRENN = r"[\s,.;:–⁂-]"                                      # Trenner zwischen Buchstabierwörtern (⁂ = Start-Marke)
+# Funkalphabet (klassisch + gängige Varianten) – „Eszett“ wird vorher zu „ß“
+ALPHA = (r"(?i:Anton|Berta|Bertha|Cäsar|Caesar|Charlotte|Dora|Emil|Friedrich|Fritz|Gustav|Heinrich|Ida|Julius|Jakob"
+         r"|Kaufmann|Konrad|Ludwig|Martha|Marta|Nordpol|Otto|Paula|Quelle|Richard|Siegfried|Samuel|Schule|Theodor"
+         r"|Ulrich|Viktor|Wilhelm|Xanthippe|Ypsilon|Zacharias|Zeppelin|Ärger|Ökonom|Österreich|Übermut|Übel|ß)")
+# Buchstabieren: nach „buchstabiert“ (bzw. ab der ⁂-Marke) wird jedes Wort zu seinem Anfangsbuchstaben („Sch…“ → Sch),
+# bis zu einem Straßenwort, einer Zahl, „in“/„bei“ oder dem Ende. \G setzt direkt am vorigen Treffer fort.
+BUCHSTABIEREN = (r"(?:(?i:(?:ich\s+)?buchstabier\p{L}*)|⁂|\G(?!^))" + TRENN + r"*"
+                 r"(?!" + STRASSE + r"(?!\p{L})|\d|⁋|(?i:in|bei)(?!\p{L})|$)"
+                 r"(?:(?i:(sch))|(\p{L}))\p{L}*?(?=" + ENDUNG + r"(?!\p{L})|[^\p{L}]|$)")
 REGELN = [
     # Schlusspunkt/-zeichen weg
     (r"[.!?…]+\s*$", ""),
+    # „Eszett“ → „ß“
+    (r"(?i:\beszett\b)", "ß"),
+    # mit Signalwort: „buchstabiert Siegfried Österreich Ludwig Theodor Ludwig Straße 10“ → „SÖLTL Straße 10“
+    (BUCHSTABIEREN, "$1$2"),
+    # ohne Signalwort: ab 3 Funkalphabet-Wörtern hintereinander markieren (⁂ … ⁋) …
+    (r"(?<![\p{L}\d])(" + ALPHA + r"(?:" + TRENN + r"+" + ALPHA + r"){2,})(?=" + ENDUNG + r"(?!\p{L})|[^\p{L}]|$)", "⁂$1⁋"),
+    # … und genauso umwandeln
+    (BUCHSTABIEREN, "$1$2"),
+    (r"\s*⁋", ""),
+    (r"⁂", ""),
     # „Kreuzstraße 7, b München“ / „7 B. München“ → „Kreuzstraße 7b München“ (nur direkt nach einem Straßenwort)
     (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*([a-hA-H])\.?(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))", "$1$2"),
     # „7b bei München“ / „7b, in München“ → „7b, München“
@@ -37,6 +64,9 @@ REGELN = [
     # „7b München“ / „7b 80331 München“ → „7b, München“
     (r"\b(\d{1,4}[a-hA-H]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)", "$1, "),
 ]
+# Plausibilität: Wurde eine Straße genannt, müssen die ersten 4 Buchstaben zur gefundenen Straße passen
+HAT_STRASSE = STRASSE + r"(?!\p{L})"
+GLEICH = r"^(\p{L}{4})[^|]*\|\1"
 
 
 def out(uid, name):
@@ -91,8 +121,9 @@ def nav_url(uid, link, ll_parts, name_tok):
 def build(link):
     (u_ask, u_case, u_clean, u_enc, u_get, u_idx, u_val, u_ll, u_url,
      u_geo, u_feat, u_first, u_coord, u_lon, u_lat, u_url2,
-     u_nm, u_st, u_hn, u_ct, u_say, u_say2, u_lat2, u_lon2) = (U() for _ in range(24))
-    G1, G2 = U(), U()
+     u_nm, u_st, u_hn, u_ct, u_say, u_say2, u_lat2, u_lon2,
+     u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok) = (U() for _ in range(30))
+    G1, G2, G3, G4 = U(), U(), U(), U()
     u_adr = [U() for _ in REGELN]
 
     acts = [
@@ -106,6 +137,7 @@ def build(link):
     for uid, (find, repl) in zip(u_adr, REGELN):
         acts.append(replace(uid, src, find, repl))
         src = out(uid, "Updated Text")
+    adresse = src
     acts += [
         act("urlencode", UUID=u_enc, WFEncodeMode="Encode", WFInput=tok(src)),
         act("downloadurl", UUID=u_get, WFURL="https://zna.vjbackhaus.de/zna.json", WFHTTPMethod="GET"),
@@ -146,9 +178,27 @@ def build(link):
         act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
                                                          out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
         replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
-        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
         nav_url(u_url2, link, [out(u_lat2, "Updated Text"), ",", out(u_lon2, "Updated Text")], out(u_enc, "URL Encoded Text")),
+        # Plausibilität: Straße genannt? Dann müssen die ersten 4 Buchstaben zur gefundenen Straße passen
+        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
+        if_has_value(G3, u_has, "Matches"),
+        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"))),
+        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
+        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
+        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|]", ""),
+        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
+        if_has_value(G4, u_ok, "Matches"),
+        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
         act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
+        act("conditional", UUID=U(), GroupingIdentifier=G4, WFControlFlowMode=1),
+        act("speaktext", UUID=U(), WFText=tok("Unsicher. Gefunden wurde ", out(u_say2, "Updated Text"),
+                                              ". Bitte nochmal, am besten buchstabiert.")),
+        act("conditional", UUID=U(), GroupingIdentifier=G4, WFControlFlowMode=2),
+        act("conditional", UUID=U(), GroupingIdentifier=G3, WFControlFlowMode=1),
+        # keine Straße genannt (z. B. Klinik- oder Ortsname): direkt los
+        act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
+        act("openurl", UUID=U(), WFInput=att(u_url2, "URL")),
+        act("conditional", UUID=U(), GroupingIdentifier=G3, WFControlFlowMode=2),
         act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=1),
         act("speaktext", UUID=U(), WFText=tok("Adresse nicht gefunden")),
         act("conditional", UUID=U(), GroupingIdentifier=G2, WFControlFlowMode=2),

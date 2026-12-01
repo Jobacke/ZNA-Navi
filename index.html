@@ -543,6 +543,13 @@
       </ol>
     </div>
     <div class="hint">Mit <b>Groq</b> stoppt die Aufnahme nach einer Sprechpause von selbst; die Erkennung läuft dann in der Cloud.</div>
+    <div class="help" style="margin-top:8px">
+      <b>Schwierige Straßennamen buchstabieren</b> – gilt für den Mikrofon-Knopf und die Siri-Kurzbefehle „Route mit …“:
+      „<b>buchstabiert</b> Siegfried Österreich Ludwig Theodor Ludwig Straße zehn“ → <b>Söltlstraße 10</b>.
+      Nach „buchstabiert“ zählt von jedem Wort der Anfangsbuchstabe (beliebige Wörter, „Schule“ = Sch, „Eszett“ = ß) bis zum Straßenwort oder zur Hausnummer.
+      Mit dem Funkalphabet (Anton, Berta, Cäsar …) geht es auch ohne „buchstabiert“, ab drei Wörtern hintereinander.
+      Die Kurzbefehle sagen das gefundene Ziel an; passt die gefundene Straße nicht zum Gesagten, fahren sie <b>nicht</b> los, sondern melden „Unsicher …“.
+    </div>
     <label for="groqKey">Groq-API-Key (Spracherkennung)</label>
     <input class="field" id="groqKey" type="password" placeholder="gsk_… von console.groq.com einfügen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <div class="row" style="margin-top:8px">
@@ -619,7 +626,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.4.2';
 const APP_DATE = '2026-12-01';
 
 /* ---------- Speicher ---------- */
@@ -1301,9 +1308,37 @@ function groqPrompt(){
   return p + list;
 }
 /* Nachbearbeitung: „7, b“ / „7 b“ → „7b“, „b München“ → „München“, Schlusspunkt weg */
+/* Buchstabieren – gleiche Regeln wie die Kurzbefehle „Route mit …“ (kurzbefehl/gen_routen.py):
+   „buchstabiert Siegfried Österreich Ludwig Theodor Ludwig Straße 10“ → „SÖLTL Straße 10“ (jedes Wort zählt mit seinem
+   Anfangsbuchstaben, „Sch…“ → Sch, „Eszett“ → ß); ohne Signalwort ab 3 Funkalphabet-Wörtern hintereinander */
+const SP_STR = 'stra(?:ß|ss)e|str\\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof';
+const SP_END = 'stra(?:ß|ss)e|weg|platz|allee|gasse';
+const SP_SEP = '[\\s,.;:–⁂-]';
+const SP_ALPHA = '(?:Anton|Berta|Bertha|Cäsar|Caesar|Charlotte|Dora|Emil|Friedrich|Fritz|Gustav|Heinrich|Ida|Julius|Jakob|Kaufmann|Konrad|Ludwig|Martha|Marta|Nordpol|Otto|Paula|Quelle|Richard|Siegfried|Samuel|Schule|Theodor|Ulrich|Viktor|Wilhelm|Xanthippe|Ypsilon|Zacharias|Zeppelin|Ärger|Ökonom|Österreich|Übermut|Übel|ß)';
+const SP_WORD = new RegExp(`${SP_SEP}*(?!(?:${SP_STR})(?!\\p{L})|\\d|⁋|(?:in|bei)(?!\\p{L})|$)(?:(sch)|(\\p{L}))\\p{L}*?(?=(?:${SP_END})(?!\\p{L})|[^\\p{L}]|$)`, 'iuy');
+const SP_RUN = new RegExp(`(?<![\\p{L}\\d])(${SP_ALPHA}(?:${SP_SEP}+${SP_ALPHA}){2,})(?=(?:${SP_END})(?!\\p{L})|[^\\p{L}]|$)`, 'giu');
+function spellRun(s){
+  const start = /(?:ich\s+)?buchstabier\p{L}*|⁂/giu;
+  let out = '', pos = 0, m;
+  while((m = start.exec(s))){
+    let p = m.index + m[0].length, letters = '', w;
+    SP_WORD.lastIndex = p;
+    while((w = SP_WORD.exec(s)) && w[0].length){ letters += w[1] || w[2]; p = SP_WORD.lastIndex; }
+    if(!letters) continue;                       // kein Wort danach: Signalwort bleibt stehen
+    out += s.slice(pos, m.index) + letters; pos = p; start.lastIndex = p;
+  }
+  return out + s.slice(pos);
+}
+function spellOut(s){
+  s = s.replace(/\beszett\b/giu, 'ß');
+  s = spellRun(s);
+  s = spellRun(s.replace(SP_RUN, '⁂$1⁋'));
+  return s.replace(/\s*⁋/g, '').replace(/⁂/g, '');
+}
 function cleanSpoken(t){
   let s = String(t || '').replace(/\s+/g, ' ').trim();
   s = s.replace(/[.!?…]+$/, '').trim();
+  s = spellOut(s);
   s = s.replace(/,\s*(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, ', ');
   // nur bei Straßenadressen: Hausnummer-Buchstabe anhängen, Ort per Komma abtrennen (Zielnamen wie „Tor 6 …“ bleiben unberührt)
   if(/(stra(ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)\s*\d/i.test(s)){
@@ -3439,7 +3474,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { groq: { cleanSpoken, groqPrompt, groqTranscribe }, vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { groq: { cleanSpoken, spellOut, groqPrompt, groqTranscribe }, vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>

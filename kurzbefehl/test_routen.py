@@ -1,0 +1,139 @@
+"""Prüft die Adress-Regeln der Kurzbefehle „Route mit …“ mit der echten ICU-Regex-Engine
+(dieselbe wie in Kurzbefehle). Läuft am Mac (libicucore) und unter Linux (libicui18n).
+
+Aufruf im Repo-Ordner:  python3 kurzbefehl/test_routen.py
+"""
+import ctypes, glob, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_routen import REGELN, HAT_STRASSE, GLEICH  # noqa: E402
+
+
+def _lade():
+    if sys.platform == 'darwin':
+        return ctypes.CDLL('/usr/lib/libicucore.dylib'), ''
+    for p in sorted(glob.glob('/usr/lib/*/libicui18n.so.*')) + sorted(glob.glob('/usr/lib/libicui18n.so.*')):
+        v = p.rsplit('.so.', 1)[1].split('.')[0]
+        return ctypes.CDLL(p), '_' + v
+    sys.exit('ICU nicht gefunden')
+
+
+LIB, V = _lade()
+F = lambda n: getattr(LIB, n + V)
+_open, _set, _rep, _find, _close = F('uregex_open'), F('uregex_setText'), F('uregex_replaceAll'), F('uregex_find'), F('uregex_close')
+_open.restype = ctypes.c_void_p
+_open.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+_set.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int32, ctypes.POINTER(ctypes.c_int)]
+_rep.restype = ctypes.c_int32
+_rep.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int32, ctypes.c_void_p, ctypes.c_int32, ctypes.POINTER(ctypes.c_int)]
+_find.restype = ctypes.c_int8
+_find.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.POINTER(ctypes.c_int)]
+_close.argtypes = [ctypes.c_void_p]
+
+
+def _u16(s):
+    b = s.encode('utf-16-le')
+    return ctypes.create_string_buffer(b, len(b) + 2), len(b) // 2
+
+
+def _re(pattern, text):
+    p, n = _u16(pattern)
+    st = ctypes.c_int(0)
+    r = _open(p, n, 0, ctypes.create_string_buffer(64), ctypes.byref(st))
+    if st.value > 0:
+        raise ValueError(f'ICU lehnt Muster ab (Fehler {st.value}): {pattern}')
+    t, tn = _u16(text)
+    st = ctypes.c_int(0)
+    _set(r, t, tn, ctypes.byref(st))
+    return r, (p, t, tn)
+
+
+def ersetzen(text, pattern, repl):
+    r, (p, t, tn) = _re(pattern, text)
+    rp, rn = _u16(repl)
+    cap = 4 * tn + 512
+    out = ctypes.create_string_buffer(cap * 2)
+    st = ctypes.c_int(0)
+    ln = _rep(r, rp, rn, out, cap, ctypes.byref(st))
+    _close(r)
+    return out.raw[:ln * 2].decode('utf-16-le')
+
+
+def passt(text, pattern):
+    r, keep = _re(pattern, text)
+    st = ctypes.c_int(0)
+    ok = bool(_find(r, -1, ctypes.byref(st)))
+    _close(r)
+    return ok
+
+
+def bereinigen(s):
+    for find, repl in REGELN:
+        s = ersetzen(s, find, repl)
+    return s
+
+
+def plausibel(eingabe, strasse):
+    """Wie im Kurzbefehl: Text „Eingabe|Straße“ → klein → ß→ss → nur Buchstaben und | → ^(4 Buchstaben)…|gleiche 4"""
+    t = (eingabe + '|' + strasse).lower()
+    t = ersetzen(t, 'ß', 'ss')
+    t = ersetzen(t, r'[^\p{L}|]', '')
+    return passt(t, GLEICH)
+
+
+FAELLE = [
+    ('buchstabiert Siegfried Österreich Ludwig Theodor Ludwig Straße 10', 'SÖLTL Straße 10'),
+    ('Buchstabiert: Siegfried, Österreich, Ludwig, Theodor, Ludwig Straße 10.', 'SÖLTL Straße 10'),
+    ('Buchstabiert Siegfried Österreich Ludwig Theodor Ludwigstraße 10', 'SÖLTLstraße 10'),
+    ('Siegfried Österreich Ludwig Theodor Ludwig Straße 10', 'SÖLTL Straße 10'),
+    ('Siegfried, Österreich, Ludwig, Theodor, Ludwigstraße 10', 'SÖLTLstraße 10'),
+    ('Samuel Ökonom Ludwig Theodor Ludwig Straße 10 München', 'SÖLTL Straße 10, München'),
+    ('Ich buchstabiere Kaufmann Richard Emil Ulrich Zeppelin Straße 7b München', 'KREUZ Straße 7b, München'),
+    ('buchstabiert Schule Wilhelm Anton Berta Ida Nordpol Gustav Straße 3', 'SchWABING Straße 3'),
+    ('buchstabiert Gustav Richard Österreich Eszett Heinrich Anton Dora Emil Richard Nordpol Straße 1', 'GRÖßHADERN Straße 1'),
+    ('Gustav Richard Österreich Eszett Heinrich Anton Dora Emil Richard Nordpol Straße 1', 'GRÖßHADERN Straße 1'),
+    ('buchstabiert Anton Berta Cäsar Mama Straße 1', 'ABCM Straße 1'),
+    ('buchstabiert Siegfried Österreich Ludwig Theodor Ludwig in München', 'SÖLTL in München'),
+    ('buchstabiert Martha Anton Ida Siegfried Anton Cäsar Heinrich Weg 4', 'MAISACH Weg 4'),
+    ('Ludwigstraße 5', 'Ludwigstraße 5'),
+    ('Theodor-Heuss-Platz 2', 'Theodor-Heuss-Platz 2'),
+    ('Anton Berta Straße 3', 'Anton Berta Straße 3'),
+    ('Kreuzstraße 7, b München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstrasse 7, b München', 'Kreuzstrasse 7b, München'),
+    ('Kreuzstraße 7b bei München', 'Kreuzstraße 7b, München'),
+    ('Hauptstraße 3 in Neubiberg', 'Hauptstraße 3, Neubiberg'),
+    ('Klinikum Großhadern', 'Klinikum Großhadern'),
+    ('Tor 6 Rechts der Isar', 'Tor 6 Rechts der Isar'),
+    ('A9 bei Garching', 'A9 bei Garching'),
+    ('Söltlstraße 10', 'Söltlstraße 10'),
+]
+PRUEF = [  # (Eingabe nach Bereinigung, gefundene Straße, erwartet plausibel?)
+    ('SÖLTL Straße 10', 'Söltlstraße', True),
+    ('SÖLTLstraße 10', 'Söltlstraße', True),
+    ('Söldlstraße 10', 'Schäftlarnstraße', False),
+    ('Zöltlstraße 10', 'Schäftlarnstraße', False),
+    ('Kreuzstraße 7b, München', 'Kreuzstraße', True),
+    ('Am Wiesenweg 5', 'Am Wiesenweg', True),
+    ('Grosshadernstraße 1', 'Großhaderner Straße', True),
+    ('Söltlstraße 10', '', False),
+]
+STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True),
+                   ('Klinikum Großhadern', False), ('Tor 6 Rechts der Isar', False), ('Ringseisstraße 1', True)]
+
+if __name__ == '__main__':
+    fehler = 0
+    for ein, soll in FAELLE:
+        ist = bereinigen(ein)
+        ok = ist == soll
+        fehler += not ok
+        print(('✅' if ok else '❌'), repr(ein), '→', repr(ist), '' if ok else f'(erwartet {soll!r})')
+    for ein, st, soll in PRUEF:
+        ist = plausibel(ein, st)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'plausibel', repr(ein), 'vs', repr(st), '→', ist)
+    for ein, soll in STRASSE_GENANNT:
+        ist = passt(ein, HAT_STRASSE)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'Straße genannt', repr(ein), '→', ist)
+    print('\nAlles in Ordnung.' if not fehler else f'\n{fehler} Fehler!')
+    sys.exit(1 if fehler else 0)
