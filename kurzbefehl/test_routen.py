@@ -6,7 +6,7 @@ Aufruf im Repo-Ordner:  python3 kurzbefehl/test_routen.py
 import ctypes, glob, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO, ENTSCHEIDUNG, ORT, LAND  # noqa: E402
+from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO, ENTSCHEIDUNG, ORT, LAND, HAUSNR, OHNE_ORT  # noqa: E402
 
 
 def _lade():
@@ -128,6 +128,21 @@ FAELLE = [
     ('Konrad Richard Emil Ulrich Zeppelinstraße 7B München', 'KREUZstraße 7B, München'),
     ('Bahnhofstraße 5 Berg', 'Bahnhofstraße 5, Berg'),
     ('Hauptstraße 4 Emil', 'Hauptstraße 4e'),
+    # Hausnummer als Wort (Siri schreibt kleine Zahlen oft aus)
+    ('Hauptstraße drei Neubiberg', 'Hauptstraße 3, Neubiberg'),
+    ('Hauptstraße drei', 'Hauptstraße 3'),
+    ('Kreuzstraße sieben Berta München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstraße sieben b München', 'Kreuzstraße 7b, München'),
+    ('Leopoldstraße zwölf', 'Leopoldstraße 12'),
+    ('Am Ring elf, Neubiberg', 'Am Ring 11, Neubiberg'),
+    ('Zweibrückenstraße zwo', 'Zweibrückenstraße 2'),
+    ('Dreimühlenstraße drei', 'Dreimühlenstraße 3'),
+    ('Hauptstraße Dreizehn', 'Hauptstraße 13'),
+    ('Elfenweg acht in Ottobrunn', 'Elfenweg 8, Ottobrunn'),
+    ('Rosenheimer Straße zwanzig München', 'Rosenheimer Straße 20, München'),
+    ('Feuerwache vier', 'Feuerwache vier'),                       # kein Straßenwort → unverändert
+    ('Seidlstraße achtundzwanzig', 'Seidlstraße achtundzwanzig'),  # zusammengesetzte Zahl nicht anfassen
+    ('buchstabiert Siegfried Österreich Ludwig Theodor Ludwig Straße zehn', 'SÖLTL Straße 10'),
 ]
 PRUEF = [  # (Eingabe nach Bereinigung, gefundene Straße, erwartet plausibel?)
     ('SÖLTL Straße 10', 'Söltlstraße', True),
@@ -154,26 +169,41 @@ PRUEF_OHNE = [  # ohne Straßenwort: (Eingabe, Treffer „Name Straße Ort“, e
 STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True), ('Hauptbahnhof', False), ('Friedhof am Perlacher Forst', False),
                    ('Klinikum Großhadern', False), ('Tor 6 Rechts der Isar', False), ('Ringseisstraße 1', True)]
 
-ENTSCHEIDUNGEN = [  # „Straße genannt§Prüfung Straße§Prüfung ohne Straße§Ort§Land“ → losfahren?
-    ('Straße§söltlstrassemünchen|sölt§söltl|sölt§, münchen|münchen§Bayern', True),
-    ('Straße§§seidlstrasse|seid§x§Bayern', False),       # Straße passt nicht
-    ('§§klinikumgrosshadern|klinikum§klinikum|§Bayern', True),  # keine Straße, allgemeine Prüfung passt
-    ('§§§x§Bayern', False),                               # nichts passt
-    ('Straße\nweg§kreuzstrasse|kreu§§x§Bayern', True),  # mehrere Treffer (Zeilenumbruch)
-    ('Straße§kreuzstrasse|kreu§§§Bayern', False),         # Ort passt nicht (Kirchheim statt München)
-    ('Straße§kreuzstrasse|kreu§§x§', False),              # nicht in Bayern
+ENTSCHEIDUNGEN = [  # „Straße genannt§Prüfung Straße§Prüfung ohne Straße§Ort§Land§Hausnummer“ → losfahren?
+    ('Straße§söltlstrassemünchen|sölt§söltl|sölt§, münchen|münchen§Bayern§x', True),
+    ('Straße§§seidlstrasse|seid§x§Bayern§x', False),       # Straße passt nicht
+    ('§§klinikumgrosshadern|klinikum§klinikum|§Bayern§x', True),  # keine Straße, allgemeine Prüfung passt
+    ('§§§x§Bayern§x', False),                               # nichts passt
+    ('Straße\nweg§kreuzstrasse|kreu§§x§Bayern§x', True),  # mehrere Treffer (Zeilenumbruch)
+    ('Straße§kreuzstrasse|kreu§§§Bayern§x', False),         # Ort passt nicht (Kirchheim statt München)
+    ('Straße§kreuzstrasse|kreu§§x§§x', False),              # nicht in Bayern
+    ('Straße§hauptstrasse|haup§§x§Bayern§', False),         # Hausnummer passt nicht (Neubiberger Hof, Nr. 2 statt 3)
 ]
-ORTE = [  # (bereinigte Eingabe, gefundener Ort, Name, erwartet)
-    ('Kreuzstraße 7b, München', 'München', '', True),
-    ('Kreuzstraße 7b, München', 'Kirchheim bei München', '', False),
-    ('Kreuzstraße 7, München', 'Garching bei München', '', False),
-    ('Kreuzstraße 7b', 'Otterfing', '', True),            # kein Ort genannt → keine Ortsprüfung
-    ('Hauptstraße 3, Neubiberg', 'Neubiberg', '', True),
-    ('Kreuzstraße 7b, 80331 München', 'München', '', True),
-    ('Klinikum Großhadern', 'München', 'Klinikum Großhadern', True),
-    ('Hauptstraße 3, Garching', 'Garching b.München', '', True),
-    ('Marienplatz 1, München', '', 'München', True),       # Ort nur im Namen
+HAUSNUMMERN = [  # „bereinigte Eingabe|gefundene Hausnummer“ → passt?
+    ('Hauptstraße 3, Neubiberg|2', False), ('Hauptstraße 3, Neubiberg|3', True), ('Hauptstraße 3, Neubiberg|', False),
+    ('Seidlstraße 40, München|', False),  # nur die Straße gefunden (Siri hörte „Seidl“ statt „Söltl“)
+    ('Kreuzstraße 7b, München|7', True), ('Kreuzstraße 7, München|7b', True), ('Kreuzstraße 7b, München|7b', True),
+    ('Kreuzstraße 7, München|17', False), ('Kreuzstraße 17, München|7', False), ('Leopoldstraße 120|12', False),
+    ('Leopoldstraße 12|120', False), ('Klinikum Großhadern|', True), ('Feuerwache 4|12', True),
+    ('Marienplatz 1, München|1', True), ('Marienplatz 1, München|8', False), ('Hauptstraße, 85579 Neubiberg|5', True),
+    ('SÖLTL Straße 10|10', True), ('Hauptstraße 2|2-4', True), ('Hauptstraße 4|2-4', False),
 ]
+ORTE = [  # (Eingabe wie gesucht, gefundene Orte „city#town#village“, Name, erwartet)
+    ('Kreuzstraße 7b, München', 'München##', '', True),
+    ('Kreuzstraße 7b, München', '#Kirchheim bei München#', '', False),
+    ('Kreuzstraße 7, München', '#Garching bei München#', '', False),
+    ('Rosenheimer Straße 20, München', '#Grafing bei München#Unterelkofen', '', False),
+    ('Hauptstraße 3, München', '#Neubiberg#', '', False),     # ohne Ort gesprochen → München angehängt → Neubiberg passt nicht
+    ('Kreuzstraße 7b', 'Otterfing##', '', True),               # kein Komma → keine Ortsprüfung
+    ('Hauptstraße 3, Neubiberg', '#Neubiberg#', '', True),
+    ('Kreuzstraße 7b, 80331 München', 'München##', '', True),
+    ('Klinikum Großhadern, München', 'München##', 'Klinikum Großhadern', True),
+    ('Hauptstraße 3, Garching', '#Garching b.München#', '', True),
+    ('Dorfstraße 1, Unterelkofen', '#Grafing bei München#Unterelkofen', '', True),   # Ortsteil
+    ('Marienplatz 1, München', '##', 'München', True),         # Ort nur im Namen
+]
+OHNE_ORT_FAELLE = [('Kreuzstraße 7b', 'Kreuzstraße 7b, München'), ('Klinikum Großhadern', 'Klinikum Großhadern, München'),
+                   ('Hauptstraße 3, Neubiberg', 'Hauptstraße 3, Neubiberg'), ('', '')]
 LAENDER = [('Bayern', True), ('Bavaria', True), ('Salzburg', False), ('Baden-Württemberg', False), ('', False)]
 MELDUNGEN = [('Unsicher. Gefunden wurde .', 'Adresse nicht gefunden.'),
              ('Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.', 'Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.')]
@@ -205,11 +235,19 @@ if __name__ == '__main__':
         ist = passt(txt, ENTSCHEIDUNG)
         fehler += ist != soll
         print(('✅' if ist == soll else '❌'), 'losfahren', repr(txt), '→', ist)
+    for txt, soll in HAUSNUMMERN:
+        ist = passt(txt, HAUSNR)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'Hausnummer', repr(txt), '→', ist)
     for ein, ort, name, soll in ORTE:
         t = ersetzen((ein + '|' + ort + '#' + name).lower(), 'ß', 'ss')
         ist = passt(t, ORT)
         fehler += ist != soll
         print(('✅' if ist == soll else '❌'), 'Ort', repr(ein), 'vs', repr(ort), '→', ist)
+    for ein, soll in OHNE_ORT_FAELLE:
+        ist = ersetzen(ein, *OHNE_ORT) if ein else ''
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'ohne Ort', repr(ein), '→', repr(ist))
     for land, soll in LAENDER:
         ist = passt(land, LAND)
         fehler += ist != soll

@@ -626,7 +626,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.4';
+const APP_VERSION = '2.4.5';
 const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
@@ -1338,11 +1338,16 @@ function spellOut(s){
 const HN_WORT = [['a','Anton|Ah'], ['b','Berta|Bertha|Bee|Beh|Be'], ['c','Cäsar|Caesar|Charlotte|Zeh|Ce'], ['d','Dora|Dee|Deh|De'],
   ['e','Emil|Eh'], ['f','Friedrich|Fritz|Eff|Ef'], ['g','Gustav|Geh|Gee|Ge'], ['h','Heinrich|Hah|Ha']]
   .map(([b, w]) => [b, w.split('|').map(x => `[${x[0].toUpperCase()}${x[0].toLowerCase()}]${x.slice(1)}`).join('|')]);
+const ZAHLWORTE = [['dreizehn','13'], ['vierzehn','14'], ['fünfzehn','15'], ['sechzehn','16'], ['siebzehn','17'], ['achtzehn','18'],
+  ['neunzehn','19'], ['zwanzig','20'], ['eins','1'], ['zwei|zwo','2'], ['drei','3'], ['vier','4'], ['fünf','5'], ['sechs','6'],
+  ['sieben','7'], ['acht','8'], ['neun','9'], ['zehn','10'], ['elf','11'], ['zwölf','12']];
 function cleanSpoken(t){
   let s = String(t || '').replace(/\s+/g, ' ').trim();
   s = s.replace(/[.!?…]+$/, '').trim();
   s = spellOut(s);
   s = s.replace(/,\s*(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, ', ');
+  // Hausnummer als Wort: „Hauptstraße drei“ → „Hauptstraße 3“ (eins–zwanzig, nur direkt nach einem Straßenwort)
+  for(const [w, z] of ZAHLWORTE) s = s.replace(new RegExp(`(?<=(?:stra(?:ß|ss)e|str\\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)\\s{0,3})(?:${w})(?!\\p{L})`, 'giu'), z);
   // nur bei Straßenadressen: Hausnummer-Buchstabe anhängen, Ort per Komma abtrennen (Zielnamen wie „Tor 6 …“ bleiben unberührt)
   if(/(stra(ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)\s*\d/i.test(s)){
     // Buchstabe als Wort: „7 Be“, „7 Berta“ → „7b“ (wie in den Kurzbefehlen)
