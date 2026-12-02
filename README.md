@@ -25,6 +25,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.4.7 | 2026-12-02 | iPhone: kein automatisches Hineinzoomen mehr beim Tippen ins Suchfeld (die App war danach rechts abgeschnitten – Zahnrad, „km“, Gruppen) |
 | 2.4.6 | 2026-12-02 | Mikrofon im Modus Spokenly: kein Hinweistext mehr beim Antippen – die Tastatur öffnet sich direkt (Bedienung steht in den Einstellungen) |
 | 2.4.5 | 2026-12-02 | Hausnummer als Wort: „Hauptstraße **drei** Neubiberg“ → „Hauptstraße 3, Neubiberg“ (eins–zwanzig, App und Kurzbefehle). Kurzbefehle suchen jetzt über **Nominatim** statt Photon (trifft Hausnummer und Ort genau – kein Neubiberger Hof, kein Rewe „Äußere Hauptstraße“, kein Kirchheim mehr); ohne Ortsangabe wird in München gesucht; neue **Hausnummer-Prüfung** (genannte Nummer muss gefunden werden, sonst „Unsicher …“ und Buchstabieren) |
 | 2.4.4 | 2026-12-02 | Hausnummer-Buchstabe als Wort (App und Kurzbefehle): „Kreuzstraße 7 **Berta** München“, aber auch Siris „7 Be“ / „7 Bee“ werden zu „7b“ (a–h: Anton, Berta, Cäsar, Dora, Emil, Friedrich, Gustav, Heinrich). Kurzbefehle prüfen zusätzlich den **Ort** (genannter Ort muss zum Treffer passen – z. B. kein Kirchheim statt München) und das Land Bayern; Suche stärker auf München gewichtet |
