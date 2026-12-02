@@ -579,15 +579,24 @@
     </select>
     <div class="hint">Der Standort wird bei jedem Öffnen ermittelt – das nächste Ziel steht oben. Ein Tipp auf das Fadenkreuz schaltet vorübergehend auf die hier gewählte Sortierung um.</div>
 
-    <h3>Siri: „Meine Route“</h3>
+    <h3>Siri: „Route mit …“</h3>
     <div class="help">
-      <b>„Hey Siri, Meine Route“</b> (oder am Helm Siri-Taste halten → „Meine Route“) → Siri fragt <b>„Welches Ziel?“</b> → Zielnamen sagen → Waze fährt los.
+      <b>„Hey Siri, Route mit Waze“</b> (oder am Helm Siri-Taste halten → „Route mit Waze“) → Siri fragt <b>„Welches Ziel?“</b> → Zielnamen oder Adresse sagen → die gewählte Navi-App startet die Zielführung.
+      <div style="margin-top:6px">Für jede Navi-App gibt es einen eigenen Kurzbefehl:</div>
+      <ul>
+        <li><b>Route mit Waze</b> → Waze</li>
+        <li><b>Route mit Google</b> → Google Maps</li>
+        <li><b>Route mit Karte</b> → Apple Karten</li>
+        <li><b>Route mit Here we go</b> → HERE WeGo</li>
+      </ul>
+      Alle vier funktionieren gleich:
       <ol>
-        <li>Der Kurzbefehl heißt <b>Meine Route</b> und fragt mit <b>„Welches Ziel?“</b>.</li>
-        <li>Er lädt die Zielliste direkt von <code>zna.vjbackhaus.de/zna.json</code> – neue Ziele aus der Serverliste kennt er sofort.</li>
-        <li>Es zählt der <b>Anfang</b> des Namens („beginnt mit“). Kurze, eindeutige Namen funktionieren am besten.</li>
+        <li><b>Gespeichertes Ziel:</b> Die Zielliste kommt direkt von <code>zna.vjbackhaus.de/zna.json</code> – neue Ziele aus der Serverliste kennt Siri sofort. Es reicht der ganze Name oder ein <b>eindeutiger Wortanfang</b>; kurze, eindeutige Namen funktionieren am besten. Die App startet ohne Rückfrage.</li>
+        <li><b>Adresse:</b> Ist das Gesagte kein gespeichertes Ziel, sucht der Kurzbefehl die Adresse (nur in Bayern, ohne Ortsangabe in München), <b>sagt das gefundene Ziel an</b> und startet dann die Navigation. „7 Berta“ oder „7 b“ wird zu 7b, „drei“ zu 3.</li>
+        <li><b>Unsicher:</b> Passen Straße, Ort oder Hausnummer nicht zum Gesagten oder wird nichts gefunden, sagt Siri „Unsicher …“ bzw. „Adresse nicht gefunden“ und fragt <b>„Bitte buchstabieren.“</b> (Buchstabieren siehe oben bei Spracheingabe). Passt auch der zweite Versuch nicht, fährt sie <b>nicht</b> los: „Bitte die Adresse in der App eingeben.“</li>
       </ol>
       Ein Ziel, das nur auf diesem Handy gespeichert ist, kennt Siri erst nach dem Hochladen zum Server.
+      Zum Ausprobieren ohne Losfahren: Kurzbefehl <b>Route mit Test</b> zeigt Gehörtes, gesuchte Adresse, Treffer und Prüfung an.
     </div>
 
     <h3>Einzelnes Ziel per Siri</h3>
@@ -626,7 +635,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.7';
+const APP_VERSION = '2.4.8';
 const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
