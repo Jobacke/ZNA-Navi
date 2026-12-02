@@ -626,7 +626,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.5';
+const APP_VERSION = '2.4.6';
 const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
@@ -1493,7 +1493,7 @@ function startSpokenly(){
   // Muss direkt im Tipp passieren – sonst öffnet iOS die Tastatur nicht
   const s = $('#search'); s.focus();
   try{ s.setSelectionRange(0, s.value.length); }catch(e){}
-  micHint('🎤 <b>Spokenly</b>: unten auf der Tastatur <b>Start</b> antippen, Ziel sprechen, mit <b>✓</b> beenden. Ist eine andere Tastatur da: Globus 🌐 antippen → Spokenly.', 9000);
+  // kein Hinweis mehr – die Bedienung steht in den Einstellungen (Mikrofon-Knopf)
 }
 function startKeyboardDictation(){
   // Muss direkt im Tipp passieren – sonst öffnet iOS die Tastatur nicht
