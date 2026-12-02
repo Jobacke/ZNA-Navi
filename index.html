@@ -86,6 +86,9 @@
   .chip .cdot{width:7px;height:7px;border-radius:50%;flex:none;border:1.5px solid var(--cr);background:transparent;transition:background .15s,border-color .15s,box-shadow .15s}
   .chip.on{background:var(--cbg);color:#fff;border-color:var(--cbd);box-shadow:0 1px 9px var(--cg)}
   .chip.on .cdot{background:var(--c);border-color:#fff;box-shadow:0 0 8px var(--c)}
+  .chip.fmgmt{border-style:dashed;border-color:rgba(255,255,255,.24);background:transparent;color:#9aa8c7;padding:4px 8px}
+  .chip.fmgmt:active{background:rgba(255,255,255,.1);color:#fff}
+  .chip.fmgmt svg{width:14px;height:14px;flex:none;opacity:.9}
   @media (max-width:390px){ .chip{padding:3.5px 8px;font-size:11.5px;gap:5px} }
   .chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .chips.sorting{touch-action:none}
@@ -129,7 +132,42 @@
   .tile .meta .info{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tile .meta .w3w + .info::before{content:"· "}
   .tile .w3w{color:var(--w3w)}
-  .tile .gtag{font-size:12px;font-weight:600;color:var(--gtag);border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:0 8px;line-height:18px}
+  .tile .gtag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--gtag);border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:0 8px;line-height:19px}
+  .tile .gtag .gdot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--fc,#38bdf8)}
+  .gtag[data-c="red"],.fpill[data-c="red"],.fdot[data-c="red"]{--fc:#ff3856}
+  .gtag[data-c="gold"],.fpill[data-c="gold"],.fdot[data-c="gold"]{--fc:#f5b82e}
+  .gtag[data-c="emerald"],.fpill[data-c="emerald"],.fdot[data-c="emerald"]{--fc:#10b981}
+  .gtag[data-c="orange"],.fpill[data-c="orange"],.fdot[data-c="orange"]{--fc:#ff6b2b}
+  .gtag[data-c="violet"],.fpill[data-c="violet"],.fdot[data-c="violet"]{--fc:#a78bfa}
+  .gtag[data-c="teal"],.fpill[data-c="teal"],.fdot[data-c="teal"]{--fc:#2dd4bf}
+  .gtag[data-c="pink"],.fpill[data-c="pink"],.fdot[data-c="pink"]{--fc:#f472b6}
+  .gtag[data-c="cyan"],.fpill[data-c="cyan"],.fdot[data-c="cyan"]{--fc:#38bdf8}
+
+  /* Ordner-Auswahl (Editor & Import) und Ordner-Verwaltung */
+  .fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}
+  .fbar-lbl{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--muted)}
+  .fbar-lbl b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--fc,#38bdf8);box-shadow:0 0 6px color-mix(in srgb,var(--fc,#38bdf8) 55%,transparent)}
+  .fpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .fpill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  .fpill .fdot{width:7px;height:7px}
+  .fpill.on{border-color:var(--fc,#38bdf8);background:color-mix(in srgb,var(--fc,#38bdf8) 18%,var(--panel));color:var(--text)}
+  .fpill.add{border-style:dashed;color:var(--blue)}
+  .fnewrow{display:flex;gap:8px;margin-top:8px}
+  .fnewrow[hidden]{display:none}
+  .fnewrow .field{flex:1;min-width:0;padding:9px 12px}
+  .fnewrow .btn{flex:none}
+  .fmlist{display:grid;gap:8px;margin-top:12px}
+  .fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+  .fcard.cur{border-color:var(--blue)}
+  .fhead{display:flex;align-items:center;gap:9px;min-width:0}
+  .fhead .fname{flex:1;min-width:0;font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fhead .fcnt{font-size:12.5px;color:var(--muted);white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+  .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .facts .btn{padding:6px 10px;font-size:13px;border-radius:10px}
+  .facts .btn.icon{padding:6px 9px;min-width:34px}
+  .fsub{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px}
+  .fsub .hint{margin-top:0}
   .tile .dist{color:var(--ok);font-weight:700;font-size:14px}
   .tile .warn{color:var(--warn)}
   .tile.top{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
@@ -335,13 +373,21 @@
 <div class="ov" id="ovEdit">
   <div class="sheet">
     <h2><span id="edTitle">Ziel</span><button class="btn small" data-close>Schließen</button></h2>
+    <div class="fbar" id="edFolderBar">
+      <div class="fbar-lbl"><span class="fdot" id="edFolderDot"></span><span>Ordner: <b id="edFolderName">ZNA</b></span></div>
+      <button type="button" class="btn small" id="edFolderToggle">Verschieben</button>
+    </div>
+    <div id="edFolderWrap" hidden>
+      <label id="edFolderLbl">Ziel-Ordner wählen</label>
+      <div class="fpick" id="edFolderPick"></div>
+      <div class="fnewrow" id="edNewBox" hidden>
+        <input class="field" id="edNewName" placeholder="Name des neuen Ordners" autocapitalize="words">
+        <button type="button" class="btn small ok" id="edNewAdd">Anlegen</button>
+      </div>
+      <div class="michint" id="edNewHint" hidden></div>
+    </div>
     <label for="edName">Name</label>
     <input class="field" id="edName" placeholder="z. B. Großhadern">
-    <label for="edGroupSel">Gruppe</label>
-    <select class="field" id="edGroupSel"></select>
-    <input class="field" id="edGroup" placeholder="Name der neuen Gruppe" hidden style="margin-top:8px" autocapitalize="words">
-    <div class="michint" id="edGroupHint" hidden></div>
-    <datalist id="groupList"></datalist>
     <label for="edW3w">what3words-Adresse</label>
     <input class="field" id="edW3w" placeholder="///wort.wort.wort" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label for="edCoords">Koordinaten (Breite, Länge)</label>
@@ -362,6 +408,20 @@
       <button class="btn danger" id="edDelete">Löschen</button>
       <button class="btn primary" id="edSave">Speichern</button>
     </div>
+  </div>
+</div>
+
+<!-- Ordner verwalten -->
+<div class="ov" id="ovFolders">
+  <div class="sheet">
+    <h2>Ordner<button class="btn small" data-close>Schließen</button></h2>
+    <form class="fnewrow" id="fmCreateForm" style="margin-top:0" autocomplete="off">
+      <input class="field" id="fmNewName" placeholder="Neuer Ordner (z. B. Einsätze)" autocapitalize="words">
+      <button type="submit" class="btn primary">+ Anlegen</button>
+    </form>
+    <div class="michint" id="fmNewHint" hidden></div>
+    <div class="fmlist" id="fmList"></div>
+    <div class="hint" style="margin-top:12px">Tipp: In der Ordnerleiste kannst du Ordner auch lange drücken und verschieben. Neue, umbenannte oder sortierte Ordner werden automatisch mit dem Server synchronisiert.</div>
   </div>
 </div>
 
@@ -602,9 +662,17 @@
     <h3>Einzelnes Ziel per Siri</h3>
     <div class="help">Ziel bearbeiten → <b>Waze-Link kopieren</b> → in Kurzbefehle-App Aktion <b>„URL öffnen“</b> mit diesem Link → Kurzbefehl benennen (z. B. „Route Harlaching“).</div>
 
-    <h3>Import</h3>
-    <label for="impGroup">Gruppe für importierte Ziele</label>
-    <input class="field" id="impGroup" value="ZNA" list="groupList">
+    <h3 id="impSec">Ordner &amp; Import</h3>
+    <div class="row" style="margin-bottom:10px">
+      <button type="button" class="btn small" id="setOpenFolders">Ordner verwalten (anlegen, umbenennen, löschen)</button>
+    </div>
+    <label>Ziel-Ordner für importierte Ziele</label>
+    <div class="fpick" id="impFolderPick"></div>
+    <div class="fnewrow" id="impNewBox" hidden>
+      <input class="field" id="impNewName" placeholder="Name des neuen Ordners" autocapitalize="words">
+      <button type="button" class="btn small ok" id="impNewAdd">Anlegen</button>
+    </div>
+    <div class="michint" id="impNewHint" hidden></div>
     <label for="impText">Text einfügen (what3words-Teilen-Text oder Export)</label>
     <textarea class="field" id="impText" placeholder="Name&#10;///wort.wort.wort&#10;48.123456, 11.654321"></textarea>
     <div class="row" style="margin-top:8px">
@@ -635,7 +703,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.8';
+const APP_VERSION = '2.5.0';
 const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
@@ -980,35 +1048,50 @@ async function geocode(q, signal){
 let editing = false, query = '';
 const groupOrderOf = () => Array.isArray(state.settings.groupOrder) ? state.settings.groupOrder : [];
 function groups(){
-  const s = new Set(state.items.map(i => i.group || 'ZNA'));
+  const s = new Set();
+  for(const g of groupOrderOf()){ const t = String(g || '').trim(); if(t) s.add(t); }
+  const itemGroups = [...new Set(state.items.map(i => i.group || 'ZNA'))].sort((a,b) => a.localeCompare(b,'de'));
+  for(const g of itemGroups) s.add(g);
   if(!s.size) s.add('ZNA');
-  // eigene Reihenfolge (lange drücken + schieben), neue Gruppen alphabetisch hinten dran
-  const ord = groupOrderOf(), pos = g => { const i = ord.indexOf(g); return i < 0 ? 1e6 : i; };
-  return [...s].sort((a,b) => pos(a) - pos(b) || a.localeCompare(b,'de'));
+  return [...s];
 }
-/* Gruppenauswahl: mehrere gleichzeitig möglich, leer = Alle */
+/* Ordnerauswahl: genau ein aktiver Ordner oder leer = Alle Ordner */
 function selGroups(){
   let sel = state.settings.sel;
   if(!Array.isArray(sel)){ const g = state.settings.group; sel = (!g || g === '__all') ? [] : [g]; }
   const gs = groups();
-  sel = gs.filter(x => sel.includes(x));            // in Knopf-Reihenfolge, verschwundene Gruppen raus
-  return (gs.length > 1 && sel.length === gs.length) ? [] : sel;
+  sel = gs.filter(x => sel.includes(x));
+  return sel.length === 1 ? sel : [];
 }
+const activeFolder = () => selGroups()[0] || null;
+const defaultFolder = () => {
+  const gs = groups();
+  const cur = activeFolder();
+  if(cur) return cur;
+  if(state.settings.lastFolder && gs.includes(state.settings.lastFolder)) return state.settings.lastFolder;
+  return gs[0];
+};
 function setSel(arr){
-  state.settings.sel = arr;
-  state.settings.group = arr.length === 1 ? arr[0] : '__all';
+  const cleanArr = Array.isArray(arr) && arr.length === 1 ? [arr[0]] : [];
+  state.settings.sel = cleanArr;
+  state.settings.group = cleanArr.length === 1 ? cleanArr[0] : '__all';
+  if(cleanArr.length === 1) state.settings.lastFolder = cleanArr[0];
 }
-function setGroupOrder(order){
+function setGroupOrder(order, msg){
+  const normList = [];
+  for(const g of (order || [])){ const t = String(g || '').trim(); if(t && !normList.includes(t)) normList.push(t); }
+  for(const i of state.items){ const g = i.group || 'ZNA'; if(!normList.includes(g)) normList.push(g); }
+  if(!normList.length) normList.push('ZNA');
   const before = groups().join('|');
-  state.settings.groupOrder = order;
-  if(groups().join('|') === before){ save(); return; }
+  state.settings.groupOrder = normList;
+  if(groups().join('|') === before && msg !== null){ save(); return; }
   state.settings.groupOrderDirty = true; save();
   render._keepScroll = true; render();
-  toast('Reihenfolge gespeichert', 1400);
+  if(msg !== null) toast(msg || 'Ordner-Reihenfolge gespeichert', 1400);
   scheduleUpload();
 }
 function adoptServerOrder(srv){
-  // Reihenfolge vom Server übernehmen, außer hier wurde gerade selbst umsortiert
+  // Ordnerliste vom Server übernehmen, außer hier wurde gerade selbst geändert
   if(!srv || !Array.isArray(srv.groups) || state.settings.groupOrderDirty) return;
   if(JSON.stringify(srv.groups) === JSON.stringify(groupOrderOf())) return;
   state.settings.groupOrder = srv.groups; save(); render._keepScroll = true; render();
@@ -1018,6 +1101,7 @@ const ICON_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-widt
 // Neutrales Rastersymbol für die 3-Wort-Adresse (bewusst nicht das what3words-Logo)
 const ICON_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1.4"/></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>';
+const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg>';
 
 function tileHTML(t){
   const tgt = (t.href && t.href !== '#' && !/target=/i.test(t.attrs || '')) ? ' target="_top"' : '';
@@ -1031,12 +1115,12 @@ function tileHTML(t){
 function chipColor(g){
   if(g === '__all') return 'cyan';
   const s = String(g || '').toLowerCase();
-  if(/\bzna\b|klinik|notaufnahme/.test(s)) return 'red';
+  if(/\bzna\b|klinik|notaufnahme|rettung|notfall/.test(s)) return 'red';
+  if(/sani|sandienst/.test(s)) return 'teal';
   if(/juh|dienst|wache/.test(s)) return 'gold';
-  if(/privat/.test(s)) return 'emerald';
+  if(/privat|home|haus/.test(s)) return 'emerald';
   if(/mopped|moto|bike/.test(s)) return 'orange';
   if(/pflege|heim/.test(s)) return 'violet';
-  if(/sani/.test(s)) return 'teal';
   const pal = ['pink','gold','teal','violet','orange','emerald'];
   let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return pal[h % pal.length];
@@ -1044,21 +1128,22 @@ function chipColor(g){
 function render(){
   const gs = groups();
   const sel = selGroups();
-  const isOn = x => x === '__all' ? !sel.length : (sel.includes(x) || (gs.length === 1 && !sel.length));
+  const curF = activeFolder();
+  const isOn = x => x === '__all' ? !curF : curF === x;
   const chips = gs.length > 1 ? ['__all', ...gs] : gs;
-  const chipsKey = chips.join('|') + '#' + sel.join('|');
+  const chipsKey = chips.join('|') + '#' + (curF || '__all');
   if(render._chips !== chipsKey){
     render._chips = chipsKey;
     render._keepScroll = false;
-    $('#chips').innerHTML = chips.map(x => `<button type="button" class="chip${isOn(x)?' on':''}" data-g="${esc(x)}" data-c="${chipColor(x)}"><span class="cdot" aria-hidden="true"></span><span>${x==='__all'?'Alle':esc(x)}</span></button>`).join('');
+    $('#chips').innerHTML = chips.map(x => `<button type="button" class="chip${isOn(x)?' on':''}" data-g="${esc(x)}" data-c="${chipColor(x)}"><span class="cdot" aria-hidden="true"></span><span>${x==='__all'?'Alle':esc(x)}</span></button>`).join('') +
+      `<button type="button" class="chip fmgmt" data-g="__manage" title="Ordner verwalten" aria-label="Ordner verwalten">${ICON_FOLDER}</button>`;
     updChipFade();
   }
-  $('#groupList').innerHTML = gs.map(x=>`<option value="${esc(x)}">`).join('');
   document.querySelectorAll('#navSel button').forEach(b => b.classList.toggle('on', b.dataset.app === curApp()));
 
   const q = query.trim().toLowerCase();
-  // Beim Suchen alle Gruppen durchsuchen
-  let items = state.items.filter(i => (q || !sel.length || sel.includes(i.group||'ZNA')) &&
+  // Beim Suchen immer alle Ordner durchsuchen
+  let items = state.items.filter(i => (q || !curF || (i.group || 'ZNA') === curF) &&
     (!q || [i.name,i.w3w,i.note,i.group].join(' ').toLowerCase().includes(q)));
 
   if(byDistance && pos){
@@ -1071,10 +1156,11 @@ function render(){
   }
 
   let status = '';
+  const fPrefix = curF ? `Ordner „${curF}“` : 'Alle Ordner';
   if(locating) status = 'Standort wird ermittelt …';
-  else if(editing) status = 'Bearbeiten: Ziel antippen zum Ändern';
-  else if(byDistance && pos) status = `Nach Entfernung (Luftlinie) · Standort ±${Math.round(pos.acc)} m`;
-  else if(state.items.length && !q) status = `${items.length} Ziel${items.length===1?'':'e'} · antippen = ${APPS[curApp()]} startet`;
+  else if(editing) status = `Bearbeiten (${fPrefix}): Ziel antippen zum Ändern`;
+  else if(byDistance && pos) status = `${fPrefix} · nach Entfernung · Standort ±${Math.round(pos.acc)} m`;
+  else if(state.items.length && !q) status = `${fPrefix} · ${items.length} Ziel${items.length===1?'':'e'} · antippen = ${APPS[curApp()]} startet`;
   $('#status').textContent = status;
 
   const L = $('#list');
@@ -1091,18 +1177,21 @@ function render(){
 
   if(q) html += `<button class="back" id="btnBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Zurück zur Liste</button>`;
 
+  const showFolderTag = !curF || !!q;
   if(items.length){
     if(q) html += `<div class="sec">Gespeicherte Ziele</div>`;
     html += items.map((i, idx) => {
       const ok = hasCoords(i);
       const top = byDistance && pos && idx===0 && ok && !editing && !q;
+      const grp = i.group || 'ZNA';
       const info = [i.w3w ? '///' + i.w3w : '', i.note || ''].filter(Boolean).join(' · ');
       const meta = (!ok ? '<span class="warn">Koordinaten fehlen</span>' : '') +
         (i.w3w ? `<span class="w3w">///${esc(i.w3w)}</span>` : '') +
         (i.note ? `<span class="info">${esc(i.note)}</span>` : '');
+      const right = showFolderTag ? `<span class="gtag" data-c="${chipColor(grp)}"><span class="gdot" aria-hidden="true"></span>${esc(grp)}</span>` : '';
       return tileHTML({ cls: (top ? ' top' : '') + (ok ? '' : ' missing'), href: ok && !editing ? navUrl(i) : '#', attrs: `data-id="${esc(i.id)}"`,
-        icon: editing || !ok ? ICON_PEN : ICON_ARROW, name: i.name, title: [i.name, i.group, info].filter(Boolean).join(' – '),
-        icon2: (ok && i.w3w) ? ICON_GRID : '', dist: (i._d != null && isFinite(i._d)) ? fmtDist(i._d) : '', meta, right: `<span class="gtag">${esc(i.group||'ZNA')}</span>` });
+        icon: editing || !ok ? ICON_PEN : ICON_ARROW, name: i.name, title: [i.name, grp, info].filter(Boolean).join(' – '),
+        icon2: (ok && i.w3w) ? ICON_GRID : '', dist: (i._d != null && isFinite(i._d)) ? fmtDist(i._d) : '', meta, right });
     }).join('');
   }
 
@@ -1124,10 +1213,18 @@ function render(){
     html += tileHTML({ cls: ' waze', href: navSearchUrl(query.trim()), icon: ICON_SEARCH, name: `In ${APPS[curApp()]} suchen`,
       meta: `<span class="info">„${esc(query.trim())}“ – falls oben nicht dabei</span>` });
   }else if(!items.length){
-    html += `<div class="empty">Keine Treffer.</div>`;
+    if(curF && !q){
+      html += `<div class="empty"><h2>Ordner „${esc(curF)}“ ist noch leer</h2>
+        Lege direkt hier ein Ziel an oder importiere eine Liste in diesen Ordner.
+        <div class="row" style="margin-top:14px"><button type="button" class="btn primary" id="emptyFAdd">+ Ziel anlegen</button><button type="button" class="btn" id="emptyFImp">Hierhin importieren</button></div></div>`;
+    }else{
+      html += `<div class="empty">Keine Treffer.</div>`;
+    }
   }
   L.innerHTML = html;
   const bb = $('#btnBack'); if(bb) bb.onclick = clearSearch;
+  const efa = $('#emptyFAdd'); if(efa) efa.onclick = () => openEditor(null);
+  const efi = $('#emptyFImp'); if(efi) efi.onclick = () => openImportFor(curF);
 }
 
 function clearSearch(){
@@ -1189,21 +1286,23 @@ $('#chips').addEventListener('scroll', updChipFade, { passive:true });
 window.addEventListener('resize', updChipFade);
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if(!b) return;
-  const g = b.dataset.g, sel = selGroups();
-  // „Alle“ setzt zurück, sonst Gruppe an-/abwählen (mehrere gleichzeitig möglich)
+  const g = b.dataset.g;
+  if(g === '__manage'){ openFolders(); return; }
+  // Echte Ordner-Auswahl: 1 Tipp öffnet genau diesen Ordner, „Alle“ zeigt alle Ordner
   if(g === '__all') setSel([]);
-  else setSel(sel.includes(g) ? sel.filter(x => x !== g) : [...sel, g]);
+  else setSel([g]);
   render._keepScroll = true; save(); syncFilterToBoard(); render();
 });
-/* Gruppen umsortieren: lange drücken, dann nach links/rechts schieben */
+/* Ordner umsortieren: lange drücken, dann nach links/rechts schieben */
 (function chipSort(){
   const box = $('#chips');
   let pend = null, drag = null, timer = 0, raf = 0, blockClick = false, lastTouch = 0;
   const pt = e => e.touches ? (e.touches[0] || e.changedTouches[0]) : e;
-  const sortable = () => box.querySelectorAll('.chip:not([data-g="__all"])').length > 1;
+  const isFixed = el => !el || el.dataset.g === '__all' || el.dataset.g === '__manage';
+  const sortable = () => box.querySelectorAll('.chip:not([data-g="__all"]):not([data-g="__manage"])').length > 1;
   function start(e){
     const b = e.target.closest('.chip');
-    if(!b || b.dataset.g === '__all' || !sortable()) return;
+    if(isFixed(b) || !sortable()) return;
     const p = pt(e); pend = { b, x:p.clientX, y:p.clientY };
     clearTimeout(timer); timer = setTimeout(begin, 380);
   }
@@ -1221,8 +1320,8 @@ $('#chips').addEventListener('click', e => {
     const want = Math.max(br.left, Math.min(br.right - b.offsetWidth, drag.x - drag.off)), mid = want + b.offsetWidth / 2;
     const c = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
     let n = b.nextElementSibling, p = b.previousElementSibling;
-    while(n && mid > c(n)){ n.after(b); n = b.nextElementSibling; }
-    while(p && p.dataset.g !== '__all' && mid < c(p)){ p.before(b); p = b.previousElementSibling; }
+    while(n && !isFixed(n) && mid > c(n)){ n.after(b); n = b.nextElementSibling; }
+    while(p && !isFixed(p) && mid < c(p)){ p.before(b); p = b.previousElementSibling; }
     b.style.transform = `translateX(${want - b.getBoundingClientRect().left}px) scale(1.06)`;
   }
   function tick(){
@@ -1247,7 +1346,7 @@ $('#chips').addEventListener('click', e => {
     const b = drag.b; drag = null;
     b.style.transform = ''; b.classList.remove('lift'); box.classList.remove('sorting');
     blockClick = true; setTimeout(() => blockClick = false, 400);
-    setGroupOrder([...box.querySelectorAll('.chip')].map(x => x.dataset.g).filter(x => x !== '__all'));
+    setGroupOrder([...box.querySelectorAll('.chip')].map(x => x.dataset.g).filter(x => x !== '__all' && x !== '__manage'));
   }
   box.addEventListener('touchstart', e => { lastTouch = Date.now(); start(e); }, { passive:true });
   box.addEventListener('touchmove', move, { passive:false });
@@ -1563,14 +1662,243 @@ $('#btnMic').onclick = () => {
   }
 };
 
+/* ---------- Ordner (Verwaltung & Auswahl) ---------- */
+const normGroup = g => String(g).toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z0-9]/g, '');
+function lev(a, b){
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function similarGroups(name, exclude){
+  const v = normGroup(name); if(!v) return { exact: null, similar: [] };
+  const gs = groups().filter(g => g !== exclude);
+  const exact = gs.find(g => normGroup(g) === v) || null;
+  const similar = gs.filter(g => { const x = normGroup(g); return x !== v && (lev(x, v) <= Math.max(1, Math.floor(Math.min(x.length, v.length) / 4)) || (v.length >= 3 && (x.includes(v) || v.includes(x)))); });
+  return { exact, similar };
+}
+function addFolder(name){
+  const v = String(name || '').trim().replace(/\s+/g, ' ');
+  if(!v) return null;
+  const gs = groups();
+  if(!gs.includes(v)) setGroupOrder([...gs, v], null);
+  return v;
+}
+function renameFolder(oldName, newName){
+  const v = String(newName || '').trim().replace(/\s+/g, ' ');
+  if(!v || v === oldName) return false;
+  const gs = groups().map(g => g === oldName ? v : g);
+  for(const i of state.items) if((i.group || 'ZNA') === oldName) i.group = v;
+  if(activeFolder() === oldName) setSel([v]);
+  if(state.settings.lastFolder === oldName) state.settings.lastFolder = v;
+  if(impFolder === oldName) impFolder = v;
+  if(state.settings.rep && Array.isArray(state.settings.rep.groups)){
+    state.settings.rep.groups = [...new Set(state.settings.rep.groups.map(g => g === oldName ? v : g))];
+  }
+  state.settings.groupOrder = [...new Set(gs)];
+  state.settings.groupOrderDirty = true;
+  save(); syncFilterToBoard(); render(); scheduleUpload();
+  toast(`Ordner umbenannt in „${v}“`, 2200);
+  return true;
+}
+function deleteFolder(name, moveTo){
+  const gs = groups();
+  if(gs.length <= 1){ toast('Mindestens ein Ordner muss bleiben'); return false; }
+  const nextOrder = gs.filter(g => g !== name);
+  if(moveTo){
+    for(const i of state.items) if((i.group || 'ZNA') === name) i.group = moveTo;
+    if(activeFolder() === name) setSel([moveTo]);
+    if(state.settings.lastFolder === name) state.settings.lastFolder = moveTo;
+    if(impFolder === name) impFolder = moveTo;
+  }else{
+    state.items = state.items.filter(i => (i.group || 'ZNA') !== name);
+    if(activeFolder() === name) setSel([]);
+    if(state.settings.lastFolder === name) state.settings.lastFolder = nextOrder[0];
+    if(impFolder === name) impFolder = nextOrder[0];
+  }
+  if(state.settings.rep && Array.isArray(state.settings.rep.groups)){
+    state.settings.rep.groups = state.settings.rep.groups.filter(g => g !== name);
+  }
+  state.settings.groupOrder = nextOrder;
+  state.settings.groupOrderDirty = true;
+  save(); syncFilterToBoard(); render(); scheduleUpload();
+  toast(moveTo ? `Ziele nach „${moveTo}“ verschoben, Ordner gelöscht` : `Ordner „${name}“ gelöscht`, 2500);
+  return true;
+}
+function renderFolderPills(el, selected, onPick, onNew){
+  const gs = groups();
+  el.innerHTML = gs.map(g => `<button type="button" class="fpill${g === selected ? ' on' : ''}" data-f="${esc(g)}" data-c="${chipColor(g)}"><span class="fdot" data-c="${chipColor(g)}" aria-hidden="true"></span>${esc(g)}</button>`).join('') +
+    (onNew ? `<button type="button" class="fpill add" data-f="__new">＋ Neuer Ordner</button>` : '');
+  el.onclick = e => {
+    const b = e.target.closest('.fpill'); if(!b) return;
+    if(b.dataset.f === '__new'){ if(onNew) onNew(); return; }
+    onPick(b.dataset.f);
+  };
+}
+function tryCreateFolder(raw, hintEl, onDone){
+  const v = String(raw || '').trim().replace(/\s+/g, ' ');
+  if(!v){ toast('Bitte einen Ordnernamen eingeben'); return false; }
+  const { exact, similar } = similarGroups(v);
+  if(exact){
+    hintEl.hidden = true;
+    toast(`Vorhandener Ordner „${exact}“ ausgewählt`, 2200);
+    onDone(exact, false);
+    return true;
+  }
+  if(similar.length){
+    hintEl.innerHTML = `Es gibt schon ähnliche Ordner. Meintest du: ` +
+      similar.map(g => `<button type="button" class="btn small" data-pick="${esc(g)}" style="margin:6px 6px 0 0">${esc(g)}</button>`).join('') +
+      `<br><button type="button" class="btn small" data-force="1" style="margin-top:6px">„${esc(v)}“ trotzdem neu anlegen</button>`;
+    hintEl.hidden = false;
+    hintEl.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { hintEl.hidden = true; onDone(b.dataset.pick, false); });
+    hintEl.querySelector('[data-force]').onclick = () => { hintEl.hidden = true; addFolder(v); toast(`Ordner „${v}“ angelegt`, 2000); onDone(v, true); };
+    return false;
+  }
+  hintEl.hidden = true;
+  addFolder(v);
+  toast(`Ordner „${v}“ angelegt`, 2000);
+  onDone(v, true);
+  return true;
+}
+
+/* Ordner-Verwaltung (#ovFolders) */
+let fmEdit = null, fmDel = null;
+function openFolders(){
+  fmEdit = null; fmDel = null;
+  $('#fmNewName').value = ''; $('#fmNewHint').hidden = true;
+  renderFolders();
+  closeAll();
+  $('#ovFolders').classList.add('show');
+}
+function renderFolders(){
+  const gs = groups(), cur = activeFolder();
+  const counts = {};
+  for(const i of state.items){ const g = i.group || 'ZNA'; counts[g] = (counts[g] || 0) + 1; }
+  $('#fmList').innerHTML = gs.map((g, idx) => {
+    const n = counts[g] || 0, c = chipColor(g);
+    let sub = '';
+    if(fmEdit === g){
+      sub = `<div class="fsub">
+        <div class="fnewrow" style="margin-top:0">
+          <input class="field" data-ren-in="${esc(g)}" value="${esc(g)}" autocapitalize="words">
+          <button type="button" class="btn small ok" data-ren-ok="${esc(g)}">Speichern</button>
+          <button type="button" class="btn small" data-fm-cancel="1">Abbrechen</button>
+        </div>
+        <div class="michint" data-ren-hint="${esc(g)}" hidden></div>
+      </div>`;
+    }else if(fmDel === g){
+      const others = gs.filter(x => x !== g);
+      if(n === 0){
+        sub = `<div class="fsub"><div class="hint">Leeren Ordner „${esc(g)}“ wirklich löschen?</div>
+          <div class="row"><button type="button" class="btn small danger" data-del-go="${esc(g)}">Endgültig löschen</button><button type="button" class="btn small" data-fm-cancel="1">Abbrechen</button></div></div>`;
+      }else{
+        sub = `<div class="fsub"><div class="hint">In „${esc(g)}“ liegen <b>${n} Ziel${n===1?'':'e'}</b>. Wohin sollen sie verschoben werden?</div>
+          <select class="field" data-del-to="${esc(g)}">${others.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>
+          <div class="row">
+            <button type="button" class="btn small ok" data-del-move="${esc(g)}">Verschieben &amp; löschen</button>
+            <button type="button" class="btn small danger" data-del-all="${esc(g)}">Mit ${n} Ziel${n===1?'':'en'} löschen</button>
+            <button type="button" class="btn small" data-fm-cancel="1">Abbrechen</button>
+          </div></div>`;
+      }
+    }
+    return `<div class="fcard${cur === g ? ' cur' : ''}">
+      <div class="fhead">
+        <span class="fdot" data-c="${c}" aria-hidden="true"></span>
+        <span class="fname">${esc(g)}</span>
+        <span class="fcnt">${n ? `${n} Ziel${n===1?'':'e'}` : 'Leer'}</span>
+      </div>
+      <div class="facts">
+        <button type="button" class="btn small" data-fm="open" data-f="${esc(g)}">Öffnen</button>
+        <button type="button" class="btn small" data-fm="imp" data-f="${esc(g)}">Import</button>
+        <button type="button" class="btn small" data-fm="ren" data-f="${esc(g)}">Umbenennen</button>
+        <button type="button" class="btn small icon" data-fm="up" data-f="${esc(g)}" ${idx===0?'disabled':''} aria-label="Nach oben">↑</button>
+        <button type="button" class="btn small icon" data-fm="dn" data-f="${esc(g)}" ${idx===gs.length-1?'disabled':''} aria-label="Nach unten">↓</button>
+        ${gs.length > 1 ? `<button type="button" class="btn small danger" data-fm="del" data-f="${esc(g)}">Löschen</button>` : ''}
+      </div>${sub}
+    </div>`;
+  }).join('');
+}
+$('#fmCreateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  tryCreateFolder($('#fmNewName').value, $('#fmNewHint'), () => {
+    $('#fmNewName').value = ''; renderFolders();
+  });
+});
+$('#fmNewName').addEventListener('input', () => { $('#fmNewHint').hidden = true; });
+$('#fmList').addEventListener('click', e => {
+  if(e.target.closest('[data-fm-cancel]')){ fmEdit = null; fmDel = null; renderFolders(); return; }
+  const renOk = e.target.closest('[data-ren-ok]');
+  if(renOk){
+    const oldG = renOk.dataset.renOk;
+    const inp = $('#fmList').querySelector(`[data-ren-in="${CSS.escape(oldG)}"]`);
+    const hint = $('#fmList').querySelector(`[data-ren-hint="${CSS.escape(oldG)}"]`);
+    const v = (inp?.value || '').trim().replace(/\s+/g, ' ');
+    if(!v){ toast('Bitte einen Namen eingeben'); return; }
+    if(v === oldG){ fmEdit = null; renderFolders(); return; }
+    const { exact } = similarGroups(v, oldG);
+    if(exact){
+      hint.innerHTML = `Den Ordner „${esc(exact)}“ gibt es bereits.`;
+      hint.hidden = false; return;
+    }
+    if(renameFolder(oldG, v)){ fmEdit = null; renderFolders(); }
+    return;
+  }
+  const delGo = e.target.closest('[data-del-go]');
+  if(delGo){ if(deleteFolder(delGo.dataset.delGo, null)){ fmDel = null; renderFolders(); } return; }
+  const delMove = e.target.closest('[data-del-move]');
+  if(delMove){
+    const g = delMove.dataset.delMove;
+    const to = $('#fmList').querySelector(`[data-del-to="${CSS.escape(g)}"]`)?.value;
+    if(to && deleteFolder(g, to)){ fmDel = null; renderFolders(); }
+    return;
+  }
+  const delAll = e.target.closest('[data-del-all]');
+  if(delAll){ if(deleteFolder(delAll.dataset.delAll, null)){ fmDel = null; renderFolders(); } return; }
+  const b = e.target.closest('[data-fm]'); if(!b) return;
+  const act = b.dataset.fm, g = b.dataset.f;
+  if(act === 'open'){ setSel([g]); save(); syncFilterToBoard(); closeAll(); render(); return; }
+  if(act === 'imp'){ openImportFor(g); return; }
+  if(act === 'ren'){ fmDel = null; fmEdit = fmEdit === g ? null : g; renderFolders();
+    const inp = $('#fmList').querySelector(`[data-ren-in="${CSS.escape(g)}"]`); if(inp){ inp.scrollIntoView({ block:'nearest', behavior:'smooth' }); inp.focus(); inp.select(); } return; }
+  if(act === 'del'){ fmEdit = null; fmDel = fmDel === g ? null : g; renderFolders();
+    const sub = $('#fmList').querySelector('.fsub'); if(sub) sub.scrollIntoView({ block:'nearest', behavior:'smooth' }); return; }
+  if(act === 'up' || act === 'dn'){
+    const gs = groups(), i = gs.indexOf(g), j = act === 'up' ? i - 1 : i + 1;
+    if(i < 0 || j < 0 || j >= gs.length) return;
+    [gs[i], gs[j]] = [gs[j], gs[i]];
+    setGroupOrder(gs); renderFolders();
+  }
+});
+
 /* ---------- Editor ---------- */
-let edItem = null, delArmed = false, edFromAddr = false;
+let edItem = null, delArmed = false, edFromAddr = false, edFolder = 'ZNA';
+function updEdFolderUI(openPicker){
+  const c = chipColor(edFolder);
+  $('#edFolderDot').dataset.c = c;
+  $('#edFolderName').textContent = edFolder;
+  $('#edFolderToggle').textContent = edItem ? 'Verschieben' : 'Ändern';
+  if(openPicker !== undefined) $('#edFolderWrap').hidden = !openPicker;
+  renderFolderPills($('#edFolderPick'), edFolder, f => {
+    edFolder = f;
+    $('#edNewBox').hidden = true; $('#edNewHint').hidden = true;
+    updEdFolderUI();
+  }, () => {
+    $('#edNewBox').hidden = false; $('#edNewHint').hidden = true;
+    $('#edNewName').value = ''; setTimeout(() => $('#edNewName').focus(), 40);
+  });
+}
 function openEditor(it, pre){
   edItem = it; delArmed = false; edFromAddr = !!pre;
   const src = it || pre || {};
-  $('#edTitle').textContent = it ? 'Ziel bearbeiten' : 'Neues Ziel';
+  const curF = activeFolder();
+  edFolder = it ? (it.group || 'ZNA') : (curF || defaultFolder());
+  $('#edTitle').textContent = it ? 'Ziel bearbeiten' : (curF && !pre ? `Neues Ziel in „${curF}“` : 'Neues Ziel');
   $('#edName').value = src.name || '';
-  fillGroupSelect(it?.group || selGroups()[0] || groups()[0]);
+  $('#edNewBox').hidden = true; $('#edNewHint').hidden = true; $('#edNewName').value = '';
+  // Im konkreten Ordner (oder beim Bearbeiten) bleibt die Ordner-Auswahl kompakt eingeklappt; in „Alle“ oder bei Adresssuche direkt sichtbar
+  const showPicker = !it && (!curF || !!pre);
+  $('#edFolderLbl').textContent = it ? 'In Ordner verschieben' : 'Ziel-Ordner';
+  updEdFolderUI(showPicker);
   $('#edW3w').value = src.w3w ? '///' + src.w3w : '';
   $('#edCoords').value = hasCoords(src) ? `${(+src.lat).toFixed(6)}, ${(+src.lon).toFixed(6)}` : '';
   $('#edNote').value = src.note || '';
@@ -1581,55 +1909,14 @@ function openEditor(it, pre){
   $('#ovEdit').classList.add('show');
   if(!it && !pre) setTimeout(()=>$('#edName').focus(), 50);
 }
-/* Gruppen: Auswahl aus vorhandenen, neue nur nach Ähnlichkeitsprüfung */
-const NEW_GROUP = '__new';
-const normGroup = g => String(g).toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z0-9]/g, '');
-function lev(a, b){
-  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
-  let prev = Array.from({length: n + 1}, (_, j) => j);
-  for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; }
-  return prev[n];
-}
-function similarGroups(name){
-  const v = normGroup(name); if(!v) return { exact: null, similar: [] };
-  const gs = groups();
-  const exact = gs.find(g => normGroup(g) === v) || null;
-  const similar = gs.filter(g => { const x = normGroup(g); return x !== v && (lev(x, v) <= Math.max(1, Math.floor(Math.min(x.length, v.length) / 4)) || (v.length >= 3 && (x.includes(v) || v.includes(x)))); });
-  return { exact, similar };
-}
-let groupOk = '', groupMsg = '';   // neuer Gruppenname, den der Nutzer trotz Ähnlichkeit bestätigt hat
-function fillGroupSelect(current){
-  const gs = groups(), sel = $('#edGroupSel');
-  sel.innerHTML = gs.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('') + `<option value="${NEW_GROUP}">＋ Neue Gruppe …</option>`;
-  sel.value = gs.includes(current) ? current : gs[0];
-  $('#edGroup').value = ''; $('#edGroup').hidden = true; $('#edGroupHint').hidden = true; groupOk = '';
-}
-$('#edGroupSel').addEventListener('change', e => {
-  const isNew = e.target.value === NEW_GROUP;
-  $('#edGroup').hidden = !isNew; $('#edGroupHint').hidden = true; groupOk = '';
-  if(isNew) setTimeout(() => $('#edGroup').focus(), 50);
-});
-$('#edGroup').addEventListener('input', () => { $('#edGroupHint').hidden = true; groupOk = ''; });
-// Liefert den Gruppennamen oder null, wenn erst eine Rückfrage beantwortet werden muss
-function resolveGroup(){
-  const sel = $('#edGroupSel').value; groupMsg = '';
-  if(sel !== NEW_GROUP) return sel;
-  const v = $('#edGroup').value.trim().replace(/\s+/g, ' ');
-  if(!v){ toast('Bitte einen Namen für die neue Gruppe eingeben'); $('#edGroup').focus(); return null; }
-  const { exact, similar } = similarGroups(v);
-  if(exact){ groupMsg = `Gespeichert in vorhandener Gruppe „${exact}“`; return exact; }
-  if(similar.length && groupOk !== v){
-    const h = $('#edGroupHint');
-    h.innerHTML = `Es gibt schon ähnliche Gruppen. Meintest du: ` +
-      similar.map(g => `<button type="button" class="btn small" data-pick="${esc(g)}" style="margin:6px 6px 0 0">${esc(g)}</button>`).join('') +
-      `<br><button type="button" class="btn small" id="grpForce" style="margin-top:6px">„${esc(v)}“ trotzdem neu anlegen</button>`;
-    h.hidden = false;
-    h.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { fillGroupSelect(b.dataset.pick); });
-    $('#grpForce').onclick = () => { groupOk = v; h.hidden = true; $('#edSave').click(); };
-    return null;
-  }
-  return v;
-}
+$('#edFolderToggle').onclick = () => { $('#edFolderWrap').hidden = !$('#edFolderWrap').hidden; };
+$('#edNewAdd').onclick = () => {
+  tryCreateFolder($('#edNewName').value, $('#edNewHint'), f => {
+    edFolder = f; $('#edNewBox').hidden = true; $('#edNewName').value = ''; updEdFolderUI();
+  });
+};
+$('#edNewName').addEventListener('input', () => { $('#edNewHint').hidden = true; });
+$('#edNewName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('#edNewAdd').click(); } });
 function updSrvHint(){
   $('#edSrvHint').textContent = ghOn()
     ? (gh().auto !== false ? 'Wird nach dem Speichern automatisch auf den Server hochgeladen.' : 'Nach dem Speichern oben über „Hochladen“ auf den Server bringen.')
@@ -1678,16 +1965,18 @@ $('#edSave').onclick = () => {
   if(!name) return toast('Bitte einen Namen eingeben');
   if(cRaw && !c) return toast('Koordinaten nicht erkannt – Format: 48.123456, 11.654321', 3500);
   if($('#edW3w').value.trim() && !w3w) return toast('what3words-Adresse nicht erkannt');
-  const group = resolveGroup(); if(!group) return;
+  const group = edFolder || defaultFolder();
+  const moved = !!(edItem && (edItem.group || 'ZNA') !== group);
   const data = { name, group, w3w, note: $('#edNote').value.trim() };
   if(c){ data.lat = c.lat; data.lon = c.lon; } else { data.lat = undefined; data.lon = undefined; }
   if(edItem) Object.assign(edItem, data);
   else state.items.push({ id: uid(), uses:0, ...data });
-  { const sel = selGroups(); if(sel.length && !sel.includes(data.group) && !edFromAddr) setSel([...sel, data.group]); }
-  save(); closeAll();
+  state.settings.lastFolder = group;
+  if(activeFolder() && activeFolder() !== group && !edFromAddr) setSel([group]);
+  save(); syncFilterToBoard(); closeAll();
   if(query.trim()) clearSearch(); else render();
   scheduleUpload();
-  toast(!c ? 'Gespeichert – Koordinaten fehlen noch' : (groupMsg || (edFromAddr ? `Gespeichert in Gruppe „${data.group}“` : 'Gespeichert')), 2800);
+  toast(!c ? 'Gespeichert – Koordinaten fehlen noch' : (moved ? `Verschoben nach „${group}“` : (edFromAddr ? `Gespeichert in Ordner „${group}“` : 'Gespeichert')), 2800);
 };
 $('#edDelete').onclick = () => {
   if(!edItem) return;
@@ -1879,12 +2168,14 @@ async function upload(silent){
       const locCh = changesSince(state.items, snap.items);
       const finalItems = mergeInto(remote.items, locCh);
       const ordDirty = !!state.settings.groupOrderDirty;
-      const order = ordDirty || !remote.groups ? groupOrderOf() : remote.groups;
+      const baseOrder = ordDirty || !remote.groups ? groups() : [...remote.groups];
+      for(const i of finalItems){ const g = i.group || 'ZNA'; if(!baseOrder.includes(g)) baseOrder.push(g); }
+      const order = baseOrder;
       const unchanged = changesSince(remote.items, snapFrom(finalItems).items).n === 0 && JSON.stringify(order) === JSON.stringify(remote.groups || []);
       let rev = remote.rev;
       if(!unchanged){
         rev = Math.max(remote.rev, snap.rev || 0) + 1;
-        const msg = `ZNA-Navi: ${[locCh.add && locCh.add + ' neu', locCh.chg && locCh.chg + ' geändert', locCh.del.length && locCh.del.length + ' gelöscht', ordDirty && 'Gruppen-Reihenfolge'].filter(Boolean).join(', ') || 'Abgleich'}`;
+        const msg = `ZNA-Navi: ${[locCh.add && locCh.add + ' neu', locCh.chg && locCh.chg + ' geändert', locCh.del.length && locCh.del.length + ' gelöscht', ordDirty && 'Ordner'].filter(Boolean).join(', ') || 'Abgleich'}`;
         try{ await ghReq('PUT', { message: msg, content: b64enc(serialize(finalItems, rev, order)), sha: remote.sha, branch: gh().branch }); }
         catch(e){ if(e.conflict && attempt < 2) continue; throw e; } // jemand war schneller: neu laden und nochmal
       }
@@ -1903,8 +2194,9 @@ async function upload(silent){
 function updSync(){
   const b = $('#syncBar'); if(!b) return;
   const ch = localChanges();
-  if(!ch.n || (syncLater && !ghOn())){ b.hidden = true; return; }
-  const parts = [ch.add && `${ch.add} neu`, ch.chg && `${ch.chg} geändert`, ch.del.length && `${ch.del.length} gelöscht`].filter(Boolean).join(' · ');
+  const ordDirty = !!state.settings.groupOrderDirty;
+  if((!ch.n && !ordDirty) || (syncLater && !ghOn())){ b.hidden = true; return; }
+  const parts = [ch.add && `${ch.add} neu`, ch.chg && `${ch.chg} geändert`, ch.del.length && `${ch.del.length} gelöscht`, ordDirty && 'Ordner geändert'].filter(Boolean).join(' · ');
   if(ghOn()){
     b.innerHTML = uploading ? '<b>Wird hochgeladen …</b>'
       : `<b>Noch nicht auf dem Server:</b> ${parts}<div class="row"><button class="btn small ok" id="syncUp">Jetzt hochladen</button></div>`;
@@ -1941,9 +2233,12 @@ function openSettings(){
   $('#blzState').textContent = blzStateText();
   $('#blzName').value = blz().name || '';
   $('#hereKey').value = vkS().hereKey || ''; $('#hereKey').type = 'password'; $('#hereShow').textContent = 'Anzeigen'; $('#hereInfo').textContent = ''; vkUpdUse();
-  if(selGroups()[0]) $('#impGroup').value = selGroups()[0];
+  impFolder = defaultFolder();
+  $('#impNewBox').hidden = true; $('#impNewHint').hidden = true; $('#impNewName').value = '';
+  renderImpFolders();
   $('#ovSet').classList.add('show');
 }
+$('#setOpenFolders').onclick = () => openFolders();
 $('#setLink').onchange = e => { state.settings.linkMode = e.target.value; save(); render(); };
 $('#setMic').onchange = e => {
   state.settings.micMode = e.target.value; state.settings.srFailed = false; save();
@@ -1992,27 +2287,60 @@ $('#ghTest').onclick = async () => {
 $('#ghUp').onclick = () => { setGh({ token: $('#ghToken').value.trim() }); closeAll(); upload(false); };
 
 /* Import */
-let pending = [];
+let pending = [], impFolder = 'ZNA';
+function renderImpFolders(){
+  const gs = groups();
+  if(!gs.includes(impFolder)) impFolder = defaultFolder();
+  renderFolderPills($('#impFolderPick'), impFolder, f => {
+    impFolder = f;
+    $('#impNewBox').hidden = true; $('#impNewHint').hidden = true;
+    renderImpFolders();
+    if(pending.length && $('#impText').value.trim()) runImpPreview();
+  }, () => {
+    $('#impNewBox').hidden = false; $('#impNewHint').hidden = true;
+    $('#impNewName').value = ''; setTimeout(() => $('#impNewName').focus(), 40);
+  });
+}
+function openImportFor(folder){
+  closeAll();
+  openSettings();
+  if(folder && groups().includes(folder)){ impFolder = folder; renderImpFolders(); }
+  setTimeout(() => {
+    $('#impSec').scrollIntoView({ block:'start', behavior:'smooth' });
+    $('#impText').focus();
+  }, 80);
+}
+$('#impNewAdd').onclick = () => {
+  tryCreateFolder($('#impNewName').value, $('#impNewHint'), f => {
+    impFolder = f; $('#impNewBox').hidden = true; $('#impNewName').value = ''; renderImpFolders();
+    if(pending.length && $('#impText').value.trim()) runImpPreview();
+  });
+};
+$('#impNewName').addEventListener('input', () => { $('#impNewHint').hidden = true; });
+$('#impNewName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('#impNewAdd').click(); } });
 function sameSpot(a, b){
   if(a.w3w && b.w3w) return a.w3w === b.w3w;
   if(hasCoords(a) && hasCoords(b)) return haversine(a, b) < 5;
   return false;
 }
-$('#impPreview').onclick = () => {
+function runImpPreview(){
   const recs = parseImport($('#impText').value);
-  const grp = $('#impGroup').value.trim() || 'ZNA';
+  const grp = impFolder || defaultFolder();
   pending = recs.map(r => ({ r: { ...r, group: r.group || grp }, ex: state.items.find(i => sameSpot(i, r)) }));
   const out = $('#impOut');
   if(!pending.length){ out.innerHTML = '<div class="hint">Nichts erkannt. Pro Ort wird eine what3words-Adresse (///…) und/oder Koordinaten gebraucht.</div>'; $('#impDo').disabled = true; return; }
   const nNew = pending.filter(p=>!p.ex).length, nMiss = pending.filter(p=>!hasCoords(p.r) && !(p.ex && hasCoords(p.ex))).length;
-  out.innerHTML = `<div class="hint">${pending.length} Ort(e) erkannt · ${nNew} neu · ${pending.length-nNew} bereits vorhanden${nMiss?` · ${nMiss} ohne Koordinaten`:''}</div>` +
-    pending.map(p => `<div class="it"><b>${esc(p.r.name)}</b>${p.ex?'<span class="tag upd">aktualisieren</span>':'<span class="tag new">neu</span>'}${hasCoords(p.r)?'':'<span class="tag miss">ohne Koordinaten</span>'}
+  const fSet = [...new Set(pending.map(p => p.r.group))];
+  out.innerHTML = `<div class="hint">${pending.length} Ort${pending.length===1?'':'e'} erkannt · ${nNew} neu · ${pending.length-nNew} bereits vorhanden${nMiss?` · ${nMiss} ohne Koordinaten`:''}<br>Ziel-Ordner: <b>${esc(fSet.join(', '))}</b></div>` +
+    pending.map(p => `<div class="it"><b>${esc(p.r.name)}</b>${p.ex?`<span class="tag upd">aktualisieren (${esc(p.ex.group||'ZNA')})</span>`:`<span class="tag new">neu → ${esc(p.r.group)}</span>`}${hasCoords(p.r)?'':'<span class="tag miss">ohne Koordinaten</span>'}
       <div class="hint" style="margin:2px 0 0">${p.r.w3w?'///'+esc(p.r.w3w):''} ${hasCoords(p.r)?`· ${p.r.lat.toFixed(5)}, ${p.r.lon.toFixed(5)}`:''}</div></div>`).join('');
   $('#impDo').disabled = false;
-};
+}
+$('#impPreview').onclick = runImpPreview;
 $('#impText').addEventListener('input', () => { $('#impDo').disabled = true; });
 $('#impDo').onclick = () => {
   let added = 0, upd = 0;
+  const touched = [];
   for(const {r, ex} of pending){
     if(ex){
       if(!ex.w3w && r.w3w) ex.w3w = r.w3w;
@@ -2020,19 +2348,22 @@ $('#impDo').onclick = () => {
       if(r.name && r.name !== '///' + r.w3w) ex.name = r.name;
       upd++;
     }else{
+      addFolder(r.group);
       state.items.push({ id: uid(), uses:0, name:r.name, group:r.group, w3w:r.w3w||'', lat:r.lat, lon:r.lon, note:r.note||'' });
+      touched.push(r.group);
       added++;
     }
   }
-  if(pending[0]) setSel([pending[0].r.group]);
+  const targetF = touched[0] || impFolder;
+  if(targetF) setSel([targetF]);
   pending = []; $('#impOut').innerHTML = ''; $('#impText').value = ''; $('#impDo').disabled = true;
-  save(); closeAll(); render();
-  toast(`${added} neu, ${upd} aktualisiert`);
+  save(); syncFilterToBoard(); closeAll(); render();
+  toast(`${added} neu in „${targetF}“, ${upd} aktualisiert`);
   scheduleUpload();
 };
 
 /* Export (= Format von zna.json) */
-function exportText(){ return serialize(state.items, state.settings.snap?.rev || 0, groupOrderOf()); }
+function exportText(){ return serialize(state.items, state.settings.snap?.rev || 0, groups()); }
 $('#expCopy').onclick = async () => {
   try{ await navigator.clipboard.writeText(exportText()); toast('Export kopiert'); }
   catch(e){ showText(exportText(), 'Bitte manuell kopieren'); }
@@ -3175,7 +3506,7 @@ async function repRun(){
     let items = [], errs = [], center = null, route = null, areaTxt = '';
     if(c.area === 'multi'){
       const targets = repTargets(c);
-      if(!targets.length) throw new Error('Keine Ziele gewählt – mindestens eine Gruppe oder ein Ziel antippen');
+      if(!targets.length) throw new Error('Keine Ziele gewählt – mindestens einen Ordner oder ein Ziel antippen');
       const seen = new Map();
       for(const k of repCover(targets, c.mr)){
         const f = await repFetch(k.c, k.r, { here, muc: c.src.muc }, ac.signal);
@@ -3265,7 +3596,7 @@ function repCostTxt(c){
     t = `Benötigt 1 Routing-Abfrage${here ? ' und 2 HERE-Verkehrsabfragen' : ''}`;
   }else if(c.area === 'multi'){
     const tg = repTargets(c);
-    if(!tg.length) return 'Bitte mindestens eine Gruppe oder ein einzelnes Ziel wählen.';
+    if(!tg.length) return 'Bitte mindestens einen Ordner oder ein einzelnes Ziel wählen.';
     const k = repCover(tg, c.mr).length;
     t = `${tg.length} Ziel${tg.length === 1 ? '' : 'e'} · ` + (here ? `benötigt ${2 * k} HERE-Abfragen (${k === 1 ? 'ein gemeinsamer Abfragekreis' : k + ' Abfragekreise'})` : 'keine HERE-Abfragen');
   }else t = here ? 'Benötigt 2 HERE-Abfragen (innerhalb von 3 Minuten erneut: keine)' : 'Keine HERE-Abfragen';
@@ -3280,7 +3611,7 @@ function repCfgHTML(){
     h += repPlaceHTML('c', 'Mittelpunkt', c, true) + '<label>Umkreis</label>' + repSeg('r', VK_RADII.map(r => [r, r + ' km']), c.r);
   }else if(c.area === 'multi'){
     const gs = groups().map(g => [g, state.items.filter(i => (i.group || 'ZNA') === g && hasCoords(i)).length]).filter(x => x[1]);
-    h += '<label>Gruppen</label><div class="vkfilt repmulti" data-k="groups">' + gs.map(([g, n]) => `<button type="button" data-v="${esc(g)}" class="${c.groups.includes(g) ? 'on' : ''}">${esc(g)} ${n}</button>`).join('') + '</div>';
+    h += '<label>Ordner</label><div class="vkfilt repmulti" data-k="groups">' + gs.map(([g, n]) => `<button type="button" data-v="${esc(g)}" class="${c.groups.includes(g) ? 'on' : ''}">${esc(g)} ${n}</button>`).join('') + '</div>';
     const its = state.items.filter(hasCoords).sort((a, b) => a.name.localeCompare(b.name, 'de'));
     h += `<details class="repdet"${repAddrFor === '__ids' ? ' open' : ''}><summary>Einzelne Ziele zusätzlich (<span id="repIdsN">${(c.ids || []).filter(id => its.some(i => i.id === id)).length}</span> gewählt)</summary><div class="replist">` +
       its.map(i => `<label class="check"><input type="checkbox" data-id="${esc(i.id)}"${(c.ids || []).includes(i.id) ? ' checked' : ''}> ${esc(i.name)} <span class="hint">${esc(i.group || 'ZNA')}</span></label>`).join('') + '</div></details>';
@@ -3493,7 +3824,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-window.__zna = { groq: { cleanSpoken, spellOut, groqPrompt, groqTranscribe }, vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
+window.__zna = { folders: { groups, activeFolder, addFolder, renameFolder, deleteFolder, openFolders, openImportFor }, groq: { cleanSpoken, spellOut, groqPrompt, groqTranscribe }, vk: { vkHere, vkMuc, vkLoad, openVk, res: () => vkRes }, rep: { fpDecode, fpEncode, repSimplify, repRouteGeo, repOnRoute, repCover, repFilter, repSections, repText, repRun, openRep, repC, res: () => repRes, err: () => repErr }, serialize, navIndex, parseImport, parseCoords, parseW3W, navUrl, geocode, exportText, changesSince, upload, checkServer, localChanges, state: () => state,
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>

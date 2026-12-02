@@ -25,6 +25,7 @@ Die Version steht an drei Stellen und wird bei jeder Änderung gemeinsam hochgez
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 2.5.0 | 2026-12-02 | **Echte Ordner statt Rubrik „Gruppe“:** Ordnerleiste oben schaltet mit 1 Tipp in den gewählten Ordner (die 6 bestehenden Gruppen aus `zna.json` werden 1:1 als Ordner genutzt); Kacheln im geöffneten Ordner ohne redundantes Gruppen-Etikett; `+ Ziel` landet direkt im offenen Ordner, beim Bearbeiten optionales „Verschieben“; Import mit moderner Ordner-Auswahl (+ „Neuer Ordner“) statt starrem ZNA-Textfeld; neue **Ordner-Verwaltung** (`Ordner`-Knopf in der Leiste) zum Anlegen (inkl. leerer Ordner), Umbenennen, Sortieren, Direkt-Importieren und sicheren Löschen/Verschieben inkl. Server-Sync |
 | 2.4.8 | 2026-12-02 | Einstellungen: Abschnitt „Siri: Meine Route“ ersetzt durch **„Siri: Route mit …“** – beschreibt die vier Kurzbefehle (Waze, Google, Karte, Here we go), gespeicherte Ziele vs. Adresssuche mit Zielansage, Rückfrage „Bitte buchstabieren.“ und den Test-Kurzbefehl |
 | 2.4.7 | 2026-12-02 | iPhone: kein automatisches Hineinzoomen mehr beim Tippen ins Suchfeld (die App war danach rechts abgeschnitten – Zahnrad, „km“, Gruppen) |
 | 2.4.6 | 2026-12-02 | Mikrofon im Modus Spokenly: kein Hinweistext mehr beim Antippen – die Tastatur öffnet sich direkt (Bedienung steht in den Einstellungen) |
