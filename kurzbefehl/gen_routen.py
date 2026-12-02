@@ -45,6 +45,7 @@ ALPHA = (r"(?i:Anton|Berta|Bertha|Cäsar|Caesar|Charlotte|Dora|Emil|Friedrich|Fr
 BUCHSTABIEREN = (r"(?:(?i:(?:ich\s+)?buch\s?stab\p{L}*)|⁂|\G(?!^))" + TRENN + r"*"
                  r"(?!" + STRASSE + r"(?!\p{L})|\d|⁋|(?i:in|bei)(?!\p{L})|$)"
                  r"(?:(?i:(sch))|(\p{L}))\p{L}*?(?=" + ENDUNG + r"(?!\p{L})|[^\p{L}]|$)")
+NACH_BUCHSTABE = r"(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))"   # danach: Komma, Ende, Ort oder PLZ
 REGELN = [
     # Schlusspunkt/-zeichen weg
     (r"[.!?…]+\s*$", ""),
@@ -58,15 +59,24 @@ REGELN = [
     (BUCHSTABIEREN, "$1$2"),
     (r"\s*⁋", ""),
     (r"⁂", ""),
+    # Hausnummer-Buchstabe als Wort: „Kreuzstraße 7 Be München“ / „7 Berta“ → „7b“ (Buchstaben a–h)
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Anton|Ah)\.?" + NACH_BUCHSTABE, "$1a"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Berta|Bertha|Bee|Beh|Be)\.?" + NACH_BUCHSTABE, "$1b"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Cäsar|Caesar|Charlotte|Zeh|Ce)\.?" + NACH_BUCHSTABE, "$1c"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Dora|Dee|Deh|De)\.?" + NACH_BUCHSTABE, "$1d"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Emil|Eh)\.?" + NACH_BUCHSTABE, "$1e"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Friedrich|Fritz|Eff|Ef)\.?" + NACH_BUCHSTABE, "$1f"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Gustav|Geh|Gee|Ge)\.?" + NACH_BUCHSTABE, "$1g"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*(?i:Heinrich|Hah|Ha)\.?" + NACH_BUCHSTABE, "$1h"),
     # „Kreuzstraße 7, b München“ / „7 B. München“ → „Kreuzstraße 7b München“ (nur direkt nach einem Straßenwort)
-    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*([a-hA-H])\.?(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))", "$1$2"),
+    (r"(" + STRASSE + r"\s*\d{1,4})\s*,?\s*([a-hA-H])\.?" + NACH_BUCHSTABE, "$1$2"),
     # „7b bei München“ / „7b, in München“ → „7b, München“
     (r"\b(\d{1,4}[a-hA-H]?)\s*,?\s+(?:bei|in)\s+(?=[A-ZÄÖÜ])", "$1, "),
     # „7b München“ / „7b 80331 München“ → „7b, München“
     (r"\b(\d{1,4}[a-hA-H]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)", "$1, "),
 ]
 # Adresssuche nur in Bayern (sonst landen verunglückte Eingaben in Hannover oder Berlin)
-PHOTON = "&lang=de&limit=1&lat=48.137&lon=11.575&bbox=8.97,47.27,13.84,50.57"
+PHOTON = "&lang=de&limit=1&lat=48.137&lon=11.575&location_bias_scale=0.1&bbox=9.8,47.2,13.9,50.6"
 # Plausibilität: Wurde eine Straße genannt, müssen die ersten 4 Buchstaben zur gefundenen Straße passen
 HAT_STRASSE = r"(?i:stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|bogen|zeile|leite|graben)(?!\p{L})"
 GLEICH = r"^(\p{L}{4})[^|]*\|(?:\1|[^#]*#\1)"      # Text „Eingabe|Straße#Name“: Straße oder Name beginnt gleich
@@ -123,9 +133,48 @@ def nav_url(uid, link, ll_parts, name_tok):
     return act("url", UUID=uid, WFURLActionURL=tok(*parts))
 
 
-# Entscheidung aus „Straße genannt§Prüfung Straße§Prüfung ohne Straße“:
-# mit Straße muss die Straßenprüfung passen, ohne Straße die allgemeine Prüfung
-ENTSCHEIDUNG = r"(?s)^(?:[^§]+§[^§]+§.*|§[^§]*§.+)$"
+# Ort: Text „eingabe|ort#name“ (klein, ß→ss). Ohne Komma in der Eingabe (kein Ort genannt) passt es immer,
+# sonst muss der gefundene Ort (oder Name) mit den ersten 4 Buchstaben des genannten Orts beginnen
+ORT = r"^[^,|]*\||,\s*(?:\d{5}\s+)?(\p{L}{4})[^,|]*\|(?:\1|[^#]*#\1)"
+LAND = r"(?i)^(?:bayern|bavaria)$"
+# Entscheidung aus „Straße genannt§Prüfung Straße§Prüfung ohne Straße§Ort§Land“:
+# mit Straße muss die Straßenprüfung passen, ohne Straße die allgemeine; Ort und Land müssen immer passen
+ENTSCHEIDUNG = r"(?s)^(?:[^§]+§[^§]+§[^§]*|§[^§]*§[^§]+)§[^§]+§[^§]+$"
+
+
+def pruefen(adresse, u_nm, u_st, u_ct, u_land):
+    """Plausibilitätsprüfung als Aktionen. Liefert (Aktionen, UUID der Entscheidung, Teilergebnisse für die Anzeige)."""
+    (u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok, u_cmp2, u_cmpl2, u_cmps2, u_cmpb2, u_ok2,
+     u_ort, u_ortl, u_orts, u_ortok, u_landok, u_dec, u_dec2) = (U() for _ in range(18))
+    acts = [
+        # Straße genannt → Straße oder Name des Treffers beginnt mit denselben 4 Buchstaben
+        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
+        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
+        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
+        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
+        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|#]", ""),
+        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
+        # ohne Straße → die ersten 4 Buchstaben kommen irgendwo im Treffer vor
+        act("gettext", UUID=u_cmp2, WFTextActionText=tok(adresse, "|", out(u_nm, "Dictionary Value"), " ",
+                                                          out(u_st, "Dictionary Value"), " ", out(u_ct, "Dictionary Value"))),
+        act("text.changecase", UUID=u_cmpl2, WFCaseType="lowercase", text=tok(out(u_cmp2, "Text"))),
+        replace(u_cmps2, out(u_cmpl2, "Updated Text"), "ß", "ss"),
+        replace(u_cmpb2, out(u_cmps2, "Updated Text"), r"[^\p{L}|]", ""),
+        act("text.match", UUID=u_ok2, WFMatchTextPattern=GLEICH_IRGENDWO, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb2, "Updated Text"))),
+        # genannter Ort passt zum gefundenen Ort
+        act("gettext", UUID=u_ort, WFTextActionText=tok(adresse, "|", out(u_ct, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
+        act("text.changecase", UUID=u_ortl, WFCaseType="lowercase", text=tok(out(u_ort, "Text"))),
+        replace(u_orts, out(u_ortl, "Updated Text"), "ß", "ss"),
+        act("text.match", UUID=u_ortok, WFMatchTextPattern=ORT, WFMatchTextCaseSensitive=True, text=tok(out(u_orts, "Updated Text"))),
+        # Treffer liegt in Bayern
+        act("text.match", UUID=u_landok, WFMatchTextPattern=LAND, WFMatchTextCaseSensitive=True, text=tok(out(u_land, "Dictionary Value"))),
+        # Entscheidung (eine Stelle → ein Erfolgs- und ein Fehlerweg)
+        act("gettext", UUID=u_dec, WFTextActionText=tok(out(u_has, "Matches"), "§", out(u_ok, "Matches"), "§", out(u_ok2, "Matches"),
+                                                         "§", out(u_ortok, "Matches"), "§", out(u_landok, "Matches"))),
+        act("text.match", UUID=u_dec2, WFMatchTextPattern=ENTSCHEIDUNG, WFMatchTextCaseSensitive=True, text=tok(out(u_dec, "Text"))),
+    ]
+    teile = {"has": u_has, "ok": u_ok, "ok2": u_ok2, "ort": u_ortok, "land": u_landok, "dec": u_dec2}
+    return acts, u_dec2, teile
 
 
 def suche(src, link, versuch):
@@ -136,7 +185,7 @@ def suche(src, link, versuch):
      u_nm, u_st, u_hn, u_ct, u_say, u_say2,
      u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok,
      u_cmp2, u_cmpl2, u_cmps2, u_cmpb2, u_ok2,
-     u_dec, u_dec2, u_msg, u_msg2, u_ask2) = (U() for _ in range(32))
+     u_dec, u_dec2, u_msg, u_msg2, u_ask2, u_land) = (U() for _ in range(33))
     G = U()
     u_adr = [U() for _ in REGELN]
     acts = []
@@ -160,31 +209,16 @@ def suche(src, link, versuch):
         replace(u_lon2, out(u_lon, "Item from List"), ",", ".", False),
         nav_url(u_url, link, [out(u_lat2, "Updated Text"), ",", out(u_lon2, "Updated Text")], out(u_enc, "URL Encoded Text")),
     ]
-    for uid, key in ((u_nm, "name"), (u_st, "street"), (u_hn, "housenumber"), (u_ct, "city")):
+    for uid, key in ((u_nm, "name"), (u_st, "street"), (u_hn, "housenumber"), (u_ct, "city"), (u_land, "state")):
         acts.append(act("getvalueforkey", UUID=uid, WFInput=att(u_first, "Item from List"),
                         WFGetDictionaryValueType="Value", WFDictionaryKey="properties." + key))
+    pruef, u_dec2, _ = pruefen(adresse, u_nm, u_st, u_ct, u_land)
     acts += [
         # gefundenes Ziel als Ansagetext
         act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
                                                          out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
         replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
-        # Prüfung 1: Straße genannt → Straße oder Name des Treffers beginnt mit denselben 4 Buchstaben
-        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
-        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
-        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|#]", ""),
-        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
-        # Prüfung 2: ohne Straße → die ersten 4 Buchstaben kommen irgendwo im Treffer vor
-        act("gettext", UUID=u_cmp2, WFTextActionText=tok(adresse, "|", out(u_nm, "Dictionary Value"), " ",
-                                                          out(u_st, "Dictionary Value"), " ", out(u_ct, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl2, WFCaseType="lowercase", text=tok(out(u_cmp2, "Text"))),
-        replace(u_cmps2, out(u_cmpl2, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb2, out(u_cmps2, "Updated Text"), r"[^\p{L}|]", ""),
-        act("text.match", UUID=u_ok2, WFMatchTextPattern=GLEICH_IRGENDWO, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb2, "Updated Text"))),
-        # Entscheidung (eine Stelle, damit es nur einen Erfolgs- und einen Fehlerweg gibt)
-        act("gettext", UUID=u_dec, WFTextActionText=tok(out(u_has, "Matches"), "§", out(u_ok, "Matches"), "§", out(u_ok2, "Matches"))),
-        act("text.match", UUID=u_dec2, WFMatchTextPattern=ENTSCHEIDUNG, WFMatchTextCaseSensitive=True, text=tok(out(u_dec, "Text"))),
+        *pruef,
         if_has_value(G, u_dec2, "Matches"),
         act("speaktext", UUID=U(), WFText=tok("Ziel: ", out(u_say2, "Updated Text"))),
         act("openurl", UUID=U(), WFInput=att(u_url, "URL")),
@@ -234,9 +268,7 @@ def build(link):
 def build_test():
     """„Route mit Test“: gleiche Bereinigung, Suche und Prüfung wie „Route mit …“, startet aber keine Navigation,
     sondern zeigt Gehörtes, Bereinigtes, Treffer und Prüfung an (und legt den Text in die Zwischenablage)."""
-    (u_ask, u_enc, u_geo, u_feat, u_first, u_nm, u_st, u_hn, u_ct, u_say, u_say2,
-     u_has, u_cmp, u_cmpl, u_cmps, u_cmpb, u_ok, u_rep,
-     u_cmp2, u_cmpl2, u_cmps2, u_cmpb2, u_ok2) = (U() for _ in range(23))
+    (u_ask, u_enc, u_geo, u_feat, u_first, u_nm, u_st, u_hn, u_ct, u_land, u_say, u_say2, u_rep) = (U() for _ in range(13))
     u_adr = [U() for _ in REGELN]
     acts = [act("ask", UUID=u_ask, WFAskActionPrompt="Welches Ziel?", WFInputType="Text")]
     src = out(u_ask, "Provided Input")
@@ -252,32 +284,25 @@ def build_test():
             WFDictionaryKey="features"),
         act("getitemfromlist", UUID=u_first, WFInput=att(u_feat, "Dictionary Value"), WFItemSpecifier="First Item"),
     ]
-    for uid, key in ((u_nm, "name"), (u_st, "street"), (u_hn, "housenumber"), (u_ct, "city")):
+    for uid, key in ((u_nm, "name"), (u_st, "street"), (u_hn, "housenumber"), (u_ct, "city"), (u_land, "state")):
         acts.append(act("getvalueforkey", UUID=uid, WFInput=att(u_first, "Item from List"),
                         WFGetDictionaryValueType="Value", WFDictionaryKey="properties." + key))
+    pruef, u_dec2, t = pruefen(adresse, u_nm, u_st, u_ct, u_land)
     acts += [
         act("gettext", UUID=u_say, WFTextActionText=tok(out(u_nm, "Dictionary Value"), " ", out(u_st, "Dictionary Value"), " ",
                                                          out(u_hn, "Dictionary Value"), ", ", out(u_ct, "Dictionary Value"))),
         replace(u_say2, out(u_say, "Text"), r"\s+(?=,)|^[\s,]+|[\s,]+$|(?<=\s)\s+", ""),
-        act("text.match", UUID=u_has, WFMatchTextPattern=HAT_STRASSE, WFMatchTextCaseSensitive=True, text=tok(adresse)),
-        act("gettext", UUID=u_cmp, WFTextActionText=tok(adresse, "|", out(u_st, "Dictionary Value"), "#", out(u_nm, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl, WFCaseType="lowercase", text=tok(out(u_cmp, "Text"))),
-        replace(u_cmps, out(u_cmpl, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb, out(u_cmps, "Updated Text"), r"[^\p{L}|#]", ""),
-        act("text.match", UUID=u_ok, WFMatchTextPattern=GLEICH, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb, "Updated Text"))),
-        act("gettext", UUID=u_cmp2, WFTextActionText=tok(adresse, "|", out(u_nm, "Dictionary Value"), " ",
-                                                          out(u_st, "Dictionary Value"), " ", out(u_ct, "Dictionary Value"))),
-        act("text.changecase", UUID=u_cmpl2, WFCaseType="lowercase", text=tok(out(u_cmp2, "Text"))),
-        replace(u_cmps2, out(u_cmpl2, "Updated Text"), "ß", "ss"),
-        replace(u_cmpb2, out(u_cmps2, "Updated Text"), r"[^\p{L}|]", ""),
-        act("text.match", UUID=u_ok2, WFMatchTextPattern=GLEICH_IRGENDWO, WFMatchTextCaseSensitive=True, text=tok(out(u_cmpb2, "Updated Text"))),
+        *pruef,
         act("gettext", UUID=u_rep, WFTextActionText=tok(
             "Gehört: ", out(u_ask, "Provided Input"),
             "\nBereinigt: ", adresse,
-            "\nGefunden: ", out(u_say2, "Updated Text"),
-            "\nStraße genannt: ", out(u_has, "Matches"),
-            "\nPrüfung Straße (leer = passt nicht): ", out(u_ok, "Matches"),
-            "\nPrüfung ohne Straße (leer = passt nicht): ", out(u_ok2, "Matches"))),
+            "\nGefunden: ", out(u_say2, "Updated Text"), " (", out(u_land, "Dictionary Value"), ")",
+            "\nStraße genannt: ", out(t["has"], "Matches"),
+            "\nPrüfung Straße: ", out(t["ok"], "Matches"),
+            "\nPrüfung ohne Straße: ", out(t["ok2"], "Matches"),
+            "\nPrüfung Ort: ", out(t["ort"], "Matches"),
+            "\nPrüfung Land: ", out(t["land"], "Matches"),
+            "\nERGEBNIS (leer = Rückfrage): ", out(t["dec"], "Matches"))),
         act("setclipboard", UUID=U(), WFInput=att(u_rep, "Text")),
         act("showresult", UUID=U(), Text=tok(out(u_rep, "Text"))),
     ]

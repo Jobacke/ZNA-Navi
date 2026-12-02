@@ -6,7 +6,7 @@ Aufruf im Repo-Ordner:  python3 kurzbefehl/test_routen.py
 import ctypes, glob, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO, ENTSCHEIDUNG  # noqa: E402
+from gen_routen import REGELN, HAT_STRASSE, GLEICH, GLEICH_IRGENDWO, ENTSCHEIDUNG, ORT, LAND  # noqa: E402
 
 
 def _lade():
@@ -116,6 +116,18 @@ FAELLE = [
     ('Tor 6 Rechts der Isar', 'Tor 6 Rechts der Isar'),
     ('A9 bei Garching', 'A9 bei Garching'),
     ('Söltlstraße 10', 'Söltlstraße 10'),
+    # Hausnummer-Buchstabe als Wort (so schreibt Siri „b“)
+    ('Kreuzstraße 7 Be München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstraße 7 Bee München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstraße 7 Berta München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstraße 7, Berta, München', 'Kreuzstraße 7b, München'),
+    ('Kreuzstraße 7 Be', 'Kreuzstraße 7b'),
+    ('Leopoldstraße 12 Anton', 'Leopoldstraße 12a'),
+    ('Hauptstraße 3 Cäsar in Neubiberg', 'Hauptstraße 3c, Neubiberg'),
+    ('buchstabiert Kaufmann Richard Emil Ulrich Zeppelin Straße 7 Berta München', 'KREUZ Straße 7b, München'),
+    ('Konrad Richard Emil Ulrich Zeppelinstraße 7B München', 'KREUZstraße 7B, München'),
+    ('Bahnhofstraße 5 Berg', 'Bahnhofstraße 5, Berg'),
+    ('Hauptstraße 4 Emil', 'Hauptstraße 4e'),
 ]
 PRUEF = [  # (Eingabe nach Bereinigung, gefundene Straße, erwartet plausibel?)
     ('SÖLTL Straße 10', 'Söltlstraße', True),
@@ -142,13 +154,27 @@ PRUEF_OHNE = [  # ohne Straßenwort: (Eingabe, Treffer „Name Straße Ort“, e
 STRASSE_GENANNT = [('SÖLTL Straße 10', True), ('Marienplatz 1', True), ('Am Wiesenweg 5', True), ('Hauptbahnhof', False), ('Friedhof am Perlacher Forst', False),
                    ('Klinikum Großhadern', False), ('Tor 6 Rechts der Isar', False), ('Ringseisstraße 1', True)]
 
-ENTSCHEIDUNGEN = [  # Text „Straße genannt§Prüfung Straße§Prüfung ohne Straße“ → losfahren?
-    ('Straße§söltlstrassemünchen|sölt§söltlstrassemünchen|sölt', True),
-    ('Straße§§seidlstrasse|seid', False),          # Straße genannt, Straße passt nicht → nicht los
-    ('§§klinikumgrosshadern|klinikum', True),        # keine Straße, allgemeine Prüfung passt
-    ('§§', False),                                   # nichts passt
-    ('Straße\nweg§kreuzstrasse|kreu§', True),       # mehrere Treffer (Zeilenumbruch)
+ENTSCHEIDUNGEN = [  # „Straße genannt§Prüfung Straße§Prüfung ohne Straße§Ort§Land“ → losfahren?
+    ('Straße§söltlstrassemünchen|sölt§söltl|sölt§, münchen|münchen§Bayern', True),
+    ('Straße§§seidlstrasse|seid§x§Bayern', False),       # Straße passt nicht
+    ('§§klinikumgrosshadern|klinikum§klinikum|§Bayern', True),  # keine Straße, allgemeine Prüfung passt
+    ('§§§x§Bayern', False),                               # nichts passt
+    ('Straße\nweg§kreuzstrasse|kreu§§x§Bayern', True),  # mehrere Treffer (Zeilenumbruch)
+    ('Straße§kreuzstrasse|kreu§§§Bayern', False),         # Ort passt nicht (Kirchheim statt München)
+    ('Straße§kreuzstrasse|kreu§§x§', False),              # nicht in Bayern
 ]
+ORTE = [  # (bereinigte Eingabe, gefundener Ort, Name, erwartet)
+    ('Kreuzstraße 7b, München', 'München', '', True),
+    ('Kreuzstraße 7b, München', 'Kirchheim bei München', '', False),
+    ('Kreuzstraße 7, München', 'Garching bei München', '', False),
+    ('Kreuzstraße 7b', 'Otterfing', '', True),            # kein Ort genannt → keine Ortsprüfung
+    ('Hauptstraße 3, Neubiberg', 'Neubiberg', '', True),
+    ('Kreuzstraße 7b, 80331 München', 'München', '', True),
+    ('Klinikum Großhadern', 'München', 'Klinikum Großhadern', True),
+    ('Hauptstraße 3, Garching', 'Garching b.München', '', True),
+    ('Marienplatz 1, München', '', 'München', True),       # Ort nur im Namen
+]
+LAENDER = [('Bayern', True), ('Bavaria', True), ('Salzburg', False), ('Baden-Württemberg', False), ('', False)]
 MELDUNGEN = [('Unsicher. Gefunden wurde .', 'Adresse nicht gefunden.'),
              ('Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.', 'Unsicher. Gefunden wurde Gabriel-von-Seidl-Straße 40, Grünwald.')]
 
@@ -179,6 +205,15 @@ if __name__ == '__main__':
         ist = passt(txt, ENTSCHEIDUNG)
         fehler += ist != soll
         print(('✅' if ist == soll else '❌'), 'losfahren', repr(txt), '→', ist)
+    for ein, ort, name, soll in ORTE:
+        t = ersetzen((ein + '|' + ort + '#' + name).lower(), 'ß', 'ss')
+        ist = passt(t, ORT)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'Ort', repr(ein), 'vs', repr(ort), '→', ist)
+    for land, soll in LAENDER:
+        ist = passt(land, LAND)
+        fehler += ist != soll
+        print(('✅' if ist == soll else '❌'), 'Land', repr(land), '→', ist)
     for txt, soll in MELDUNGEN:
         ist = ersetzen(txt, r"^Unsicher\. Gefunden wurde \.$", "Adresse nicht gefunden.")
         fehler += ist != soll

@@ -626,8 +626,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.4.3';
-const APP_DATE = '2026-12-01';
+const APP_VERSION = '2.4.4';
+const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -1335,6 +1335,9 @@ function spellOut(s){
   s = spellRun(s.replace(SP_RUN, '⁂$1⁋'));
   return s.replace(/\s*⁋/g, '').replace(/⁂/g, '');
 }
+const HN_WORT = [['a','Anton|Ah'], ['b','Berta|Bertha|Bee|Beh|Be'], ['c','Cäsar|Caesar|Charlotte|Zeh|Ce'], ['d','Dora|Dee|Deh|De'],
+  ['e','Emil|Eh'], ['f','Friedrich|Fritz|Eff|Ef'], ['g','Gustav|Geh|Gee|Ge'], ['h','Heinrich|Hah|Ha']]
+  .map(([b, w]) => [b, w.split('|').map(x => `[${x[0].toUpperCase()}${x[0].toLowerCase()}]${x.slice(1)}`).join('|')]);
 function cleanSpoken(t){
   let s = String(t || '').replace(/\s+/g, ' ').trim();
   s = s.replace(/[.!?…]+$/, '').trim();
@@ -1342,6 +1345,8 @@ function cleanSpoken(t){
   s = s.replace(/,\s*(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, ', ');
   // nur bei Straßenadressen: Hausnummer-Buchstabe anhängen, Ort per Komma abtrennen (Zielnamen wie „Tor 6 …“ bleiben unberührt)
   if(/(stra(ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|steig|anger|markt|park|brücke|bogen|zeile|leite|graben|hof)\s*\d/i.test(s)){
+    // Buchstabe als Wort: „7 Be“, „7 Berta“ → „7b“ (wie in den Kurzbefehlen)
+    for(const [b, w] of HN_WORT) s = s.replace(new RegExp(`(\\d{1,4})\\s*,?\\s*(?:${w})\\.?(?=\\s*(?:,|$|\\s(?:in|bei)\\s|\\s\\d{5}\\b|\\s[A-ZÄÖÜ]))`, 'gu'), '$1' + b);
     s = s.replace(/(\d{1,4})\s*,?\s*([a-hA-H])(?=\s*(?:,|$|\s(?:in|bei)\s|\s\d{5}\b|\s[A-ZÄÖÜ]))/g, (m, n, b) => n + b.toLowerCase());
     s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, '$1, ');
     s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)/g, '$1, ');
