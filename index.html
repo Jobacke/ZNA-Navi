@@ -703,7 +703,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 const APP_DATE = '2026-12-02';
 
 /* ---------- Speicher ---------- */
@@ -1055,27 +1055,29 @@ function groups(){
   if(!s.size) s.add('ZNA');
   return [...s];
 }
-/* Ordnerauswahl: genau ein aktiver Ordner oder leer = Alle Ordner */
+/* Ordnerauswahl: ein oder mehrere Ordner gleichzeitig wählbar, leer = Alle Ordner */
 function selGroups(){
   let sel = state.settings.sel;
   if(!Array.isArray(sel)){ const g = state.settings.group; sel = (!g || g === '__all') ? [] : [g]; }
   const gs = groups();
   sel = gs.filter(x => sel.includes(x));
-  return sel.length === 1 ? sel : [];
+  return (gs.length > 1 && sel.length === gs.length) ? [] : sel;
 }
-const activeFolder = () => selGroups()[0] || null;
+const activeFolder = () => { const s = selGroups(); return s.length === 1 ? s[0] : null; };
 const defaultFolder = () => {
   const gs = groups();
-  const cur = activeFolder();
-  if(cur) return cur;
+  const sel = selGroups();
+  if(sel.length) return sel[0];
   if(state.settings.lastFolder && gs.includes(state.settings.lastFolder)) return state.settings.lastFolder;
   return gs[0];
 };
 function setSel(arr){
-  const cleanArr = Array.isArray(arr) && arr.length === 1 ? [arr[0]] : [];
-  state.settings.sel = cleanArr;
-  state.settings.group = cleanArr.length === 1 ? cleanArr[0] : '__all';
-  if(cleanArr.length === 1) state.settings.lastFolder = cleanArr[0];
+  const gs = groups();
+  const cleanArr = Array.isArray(arr) ? [...new Set(arr.filter(x => gs.includes(x)))] : [];
+  const finalArr = (gs.length > 1 && cleanArr.length === gs.length) ? [] : cleanArr;
+  state.settings.sel = finalArr;
+  state.settings.group = finalArr.length === 1 ? finalArr[0] : '__all';
+  if(finalArr.length === 1) state.settings.lastFolder = finalArr[0];
 }
 function setGroupOrder(order, msg){
   const normList = [];
@@ -1129,9 +1131,9 @@ function render(){
   const gs = groups();
   const sel = selGroups();
   const curF = activeFolder();
-  const isOn = x => x === '__all' ? !curF : curF === x;
+  const isOn = x => x === '__all' ? !sel.length : (sel.includes(x) || (gs.length === 1 && !sel.length));
   const chips = gs.length > 1 ? ['__all', ...gs] : gs;
-  const chipsKey = chips.join('|') + '#' + (curF || '__all');
+  const chipsKey = chips.join('|') + '#' + sel.join('|');
   if(render._chips !== chipsKey){
     render._chips = chipsKey;
     render._keepScroll = false;
@@ -1143,7 +1145,7 @@ function render(){
 
   const q = query.trim().toLowerCase();
   // Beim Suchen immer alle Ordner durchsuchen
-  let items = state.items.filter(i => (q || !curF || (i.group || 'ZNA') === curF) &&
+  let items = state.items.filter(i => (q || !sel.length || sel.includes(i.group || 'ZNA')) &&
     (!q || [i.name,i.w3w,i.note,i.group].join(' ').toLowerCase().includes(q)));
 
   if(byDistance && pos){
@@ -1156,7 +1158,7 @@ function render(){
   }
 
   let status = '';
-  const fPrefix = curF ? `Ordner „${curF}“` : 'Alle Ordner';
+  const fPrefix = !sel.length ? 'Alle Ordner' : (sel.length === 1 ? `Ordner „${sel[0]}“` : `Ordner: ${sel.join(' + ')}`);
   if(locating) status = 'Standort wird ermittelt …';
   else if(editing) status = `Bearbeiten (${fPrefix}): Ziel antippen zum Ändern`;
   else if(byDistance && pos) status = `${fPrefix} · nach Entfernung · Standort ±${Math.round(pos.acc)} m`;
@@ -1177,7 +1179,7 @@ function render(){
 
   if(q) html += `<button class="back" id="btnBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Zurück zur Liste</button>`;
 
-  const showFolderTag = !curF || !!q;
+  const showFolderTag = sel.length !== 1 || !!q;
   if(items.length){
     if(q) html += `<div class="sec">Gespeicherte Ziele</div>`;
     html += items.map((i, idx) => {
@@ -1288,9 +1290,10 @@ $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if(!b) return;
   const g = b.dataset.g;
   if(g === '__manage'){ openFolders(); return; }
-  // Echte Ordner-Auswahl: 1 Tipp öffnet genau diesen Ordner, „Alle“ zeigt alle Ordner
+  const sel = selGroups();
+  // „Alle“ setzt zurück, sonst Ordner an-/abwählen (mehrere gleichzeitig kombinierbar)
   if(g === '__all') setSel([]);
-  else setSel([g]);
+  else setSel(sel.includes(g) ? sel.filter(x => x !== g) : [...sel, g]);
   render._keepScroll = true; save(); syncFilterToBoard(); render();
 });
 /* Ordner umsortieren: lange drücken, dann nach links/rechts schieben */
@@ -1687,15 +1690,16 @@ function addFolder(name){
 function renameFolder(oldName, newName){
   const v = String(newName || '').trim().replace(/\s+/g, ' ');
   if(!v || v === oldName) return false;
+  const prevSel = selGroups();
   const gs = groups().map(g => g === oldName ? v : g);
   for(const i of state.items) if((i.group || 'ZNA') === oldName) i.group = v;
-  if(activeFolder() === oldName) setSel([v]);
+  state.settings.groupOrder = [...new Set(gs)];
+  if(prevSel.includes(oldName)) setSel(prevSel.map(x => x === oldName ? v : x));
   if(state.settings.lastFolder === oldName) state.settings.lastFolder = v;
   if(impFolder === oldName) impFolder = v;
   if(state.settings.rep && Array.isArray(state.settings.rep.groups)){
     state.settings.rep.groups = [...new Set(state.settings.rep.groups.map(g => g === oldName ? v : g))];
   }
-  state.settings.groupOrder = [...new Set(gs)];
   state.settings.groupOrderDirty = true;
   save(); syncFilterToBoard(); render(); scheduleUpload();
   toast(`Ordner umbenannt in „${v}“`, 2200);
@@ -1704,22 +1708,24 @@ function renameFolder(oldName, newName){
 function deleteFolder(name, moveTo){
   const gs = groups();
   if(gs.length <= 1){ toast('Mindestens ein Ordner muss bleiben'); return false; }
+  const prevSel = selGroups();
   const nextOrder = gs.filter(g => g !== name);
   if(moveTo){
     for(const i of state.items) if((i.group || 'ZNA') === name) i.group = moveTo;
-    if(activeFolder() === name) setSel([moveTo]);
     if(state.settings.lastFolder === name) state.settings.lastFolder = moveTo;
     if(impFolder === name) impFolder = moveTo;
   }else{
     state.items = state.items.filter(i => (i.group || 'ZNA') !== name);
-    if(activeFolder() === name) setSel([]);
     if(state.settings.lastFolder === name) state.settings.lastFolder = nextOrder[0];
     if(impFolder === name) impFolder = nextOrder[0];
+  }
+  state.settings.groupOrder = nextOrder;
+  if(prevSel.includes(name)){
+    setSel(moveTo ? prevSel.map(x => x === name ? moveTo : x) : prevSel.filter(x => x !== name));
   }
   if(state.settings.rep && Array.isArray(state.settings.rep.groups)){
     state.settings.rep.groups = state.settings.rep.groups.filter(g => g !== name);
   }
-  state.settings.groupOrder = nextOrder;
   state.settings.groupOrderDirty = true;
   save(); syncFilterToBoard(); render(); scheduleUpload();
   toast(moveTo ? `Ziele nach „${moveTo}“ verschoben, Ordner gelöscht` : `Ordner „${name}“ gelöscht`, 2500);
@@ -1771,7 +1777,7 @@ function openFolders(){
   $('#ovFolders').classList.add('show');
 }
 function renderFolders(){
-  const gs = groups(), cur = activeFolder();
+  const gs = groups(), curSet = new Set(selGroups());
   const counts = {};
   for(const i of state.items){ const g = i.group || 'ZNA'; counts[g] = (counts[g] || 0) + 1; }
   $('#fmList').innerHTML = gs.map((g, idx) => {
@@ -1801,7 +1807,7 @@ function renderFolders(){
           </div></div>`;
       }
     }
-    return `<div class="fcard${cur === g ? ' cur' : ''}">
+    return `<div class="fcard${curSet.has(g) ? ' cur' : ''}">
       <div class="fhead">
         <span class="fdot" data-c="${c}" aria-hidden="true"></span>
         <span class="fname">${esc(g)}</span>
@@ -1972,7 +1978,7 @@ $('#edSave').onclick = () => {
   if(edItem) Object.assign(edItem, data);
   else state.items.push({ id: uid(), uses:0, ...data });
   state.settings.lastFolder = group;
-  if(activeFolder() && activeFolder() !== group && !edFromAddr) setSel([group]);
+  { const sel = selGroups(); if(sel.length && !sel.includes(group) && !edFromAddr) setSel([...sel, group]); }
   save(); syncFilterToBoard(); closeAll();
   if(query.trim()) clearSearch(); else render();
   scheduleUpload();
