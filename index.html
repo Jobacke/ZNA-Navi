@@ -703,7 +703,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.5.2';
+const APP_VERSION = '2.5.3';
 const APP_DATE = '2026-12-07';
 
 /* ---------- Speicher ---------- */
@@ -2379,8 +2379,17 @@ $('#expShow').onclick = () => { const t = $('#expText'); t.hidden = !t.hidden; t
 /* ---------- Version ---------- */
 function showVersion(){
   const vh = $('#verHead');
-  vh.textContent = 'Version ' + APP_VERSION;
+  vh.textContent = 'v' + APP_VERSION;
   vh.style.cursor = 'pointer';
+  vh.style.display = 'inline-block';
+  vh.style.marginLeft = '8px';
+  vh.style.padding = '2px 8px';
+  vh.style.borderRadius = '999px';
+  vh.style.fontSize = '11px';
+  vh.style.fontWeight = '700';
+  vh.style.verticalAlign = 'middle';
+  vh.style.background = 'rgba(255,255,255,.14)';
+  vh.style.border = '1px solid rgba(255,255,255,.22)';
   vh.title = 'Tippen zum Prüfen & Laden neuer Versionen';
   vh.onclick = () => checkAppVersion(true);
   const vb = $('#verBox');
