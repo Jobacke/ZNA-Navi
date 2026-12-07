@@ -53,8 +53,8 @@
   .bar{display:flex;align-items:center;gap:clamp(6px,2vw,9px);min-width:0}
   .bar > *{min-width:0}
   .logo{width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px);border-radius:9px;flex:none;display:block;box-shadow:0 2px 8px rgba(0,0,0,.45)}
-  h1{font-size:clamp(16px,4.8vw,19px);margin:0;flex:1 1 auto;min-width:0;letter-spacing:.15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  h1 .ver{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-top:1px}
+  h1{font-size:clamp(15px,4.2vw,19px);margin:0;flex:1 1 auto;min-width:0;letter-spacing:.15px;line-height:1.1;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:visible}
+  h1 .ver{display:inline-flex;align-items:center;flex:none;font-size:10.5px;font-weight:700;color:#eef2fb;letter-spacing:.2px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);cursor:pointer;white-space:nowrap}
   .iconbtn{width:clamp(35px,10vw,39px);height:clamp(35px,10vw,39px);border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.055);display:grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,border-color .15s,transform .12s}
   .iconbtn:active{transform:scale(.95)}
   .iconbtn.on{background:linear-gradient(135deg,#e52d42,#c81b31);border-color:rgba(255,120,135,.55);box-shadow:0 2px 10px rgba(224,40,60,.35)}
@@ -325,7 +325,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1>ZNA-Navi<span class="ver" id="verHead"></span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.6.1</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -703,7 +703,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.1';
 const APP_DATE = '2026-12-07';
 
 /* ---------- Speicher ---------- */
@@ -2380,16 +2380,6 @@ $('#expShow').onclick = () => { const t = $('#expText'); t.hidden = !t.hidden; t
 function showVersion(){
   const vh = $('#verHead');
   vh.textContent = 'v' + APP_VERSION;
-  vh.style.cursor = 'pointer';
-  vh.style.display = 'inline-block';
-  vh.style.marginLeft = '8px';
-  vh.style.padding = '2px 8px';
-  vh.style.borderRadius = '999px';
-  vh.style.fontSize = '11px';
-  vh.style.fontWeight = '700';
-  vh.style.verticalAlign = 'middle';
-  vh.style.background = 'rgba(255,255,255,.14)';
-  vh.style.border = '1px solid rgba(255,255,255,.22)';
   vh.title = 'Tippen zum Prüfen & Laden neuer Versionen';
   vh.onclick = () => checkAppVersion(true);
   const vb = $('#verBox');
