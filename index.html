@@ -703,8 +703,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.5.1';
-const APP_DATE = '2026-12-02';
+const APP_VERSION = '2.5.2';
+const APP_DATE = '2026-12-07';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -2378,12 +2378,26 @@ $('#expShow').onclick = () => { const t = $('#expText'); t.hidden = !t.hidden; t
 
 /* ---------- Version ---------- */
 function showVersion(){
-  $('#verHead').textContent = 'Version ' + APP_VERSION;
-  $('#verBox').innerHTML = `<b>ZNA-Navi ${APP_VERSION}</b> · Stand ${APP_DATE}<br><span class="hint">Läuft als ${isStandalone() ? 'Home-Bildschirm-App' : 'Webseite im Browser'}</span>`;
+  const vh = $('#verHead');
+  vh.textContent = 'Version ' + APP_VERSION;
+  vh.style.cursor = 'pointer';
+  vh.title = 'Tippen zum Prüfen & Laden neuer Versionen';
+  vh.onclick = () => checkAppVersion(true);
+  const vb = $('#verBox');
+  vb.innerHTML = `<b>ZNA-Navi ${APP_VERSION}</b> · Stand ${APP_DATE}<br><span class="hint">Läuft als ${isStandalone() ? 'Home-Bildschirm-App' : 'Webseite im Browser'} · Tippen zum Update-Check</span>`;
+  vb.style.cursor = 'pointer';
+  vb.onclick = () => checkAppVersion(true);
 }
 const vNum = v => String(v).split('.').map(n => parseInt(n,10)||0);
 const newer = (a, b) => { const x = vNum(a), y = vNum(b); for(let i=0;i<3;i++){ if((x[i]||0) !== (y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
-async function checkAppVersion(){
+async function reloadLatestApp(){
+  try{ const regs = await navigator.serviceWorker?.getRegistrations?.(); for(const g of (regs||[])) await g.update(); }catch(e){}
+  try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(e){}
+  const u = new URL(location.href);
+  u.searchParams.set('_r', String(Date.now()));
+  location.replace(u.toString());
+}
+async function checkAppVersion(manual = false){
   try{
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
     if(!r.ok) return;
@@ -2393,13 +2407,17 @@ async function checkAppVersion(){
       b.innerHTML = `<b>Neue App-Version ${esc(d.version)} verfügbar</b> (installiert: ${APP_VERSION})${d.notes ? '<br>' + esc(d.notes) : ''}
         <div class="row"><button class="btn small ok" id="appReload">Jetzt aktualisieren</button></div>`;
       b.hidden = false;
-      $('#appReload').onclick = async () => {
-        try{ const regs = await navigator.serviceWorker?.getRegistrations?.(); for(const g of (regs||[])) await g.update(); }catch(e){}
-        try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(e){}
-        location.reload();
-      };
+      $('#appReload').onclick = reloadLatestApp;
+      if(manual){
+        toast(`Neue Version ${d.version} gefunden – wird geladen…`);
+        setTimeout(reloadLatestApp, 500);
+      }
+    } else if(manual){
+      toast(`✓ ZNA-Navi ${APP_VERSION} ist aktuell!`);
     }
-  }catch(e){}
+  }catch(e){
+    if(manual) toast(`Installiert: ${APP_VERSION} (Update-Check offline nicht möglich)`);
+  }
 }
 
 /* ---------- Blitzer.de PRO ---------- */
