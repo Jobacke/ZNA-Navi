@@ -1,1 +1,1 @@
-{"version":"2.8.1","date":"2026-12-27","notes":"Suchfeld-Beschriftung bereinigt, ILS-Button zu den Filter-Chips verschoben & Statuszeile über der Liste ausgeblendet"}
+{"version":"2.8.2","date":"2026-12-27","notes":"Mac-Standortbestimmung verbessert: automatischer Fallback auf CoreLocation/WLAN (enableHighAccuracy: false)"}
