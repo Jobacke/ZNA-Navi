@@ -38,7 +38,7 @@ window.ZNA_CLINICS = [
   {
     id: 'tum-rechts-der-isar',
     diviId: '772053',
-    znaNames: ['rechts der isar', 'tor 6 rechts der isar'],
+    znaNames: ['tor 6 rechts der isar', 'rechts der isar'],
     name: 'TUM Rechts der Isar (Tor 6)',
     level: 'Maximalversorger · ÜTZ',
     address: 'Trogerstraße 6 / Ismaninger Str. 22, 81675 München',
@@ -164,19 +164,6 @@ window.ZNA_CLINICS = [
     phone: '089 1303-0',
     specialties: ['innere', 'chirurgie', 'herz', 'gyn', 'gefaess'],
     note: 'Interdisziplinäre ZNA & große Frauenklinik/Geburtshilfe (Taxisstr.).'
-  },
-  {
-    id: 'isar-klinikum',
-    diviId: '772416',
-    znaNames: ['isar klinikum'],
-    name: 'ISAR Klinikum München',
-    level: 'Regelversorger',
-    address: 'Sonnenstraße 24–26, 80331 München',
-    lat: 48.13471,
-    lon: 11.56512,
-    phone: '089 149903-0',
-    specialties: ['innere', 'chirurgie', 'herz', 'urologie', 'gefaess'],
-    note: 'Zentrale ZNA am Sendlinger Tor mit Urologie & Kardiologie.'
   },
   {
     id: 'ikms-sued',
