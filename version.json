@@ -1,1 +1,1 @@
-{"version":"2.8.4","date":"2026-12-27","notes":"Update-Option für IVENA-Bayern PZC-Katalog (scripts/fetch_pzc.py + Button in den Einstellungen)"}
+{"version":"2.8.5","date":"2026-12-27","notes":"PZC-Abruf im GitHub-Actions-Workflow fehlertolerant gemacht (kein Abbruch bei IVENA Geo-Block/Timeout)"}

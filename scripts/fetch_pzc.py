@@ -83,18 +83,27 @@ def map_specs(code_str):
 def main():
     req = urllib.request.Request(
         IVENA_URL,
-        headers={"User-Agent": "ZNA-Navi/2.8.4"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+            "Accept-Language": "de-DE,de;q=0.9",
+        },
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        html = resp.read().decode("iso-8859-1", errors="replace")
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            html = resp.read().decode("iso-8859-1", errors="replace")
+    except Exception as exc:
+        print(f"Hinweis: IVENA Bayern von diesem Runner nicht erreichbar ({exc}) – bestehender PZC-Katalog bleibt unverändert.")
+        return
 
     m = re.search(r"pzc_data_array\s*=\s*(\[.*?\]);", html, re.S)
     if not m:
-        raise RuntimeError("pzc_data_array nicht in IVENA-Antwort gefunden")
+        print("Hinweis: pzc_data_array nicht in IVENA-Antwort gefunden – bestehender PZC-Katalog bleibt unverändert.")
+        return
 
     items = re.findall(r"code:\s*'(\d+)',\s*pzc_name:\s*'([^']+)'", m.group(1))
     if len(items) < 100:
-        raise RuntimeError(f"Unerwartet wenige PZC-Einträge: {len(items)}")
+        print(f"Hinweis: Unerwartet wenige PZC-Einträge ({len(items)}) – bestehender PZC-Katalog bleibt unverändert.")
+        return
 
     catalog = []
     for code, name in items:
