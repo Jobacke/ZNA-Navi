@@ -1,4 +1,5 @@
-// Offizieller IVENA-Bayern PZC-Katalog (190 Rückmeldeindikationen) mit Fachrichtungs-Zuordnung
+// Offizieller IVENA-Bayern PZC-Katalog (automatisch abgleichbar via scripts/fetch_pzc.py)
+window.PZC_UPDATED = "2026-12-27";
 window.PZC_CATALOG = [
   {
     "code": "131",

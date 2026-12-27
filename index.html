@@ -392,7 +392,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.3</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.4</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -759,6 +759,13 @@
     <textarea class="field" id="expText" readonly hidden style="margin-top:8px"></textarea>
     <div class="hint">Das Export-Format ist identisch mit <code>zna.json</code> – du kannst es direkt als neue Serverliste ins Repo kopieren.</div>
 
+    <h3>IVENA PZC &amp; DIVI-Daten</h3>
+    <div class="hint" id="setPzcInfo" style="margin-bottom:8px">Lade PZC-Status …</div>
+    <div class="row">
+      <button type="button" class="btn small" id="btnReloadPzc">PZC &amp; DIVI neu laden</button>
+      <a class="btn small" href="https://github.com/Jobacke/ZNA-Navi/actions/workflows/update-divi.yml" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:inherit">GitHub-Abgleich starten ↗</a>
+    </div>
+
     <h3>what3words-API (optional)</h3>
     <label for="setKey">API-Schlüssel</label>
     <input class="field" id="setKey" placeholder="nur für Umrechnung ohne Koordinaten" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -820,7 +827,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.3';
+const APP_VERSION = '2.8.4';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
@@ -4066,6 +4073,7 @@ async function loadDiviLive(){
       const t = diviFetchedAt ? new Date(diviFetchedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
       stEl.textContent = `DIVI Live${t ? ' · ' + t : ''}`;
     }
+    updPzcSettingsInfo();
     render();
     if($('#ovPzc').classList.contains('show')) renderPzc();
   }catch(e){}
@@ -4273,6 +4281,38 @@ const pzcInp = $('#pzcSearch');
 const syncPzcQ = () => { if(pzcState.q !== pzcInp.value){ pzcState.q = pzcInp.value; renderPzc(); } };
 ['input','search','keyup','change'].forEach(ev => pzcInp.addEventListener(ev, syncPzcQ));
 $('#pzcReset').onclick = () => { pzcState.status='all'; pzcState.specs.clear(); pzcState.q=''; pzcInp.value=''; renderPzc(); };
+
+function updPzcSettingsInfo(){
+  const el = $('#setPzcInfo');
+  if(!el) return;
+  const n = (window.PZC_CATALOG || []).length;
+  const pzcStand = window.PZC_UPDATED ? window.PZC_UPDATED.split('-').reverse().join('.') : 'aktuell';
+  const diviStand = diviFetchedAt ? new Date(diviFetchedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) + ' Uhr' : 'noch nicht geladen';
+  el.textContent = `IVENA-Bayern PZC: ${n} Codes (Stand: ${pzcStand}) · DIVI Live: ${diviStand}`;
+}
+async function reloadPzcAndDivi(){
+  const btn = $('#btnReloadPzc');
+  if(btn){ btn.disabled = true; btn.textContent = 'Lade …'; }
+  try{
+    const res = await fetch('pzc-catalog.js?t=' + Date.now(), { cache:'no-store' });
+    if(res.ok){
+      const code = await res.text();
+      (new Function(code))();
+    }
+    await loadDiviLive();
+    updPzcSettingsInfo();
+    render();
+    if($('#ovPzc').classList.contains('show')) renderPzc();
+    toast(`✓ ${(window.PZC_CATALOG||[]).length} PZC-Codes & DIVI-Daten aktualisiert`);
+  }catch(e){
+    toast('Aktualisierung gerade nicht möglich (offline?)');
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = 'PZC & DIVI neu laden'; }
+  }
+}
+const btnReloadPzc = $('#btnReloadPzc');
+if(btnReloadPzc) btnReloadPzc.onclick = reloadPzcAndDivi;
+updPzcSettingsInfo();
 
 /* ---------- Start ---------- */
 load();
