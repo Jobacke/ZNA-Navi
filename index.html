@@ -392,7 +392,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.2</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.3</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -820,7 +820,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.8.3';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
@@ -1000,6 +1000,43 @@ window.addEventListener('message', ev => {
     render();
   }
 });
+async function getPosByIp(){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try{
+    const r = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: ctrl.signal, cache: 'no-store' });
+    if(!r.ok) throw new Error('IP-Ortung fehlgeschlagen');
+    const d = await r.json();
+    const lat = parseFloat(d.latitude), lon = parseFloat(d.longitude);
+    if(!isFinite(lat) || !isFinite(lon)) throw new Error('Ungültige IP-Koordinaten');
+    return { lat, lon, acc: (parseFloat(d.accuracy) || 5) * 1000, t: Date.now(), via: 'ip' };
+  }finally{
+    clearTimeout(timer);
+  }
+}
+function getPosWatch(timeoutMs = 5500){
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation || !navigator.geolocation.watchPosition) return rej(new Error('Kein watchPosition'));
+    let done = false;
+    const finish = (ok, val) => {
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      try{ navigator.geolocation.clearWatch(wid); }catch(e){}
+      ok ? res(val) : rej(val);
+    };
+    const timer = setTimeout(() => finish(false, new Error('Timeout')), timeoutMs);
+    const wid = navigator.geolocation.watchPosition(
+      p => {
+        const coords = { lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() };
+        try{ localStorage.setItem('zna_last_pos', JSON.stringify(coords)); }catch(e){}
+        finish(true, coords);
+      },
+      e => { if(e && e.code === 1) finish(false, e); },
+      { enableHighAccuracy:false, timeout:timeoutMs, maximumAge:300000 }
+    );
+  });
+}
 function getPos(){
   const inFrame = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
   const askGeo = (opts) => new Promise((res, rej) => {
@@ -1013,23 +1050,22 @@ function getPos(){
       opts
     );
   });
+  const ipOrFail = (origErr) => getPosByIp().catch(() => {
+    throw new Error(origErr && origErr.code === 1 ? 'Standortzugriff verweigert' : 'Standort gerade nicht verfügbar');
+  });
   if(!navigator.geolocation){
-    if(inFrame) return getPosFromParent();
-    return Promise.reject(new Error('Standort wird nicht unterstützt'));
+    if(inFrame) return getPosFromParent().catch(() => ipOrFail(null));
+    return ipOrFail(null);
   }
-  // Zuerst hohe Genauigkeit (iPhone GPS), bei Fehler/Timeout auf Mac automatisch Fallback auf WLAN/CoreLocation
-  return askGeo({ enableHighAccuracy:true, timeout:7000, maximumAge:30000 }).catch(e => {
+  // 1) GPS (iPhone) -> 2) watchPosition (weckt macOS Safari Web-App CoreLocation) -> 3) IP-Ortung (Mac Fallback)
+  return askGeo({ enableHighAccuracy:true, timeout:6000, maximumAge:30000 }).catch(e => {
     if(e && e.code === 1){
-      if(inFrame) return getPosFromParent().catch(() => { throw new Error('Standortzugriff verweigert'); });
-      throw new Error('Standortzugriff verweigert (Browser / macOS Ortungsdienste prüfen)');
+      if(inFrame) return getPosFromParent().catch(() => ipOrFail(e));
+      return ipOrFail(e);
     }
-    return askGeo({ enableHighAccuracy:false, timeout:12000, maximumAge:300000 }).catch(e2 => {
-      if(inFrame){
-        return getPosFromParent().catch(() => {
-          throw new Error(e2 && e2.code === 1 ? 'Standortzugriff verweigert' : 'Standort gerade nicht verfügbar');
-        });
-      }
-      throw new Error(e2 && e2.code === 1 ? 'Standortzugriff verweigert (Browser / macOS Ortungsdienste prüfen)' : 'Standort gerade nicht verfügbar');
+    return getPosWatch(5500).catch(e2 => {
+      if(inFrame) return getPosFromParent().catch(() => ipOrFail(e2));
+      return ipOrFail(e2);
     });
   });
 }
