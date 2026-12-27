@@ -60,9 +60,13 @@
   .iconbtn.on{background:linear-gradient(135deg,#e52d42,#c81b31);border-color:rgba(255,120,135,.55);box-shadow:0 2px 10px rgba(224,40,60,.35)}
   .iconbtn svg{width:19px;height:19px}
 
-  .searchwrap{display:flex;gap:7px;margin-top:8px;min-width:0}
-  .search{flex:1;min-width:0;padding:8.5px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);font-size:14.5px;outline:none;transition:border-color .15s,background .15s}
-  .search:focus{border-color:rgba(51,204,255,.55);background:rgba(255,255,255,.08)}
+  .searchwrap{position:relative;display:flex;align-items:center;gap:8px;margin-top:10px;min-width:0}
+  .searchbox{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+  .searchico{position:absolute;left:13px;width:17px;height:17px;color:var(--blue);opacity:.9;pointer-events:none;flex:none}
+  .search{width:100%;min-width:0;padding:11.5px 13px 11.5px 38px;border-radius:13px;border:1.5px solid rgba(51,204,255,.32);background:rgba(255,255,255,.085);font-size:15px;font-weight:500;letter-spacing:.01em;outline:none;box-shadow:0 3px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);transition:border-color .15s,background .15s,box-shadow .15s}
+  .search::placeholder{color:#a9b8d6;font-weight:400}
+  .search:focus{border-color:rgba(51,204,255,.78);background:rgba(255,255,255,.12);box-shadow:0 0 0 3px rgba(51,204,255,.16),0 4px 16px rgba(0,0,0,.32)}
+  #btnMic{width:42px;height:42px;border-radius:12px;border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.07)}
   /* Tastatur offen: Kopf schrumpfen und Höhe an den sichtbaren Bereich anpassen, damit die Vorschläge nicht verdeckt werden */
   body.kbd{height:var(--vvh,100dvh)}
   body.kbd .chipwrap,body.kbd .navsel,body.kbd .toolrow,body.kbd .status,body.kbd .banner{display:none!important}
@@ -94,8 +98,12 @@
   .chips.sorting{touch-action:none}
   .chip.lift{position:relative;z-index:3;border-color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:.96}
 
-  /* 2. Filterzeile: Navi-Optionen (schlanke Glas-Segmented-Leiste, aktiv in Navigations-Cyan) */
+  /* 2. Filterzeile: Navi-Optionen (standardmäßig kompakt eingeklappt) */
   .navsel{display:flex;min-width:0;margin-top:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:2.5px;gap:2.5px}
+  .navsel[hidden]{display:none}
+  .toolrow #btnNavToggle{flex:0 0 auto;padding:6.5px 10px;color:#9eb0cf;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:12.5px}
+  .toolrow #btnNavToggle.on{border-color:rgba(51,204,255,.45);color:#dff6ff;background:rgba(51,204,255,.12)}
+  .toolrow #btnNavToggle .chev{font-size:10px;opacity:.75;margin-left:1px}
   .navsel button{flex:1 1 0;min-width:0;border:0;background:transparent;color:#8c9bb8;padding:5px 4px;border-radius:7px;font-weight:600;font-size:clamp(11.5px,3.3vw,13px);line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,color .16s,box-shadow .16s}
   .navsel .sm{display:none}
   @media (max-width:440px){ .navsel .lg{display:none} .navsel .sm{display:inline} .navsel button .op{margin-left:3px} }
@@ -336,14 +344,17 @@
   .pzc-pill b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--blue);font-size:12px}
   .pzc-pill small{color:var(--muted);font-weight:500}
 
-  #ovPzc .sheet{max-width:780px}
-  .pzc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
-  .pzc-kpi{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;text-align:left;display:grid;gap:2px}
+  #ovPzc .sheet{max-width:780px;display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .pzc-sticky{flex:none;padding:16px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+  .pzc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(22px + env(safe-area-inset-bottom))}
+  .pzc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+  .pzc-kpi{padding:7px 9px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;text-align:left;display:grid;gap:1px}
   .pzc-kpi.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-  .pzc-kpi small{font-size:11px;color:var(--muted);font-weight:600}
-  .pzc-kpi b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
-  .pzc-search-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
-  .pzc-search-row .field{flex:1;padding:10px 12px;font-size:14px}
+  .pzc-kpi small{font-size:10.5px;color:var(--muted);font-weight:600}
+  .pzc-kpi b{font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .pzc-search-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .pzc-search-row .field{flex:1;padding:9px 12px;font-size:14px}
+  .pzc-sticky .pzc-inline-banner{margin:6px 0 0;padding:8px 10px}
   .pzc-specs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
   .pzc-spec{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .pzc-spec.on{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -358,9 +369,11 @@
   .pzc-card-tags{display:flex;flex-wrap:wrap;gap:4px}
   .pzc-ctag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .pzc-ctag.on{background:var(--infobg);color:var(--infotext);border-color:var(--blue);font-weight:750}
-  .pzc-card-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+  .pzc-card-act{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding-top:7px;border-top:1px solid var(--line)}
   .pzc-card-act a{text-decoration:none;text-align:center}
-  .pzc-card-act .btn.primary{flex:1 1 140px}
+  .btn.nav-subtle{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;font-size:13px;font-weight:650;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);transition:border-color .14s,background .14s}
+  .btn.nav-subtle:hover,.btn.nav-subtle:active{border-color:var(--blue);background:var(--infobg);color:var(--infotext)}
+  .btn.nav-subtle svg{width:14px;height:14px;color:var(--blue);flex:none}
   .pzc-kvb{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
   .pzc-kvb summary{padding:11px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13.5px;background:var(--panel2);list-style:none}
   .pzc-kvb summary::-webkit-details-marker{display:none}
@@ -374,7 +387,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.7.2</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.0</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -387,21 +400,24 @@
     </button>
   </div>
   <form class="searchwrap" id="searchForm" action="#" autocomplete="off">
-    <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Ziel, Adresse oder PZC / Indikation …" autocomplete="off" autocorrect="off" spellcheck="false">
-    <button type="button" class="iconbtn" id="btnMic" title="Adresse sprechen" aria-label="Adresse sprechen">
+    <div class="searchbox">
+      <svg class="searchico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Klinik, Adresse, PZC (z. B. 421) oder Indikation …" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button type="button" class="iconbtn" id="btnMic" title="Ziel, Adresse oder PZC sprechen" aria-label="Sprechen">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
   </form>
   <div class="michint" id="micHint" hidden></div>
   <div class="chipwrap"><div class="chips" id="chips"></div></div>
-  <div class="navsel" id="navSel" aria-label="Navigations-App">
-    <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
-  </div>
   <div class="toolrow">
-    <button type="button" class="ilsbtn" id="btnPzc" title="PZC-Suche, Fachrichtungen &amp; DIVI-Auslastung" aria-label="PZC und Kliniken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="lg">PZC / Kliniken</span><span class="sm">PZC</span></button>
+    <button type="button" class="ilsbtn" id="btnNavToggle" title="Navigations-App wechseln" aria-label="Navigations-App wechseln" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span id="btnNavTxt">Apple</span><span class="chev" aria-hidden="true">▾</span></button>
     <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
     <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
     <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span class="lg">Fahrt beenden</span><span class="sm">Beenden</span></a>
+  </div>
+  <div class="navsel" id="navSel" aria-label="Navigations-App" hidden>
+    <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
   </div>
 </header>
 <div id="scroller">
@@ -748,43 +764,47 @@
   </div>
 </div>
 
-<!-- PZC / Kliniken / DIVI-Auslastung (v2.7.0) -->
+<!-- PZC / Kliniken / DIVI-Auslastung (v2.8.0) -->
 <div class="ov" id="ovPzc">
   <div class="sheet">
-    <h2>
-      <span>PZC &amp; Kliniken <small id="pzcDiviStatus" style="font-size:12px;font-weight:600;color:var(--muted);margin-left:6px">Lade DIVI…</small></span>
-      <button class="btn small" data-close>Schließen</button>
-    </h2>
+    <div class="pzc-sticky">
+      <h2>
+        <span>PZC &amp; Kliniken <small id="pzcDiviStatus" style="font-size:12px;font-weight:600;color:var(--muted);margin-left:6px">Lade DIVI…</small></span>
+        <button class="btn small" data-close>Schließen</button>
+      </h2>
 
-    <div class="pzc-kpis" id="pzcKpis">
-      <button type="button" class="pzc-kpi on" data-pst="all"><small>Kliniken</small><b id="pzcKpiAll">–</b></button>
-      <button type="button" class="pzc-kpi" data-pst="free"><small>DIVI Frei</small><b id="pzcKpiFree" style="color:var(--ok)">–</b></button>
-      <button type="button" class="pzc-kpi" data-pst="limited"><small>Begrenzt</small><b id="pzcKpiLim" style="color:var(--warn)">–</b></button>
-      <button type="button" class="pzc-kpi" data-pst="full"><small>Belegt</small><b id="pzcKpiFull" style="color:var(--dangertext)">–</b></button>
+      <div class="pzc-kpis" id="pzcKpis">
+        <button type="button" class="pzc-kpi on" data-pst="all"><small>Kliniken</small><b id="pzcKpiAll">–</b></button>
+        <button type="button" class="pzc-kpi" data-pst="free"><small>DIVI Frei</small><b id="pzcKpiFree" style="color:var(--ok)">–</b></button>
+        <button type="button" class="pzc-kpi" data-pst="limited"><small>Begrenzt</small><b id="pzcKpiLim" style="color:var(--warn)">–</b></button>
+        <button type="button" class="pzc-kpi" data-pst="full"><small>Belegt</small><b id="pzcKpiFull" style="color:var(--dangertext)">–</b></button>
+      </div>
+
+      <div class="pzc-search-row">
+        <input class="field" id="pzcSearch" type="search" placeholder="PZC, Indikation, Fachrichtung oder Klinik (z. B. Anaphylaxie, 321, 421…)" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="btn small" id="pzcReset">Reset</button>
+      </div>
+
+      <div class="pzc-inline-banner" id="pzcMatchesBox" hidden></div>
     </div>
 
-    <div class="pzc-search-row">
-      <input class="field" id="pzcSearch" type="search" placeholder="PZC, Indikation, Fachrichtung oder Klinik (z. B. Anaphylaxie, 321, Polytrauma, 211…)" autocomplete="off" autocorrect="off" spellcheck="false">
-      <button type="button" class="btn small" id="pzcReset">Reset</button>
-    </div>
+    <div class="pzc-scroll" id="pzcScroll">
+      <div class="pzc-specs" id="pzcSpecs"></div>
 
-    <div class="pzc-inline-banner" id="pzcMatchesBox" hidden></div>
+      <div class="hint" id="pzcCount" style="margin:0 0 4px"></div>
+      <div class="pzc-list" id="pzcList"></div>
 
-    <div class="pzc-specs" id="pzcSpecs"></div>
+      <details class="pzc-kvb" id="pzcKvbDrawer">
+        <summary>
+          <span>Zusatzinfo: KVB-Bereitschaftspraxen (116 117)</span>
+          <span id="pzcKvbSummary" style="font-size:12px;color:var(--blue)">–/8 offen ▾</span>
+        </summary>
+        <div class="pzc-kvb-body" id="pzcKvbList"></div>
+      </details>
 
-    <div class="hint" id="pzcCount" style="margin:0 0 4px"></div>
-    <div class="pzc-list" id="pzcList"></div>
-
-    <details class="pzc-kvb" id="pzcKvbDrawer">
-      <summary>
-        <span>Zusatzinfo: KVB-Bereitschaftspraxen (116 117)</span>
-        <span id="pzcKvbSummary" style="font-size:12px;color:var(--blue)">–/8 offen ▾</span>
-      </summary>
-      <div class="pzc-kvb-body" id="pzcKvbList"></div>
-    </details>
-
-    <div class="hint" style="margin-top:12px">
-      DIVI-Ampel = Intensivregister High-Care-Indikator (RKI, auto-aktualisiert über GitHub Actions). Verbindliche Zuweisung über ILS München / IVENA.
+      <div class="hint" style="margin-top:12px">
+        DIVI-Ampel = Intensivregister High-Care-Indikator (RKI). Verbindliche Zuweisung über ILS München / IVENA.
+      </div>
     </div>
   </div>
 </div>
@@ -796,7 +816,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.8.0';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
@@ -1235,6 +1255,8 @@ function render(){
     updChipFade();
   }
   document.querySelectorAll('#navSel button').forEach(b => b.classList.toggle('on', b.dataset.app === curApp()));
+  const navShort = { waze:'Waze', gmaps:'Google', apple:'Apple', here:'HERE' };
+  const navTxt = $('#btnNavTxt'); if(navTxt) navTxt.textContent = navShort[curApp()] || APPS[curApp()];
 
   const q = query.trim().toLowerCase();
   const qPzc = q ? pzcMatchQuery(query.trim()) : [];
@@ -4115,7 +4137,7 @@ function renderPzc(){
         <div class="pzc-card-tags">${specTags}</div>
         <div class="pzc-card-sub">${esc(c.note)}</div>
         <div class="pzc-card-act">
-          <a class="btn primary small" data-pzc-nav="${esc(c.id)}" href="${esc(navUrl(navT))}">In ${esc(APPS[curApp()])} starten ↗</a>
+          <a class="btn nav-subtle" data-pzc-nav="${esc(c.id)}" href="${esc(navUrl(navT))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>${esc(APPS[curApp()])} ↗</a>
           <a class="btn small" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">Tel: ${esc(c.phone)}</a>
           ${ecmoTag}
         </div>
@@ -4164,11 +4186,29 @@ function openPzc(initialQ){
   }
   closeAll();
   $('#ovPzc').classList.add('show');
-  $('#ovPzc .sheet').scrollTop = 0;
+  const sc = $('#pzcScroll'); if(sc) sc.scrollTop = 0;
   renderPzc();
   if(!diviFetchedAt) loadDiviLive();
 }
-$('#btnPzc').onclick = () => openPzc();
+const btnNavTgl = $('#btnNavToggle');
+if(btnNavTgl){
+  btnNavTgl.onclick = () => {
+    const ns = $('#navSel');
+    const open = ns.hidden;
+    ns.hidden = !open;
+    btnNavTgl.classList.toggle('on', open);
+    btnNavTgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    fitHeader();
+  };
+  $('#navSel').addEventListener('click', (e) => {
+    if(e.target.closest('button[data-app]')){
+      $('#navSel').hidden = true;
+      btnNavTgl.classList.remove('on');
+      btnNavTgl.setAttribute('aria-expanded', 'false');
+      fitHeader();
+    }
+  });
+}
 document.querySelectorAll('#pzcKpis .pzc-kpi').forEach(b => {
   b.onclick = () => {
     pzcState.status = pzcState.status === b.dataset.pst ? 'all' : b.dataset.pst;
