@@ -235,8 +235,8 @@
   .vkfilt{margin:2px 0 10px}
   .vkradii{flex-wrap:nowrap}
   .vkradii button{flex:1 1 0;min-width:0;padding:8px 4px;white-space:nowrap}
-  .toolrow #btnVk{flex:0 0 auto}
-  @media (max-width:380px){ .toolrow #btnVk span{display:none} .toolrow #btnVk{padding:6px 10px} }
+  .toolrow .sm{display:none}
+  @media (max-width:440px){ .toolrow{gap:5px} .toolrow .lg{display:none} .toolrow .sm{display:inline} .toolrow .ilsbtn,.toolrow .endbtn{font-size:12px;padding:6px 5px;gap:4px} .toolrow .ilsbtn svg,.toolrow .endbtn svg{width:14px;height:14px} }
   .vkfilt button{flex:0 1 auto;font-size:13px;padding:6px 10px}
   .vkaddr{display:grid;gap:6px;margin-top:8px}
   .vkaddr[hidden]{display:none}
@@ -319,9 +319,7 @@
     padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
   .toast.show{opacity:1}
 
-  /* PZC / DIVI-Auslastung & Fachrichtungen (v2.7.0) */
-  .toolrow #btnPzc{flex:0 0 auto}
-  @media (max-width:380px){ .toolrow #btnPzc span{display:none} .toolrow #btnPzc{padding:6px 10px} }
+  /* PZC / DIVI-Auslastung & Fachrichtungen (v2.7.1) */
   .divi-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:750;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
   .divi-tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
   .divi-free{background:rgba(46,194,126,.16);color:var(--ok);border:1px solid rgba(46,194,126,.4)}
@@ -376,7 +374,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.7.0</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.7.1</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -400,10 +398,10 @@
     <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
   </div>
   <div class="toolrow">
-    <button type="button" class="ilsbtn" id="btnPzc" title="PZC-Suche, Fachrichtungen &amp; DIVI-Auslastung" aria-label="PZC und Kliniken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span>PZC / Kliniken</span></button>
+    <button type="button" class="ilsbtn" id="btnPzc" title="PZC-Suche, Fachrichtungen &amp; DIVI-Auslastung" aria-label="PZC und Kliniken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="lg">PZC / Kliniken</span><span class="sm">PZC</span></button>
     <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
     <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
-    <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>Fahrt beenden</a>
+    <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span class="lg">Fahrt beenden</span><span class="sm">Beenden</span></a>
   </div>
 </header>
 <div id="scroller">
@@ -798,7 +796,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
