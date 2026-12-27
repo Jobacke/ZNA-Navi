@@ -1,0 +1,31 @@
+name: Update DIVI Data (München)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-divi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live DIVI data for Munich
+        run: python3 scripts/fetch_divi.py
+
+      - name: Commit updated DIVI JSON if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet data/divi-live.json; then
+            git add data/divi-live.json
+            git commit -m "chore: update DIVI Munich live data"
+            git push
+          else
+            echo "Keine Änderung in data/divi-live.json"
+          fi
