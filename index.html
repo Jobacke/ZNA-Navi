@@ -93,6 +93,11 @@
   .chip.fmgmt{border-style:dashed;border-color:rgba(255,255,255,.24);background:transparent;color:#9aa8c7;padding:4px 8px}
   .chip.fmgmt:active{background:rgba(255,255,255,.1);color:#fff}
   .chip.fmgmt svg{width:14px;height:14px;flex:none;opacity:.9}
+  .chip.ilschip{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#cfd8eb}
+  .chip.ilschip svg{width:13.5px;height:13.5px;flex:none;color:#8fa0c0}
+  .chip.ilschip.known{border-color:rgba(46,194,126,.52);background:rgba(46,194,126,.14);color:#e9fff4;box-shadow:0 1px 8px rgba(46,194,126,.2)}
+  .chip.ilschip.known svg{color:#2ec27e}
+  .status[hidden]{display:none}
   @media (max-width:390px){ .chip{padding:3.5px 8px;font-size:11.5px;gap:5px} }
   .chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .chips.sorting{touch-action:none}
@@ -387,7 +392,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.0</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.1</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -402,17 +407,16 @@
   <form class="searchwrap" id="searchForm" action="#" autocomplete="off">
     <div class="searchbox">
       <svg class="searchico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Klinik, Adresse, PZC (z. B. 421) oder Indikation …" autocomplete="off" autocorrect="off" spellcheck="false">
+      <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Adresse, Klinik, PZC, Indikation …" autocomplete="off" autocorrect="off" spellcheck="false">
     </div>
     <button type="button" class="iconbtn" id="btnMic" title="Ziel, Adresse oder PZC sprechen" aria-label="Sprechen">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
   </form>
   <div class="michint" id="micHint" hidden></div>
-  <div class="chipwrap"><div class="chips" id="chips"></div></div>
+  <div class="chipwrap"><div class="chips" id="chips"><button type="button" class="chip ilschip" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button></div></div>
   <div class="toolrow">
     <button type="button" class="ilsbtn" id="btnNavToggle" title="Navigations-App wechseln" aria-label="Navigations-App wechseln" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span id="btnNavTxt">Apple</span><span class="chev" aria-hidden="true">▾</span></button>
-    <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
     <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
     <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span class="lg">Fahrt beenden</span><span class="sm">Beenden</span></a>
   </div>
@@ -816,7 +820,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
@@ -1250,8 +1254,10 @@ function render(){
   if(render._chips !== chipsKey){
     render._chips = chipsKey;
     render._keepScroll = false;
+    const ilsBtnEl = $('#btnIls');
     $('#chips').innerHTML = chips.map(x => `<button type="button" class="chip${isOn(x)?' on':''}" data-g="${esc(x)}" data-c="${chipColor(x)}"><span class="cdot" aria-hidden="true"></span><span>${x==='__all'?'Alle':esc(x)}</span></button>`).join('') +
       `<button type="button" class="chip fmgmt" data-g="__manage" title="Ordner verwalten" aria-label="Ordner verwalten">${ICON_FOLDER}</button>`;
+    if(ilsBtnEl) $('#chips').insertBefore(ilsBtnEl, $('#chips .fmgmt'));
     updChipFade();
   }
   document.querySelectorAll('#navSel button').forEach(b => b.classList.toggle('on', b.dataset.app === curApp()));
@@ -1281,9 +1287,9 @@ function render(){
   const fPrefix = !sel.length ? 'Alle Ordner' : (sel.length === 1 ? `Ordner „${sel[0]}“` : `Ordner: ${sel.join(' + ')}`);
   if(locating) status = 'Standort wird ermittelt …';
   else if(editing) status = `Bearbeiten (${fPrefix}): Ziel antippen zum Ändern`;
-  else if(byDistance && pos) status = `${fPrefix} · nach Entfernung · Standort ±${Math.round(pos.acc)} m`;
-  else if(state.items.length && !q) status = `${fPrefix} · ${items.length} Ziel${items.length===1?'':'e'} · antippen = ${APPS[curApp()]} startet`;
-  $('#status').textContent = status;
+  const stEl = $('#status');
+  stEl.textContent = status;
+  stEl.hidden = !status;
 
   const L = $('#list');
   let html = '';
