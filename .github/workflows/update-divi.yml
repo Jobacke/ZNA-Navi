@@ -1,4 +1,4 @@
-name: Update DIVI Data (München)
+name: Update DIVI & PZC Data (München)
 
 on:
   schedule:
@@ -15,17 +15,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch live DIVI data for Munich
-        run: python3 scripts/fetch_divi.py
+      - name: Fetch live DIVI & IVENA PZC data
+        run: |
+          python3 scripts/fetch_divi.py
+          python3 scripts/fetch_pzc.py
 
-      - name: Commit updated DIVI JSON if changed
+      - name: Commit updated data if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/divi-live.json; then
-            git add data/divi-live.json
-            git commit -m "chore: update DIVI Munich live data"
+          if ! git diff --quiet data/divi-live.json pzc-catalog.js; then
+            git add data/divi-live.json pzc-catalog.js
+            git commit -m "chore: update DIVI & PZC data"
             git push
           else
-            echo "Keine Änderung in data/divi-live.json"
+            echo "Keine Änderungen"
           fi
