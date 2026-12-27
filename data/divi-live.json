@@ -1,0 +1,301 @@
+{
+  "source": "github-pages-auto",
+  "fetchedAt": "2026-12-27T18:27:33Z",
+  "count": 14,
+  "data": [
+    {
+      "krankenhausStandort": {
+        "id": "772416",
+        "bezeichnung": "ISAR Klinikum, München",
+        "strasse": "Sonnenstraße",
+        "hausnummer": "24-26",
+        "plz": "80331",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260913721",
+        "position": {
+          "latitude": 48.134709945684,
+          "longitude": 11.565120398982
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-22T20:11:44Z",
+      "oldestMeldezeitpunkt": "2026-12-22T20:11:44Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771734",
+        "bezeichnung": "LMU Klinikum, LMU Klinikum - Standort Innenstadt",
+        "strasse": "Ziemssenstraße",
+        "hausnummer": "1",
+        "plz": "80336",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260914050",
+        "position": {
+          "latitude": 48.132668345376,
+          "longitude": 11.56221556666
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T07:30:32Z",
+      "oldestMeldezeitpunkt": "2026-12-27T07:30:31Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771177",
+        "bezeichnung": "Klinikum Dritter Orden München-Nymphenburg, Klinikum Dritter Orden München-Nymphenburg",
+        "strasse": "Menzinger Straße",
+        "hausnummer": "44",
+        "plz": "80638",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910192",
+        "position": {
+          "latitude": 48.165004874192,
+          "longitude": 11.505552292001
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T09:22:38Z",
+      "oldestMeldezeitpunkt": "2026-12-23T23:42:20Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771703",
+        "bezeichnung": "Barmherzige Brüder Krankenhaus München, Barmherzige Brüder Krankenhaus München",
+        "strasse": "Romanstraße",
+        "hausnummer": "93",
+        "plz": "80639",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910205",
+        "position": {
+          "latitude": 48.15574864589,
+          "longitude": 11.509799561463
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T08:00:34Z",
+      "oldestMeldezeitpunkt": "2026-12-27T08:00:34Z",
+      "maxBettenStatusEinschaetzungEcmo": "BEGRENZT",
+      "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771085",
+        "bezeichnung": "München Klinik gGmbH - Schwabing, München Klinik Schwabing",
+        "strasse": "Kölner Platz",
+        "hausnummer": "1",
+        "plz": "80804",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260913446",
+        "position": {
+          "latitude": 48.170562997054,
+          "longitude": 11.577624321017
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T08:57:23Z",
+      "oldestMeldezeitpunkt": "2026-12-27T08:57:01Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "NICHT_VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "772207",
+        "bezeichnung": "Helios Klinikum München West, Helios Klinikum München West",
+        "strasse": "Steinerweg",
+        "hausnummer": "5",
+        "plz": "81241",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910090",
+        "position": {
+          "latitude": 48.144849615797,
+          "longitude": 11.454206295311
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-26T07:13:16Z",
+      "oldestMeldezeitpunkt": "2026-12-26T07:13:16Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "773480",
+        "bezeichnung": "Klinik Augustinum München, Klinik Augustinum München",
+        "strasse": "Wolkerweg",
+        "hausnummer": "16",
+        "plz": "81375",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910249",
+        "position": {
+          "latitude": 48.122439430874,
+          "longitude": 11.487963974459
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-26T19:32:09Z",
+      "oldestMeldezeitpunkt": "2026-12-26T19:32:09Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "772336",
+        "bezeichnung": "LMU Klinikum, LMU Klinikum - Außenstelle Augustinum",
+        "strasse": "Wolkerweg",
+        "hausnummer": "16",
+        "plz": "81375",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260914050",
+        "position": {
+          "latitude": 48.122446592811,
+          "longitude": 11.488039076312
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T07:30:31Z",
+      "oldestMeldezeitpunkt": "2026-12-27T07:30:31Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771736",
+        "bezeichnung": "LMU Klinikum, LMU Klinikum - Standort Großhadern",
+        "strasse": "Marchioninistraße",
+        "hausnummer": "15",
+        "plz": "81377",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260914050",
+        "position": {
+          "latitude": 48.111163512695,
+          "longitude": 11.472050361335
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T07:30:31Z",
+      "oldestMeldezeitpunkt": "2026-12-27T07:30:30Z",
+      "maxBettenStatusEinschaetzungEcmo": "BEGRENZT",
+      "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "772233",
+        "bezeichnung": "Artemed Klinikum München Süd, Artemed Klinikum München Süd",
+        "strasse": "Am Isarkanal",
+        "hausnummer": "30",
+        "plz": "81379",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910396",
+        "position": {
+          "latitude": 48.102795851914,
+          "longitude": 11.54887747758
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T10:33:09Z",
+      "oldestMeldezeitpunkt": "2026-12-27T10:33:09Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "NICHT_VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771910",
+        "bezeichnung": "Internistisches Klinikum München Süd GmbH, Hauptstandort",
+        "strasse": "Am Isarkanal",
+        "hausnummer": "36",
+        "plz": "81379",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260910374",
+        "position": {
+          "latitude": 48.102343257345,
+          "longitude": 11.54790823367
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-26T01:26:42Z",
+      "oldestMeldezeitpunkt": "2026-12-26T01:26:42Z",
+      "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771083",
+        "bezeichnung": "München Klinik gGmbH - Harlaching, München Klinik Harlaching",
+        "strasse": "Sanatoriumsplatz",
+        "hausnummer": "2",
+        "plz": "81545",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260913479",
+        "position": {
+          "latitude": 48.086436741377,
+          "longitude": 11.555641389896
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-26T23:36:19Z",
+      "oldestMeldezeitpunkt": "2026-12-23T08:16:06Z",
+      "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "772053",
+        "bezeichnung": "Klinikum rechts der Isar der TU München, Stammgelände",
+        "strasse": "Ismaninger Straße",
+        "hausnummer": "22",
+        "plz": "81675",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260913195",
+        "position": {
+          "latitude": 48.137004031183,
+          "longitude": 11.598835229825
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T05:36:45Z",
+      "oldestMeldezeitpunkt": "2026-12-26T23:45:47Z",
+      "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
+      "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
+    },
+    {
+      "krankenhausStandort": {
+        "id": "771084",
+        "bezeichnung": "München Klinik gGmbH - Neuperlach, München Klinik Neuperlach",
+        "strasse": "Oskar-Maria-Graf-Ring",
+        "hausnummer": "51",
+        "plz": "81737",
+        "ort": "München",
+        "bundesland": "BAYERN",
+        "ikNummer": "260913468",
+        "position": {
+          "latitude": 48.095395999887,
+          "longitude": 11.656508088145
+        },
+        "gemeindeschluessel": "09162000"
+      },
+      "letzteMeldezeitpunkt": "2026-12-27T07:46:20Z",
+      "oldestMeldezeitpunkt": "2026-12-27T07:46:20Z",
+      "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
+    }
+  ]
+}

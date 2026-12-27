@@ -318,6 +318,57 @@
   .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--toastbg);color:var(--toasttext);
     padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
   .toast.show{opacity:1}
+
+  /* PZC / DIVI-Auslastung & Fachrichtungen (v2.7.0) */
+  .toolrow #btnPzc{flex:0 0 auto}
+  @media (max-width:380px){ .toolrow #btnPzc span{display:none} .toolrow #btnPzc{padding:6px 10px} }
+  .divi-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:750;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+  .divi-tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+  .divi-free{background:rgba(46,194,126,.16);color:var(--ok);border:1px solid rgba(46,194,126,.4)}
+  .divi-limited{background:rgba(245,166,35,.16);color:var(--warn);border:1px solid rgba(245,166,35,.45)}
+  .divi-full{background:rgba(224,40,60,.16);color:var(--dangertext);border:1px solid rgba(224,40,60,.45)}
+  .divi-unknown{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+
+  .pzc-inline-banner{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--infobg);color:var(--infotext);border:1px solid rgba(51,204,255,.32);display:grid;gap:7px;font-size:13.5px}
+  .pzc-inline-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .pzc-inline-top button{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:13px;text-decoration:underline}
+  .pzc-pill-row{display:flex;flex-wrap:wrap;gap:6px}
+  .pzc-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+  .pzc-pill:hover{border-color:var(--blue)}
+  .pzc-pill b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--blue);font-size:12px}
+  .pzc-pill small{color:var(--muted);font-weight:500}
+
+  #ovPzc .sheet{max-width:780px}
+  .pzc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+  .pzc-kpi{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;text-align:left;display:grid;gap:2px}
+  .pzc-kpi.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .pzc-kpi small{font-size:11px;color:var(--muted);font-weight:600}
+  .pzc-kpi b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .pzc-search-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .pzc-search-row .field{flex:1;padding:10px 12px;font-size:14px}
+  .pzc-specs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .pzc-spec{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .pzc-spec.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .pzc-spec.match{background:var(--infobg);color:var(--infotext);border-color:var(--blue)}
+  .pzc-spec small{opacity:.7;font-size:11px}
+  .pzc-list{display:grid;gap:9px;margin-top:8px}
+  .pzc-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:7px}
+  .pzc-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .pzc-card-lvl{font-size:10.5px;font-weight:750;text-transform:uppercase;letter-spacing:.4px;color:var(--w3w);display:block}
+  .pzc-card-name{font-size:15.5px;font-weight:750;line-height:1.2}
+  .pzc-card-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pzc-card-tags{display:flex;flex-wrap:wrap;gap:4px}
+  .pzc-ctag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+  .pzc-ctag.on{background:var(--infobg);color:var(--infotext);border-color:var(--blue);font-weight:750}
+  .pzc-card-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+  .pzc-card-act a{text-decoration:none;text-align:center}
+  .pzc-card-act .btn.primary{flex:1 1 140px}
+  .pzc-kvb{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+  .pzc-kvb summary{padding:11px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13.5px;background:var(--panel2);list-style:none}
+  .pzc-kvb summary::-webkit-details-marker{display:none}
+  .pzc-kvb-body{padding:10px 12px;display:grid;gap:7px;border-top:1px solid var(--line)}
+  .pzc-kvb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12.5px}
+  .pzc-kvb-row small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -325,7 +376,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.6.1</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.7.0</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -338,7 +389,7 @@
     </button>
   </div>
   <form class="searchwrap" id="searchForm" action="#" autocomplete="off">
-    <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Ziel oder Adresse …" autocomplete="off" autocorrect="off" spellcheck="false">
+    <input class="search" id="search" type="search" enterkeyhint="go" placeholder="Ziel, Adresse oder PZC / Indikation …" autocomplete="off" autocorrect="off" spellcheck="false">
     <button type="button" class="iconbtn" id="btnMic" title="Adresse sprechen" aria-label="Adresse sprechen">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
@@ -349,6 +400,7 @@
     <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
   </div>
   <div class="toolrow">
+    <button type="button" class="ilsbtn" id="btnPzc" title="PZC-Suche, Fachrichtungen &amp; DIVI-Auslastung" aria-label="PZC und Kliniken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span>PZC / Kliniken</span></button>
     <button type="button" class="ilsbtn" id="btnIls" title="Leitstellen" aria-label="Leitstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.8a9 9 0 0 0 0 12.4M18.4 2.8a9 9 0 0 1 0 12.4M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg><span id="btnIlsTxt">Leitstellen</span></button>
     <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
     <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>Fahrt beenden</a>
@@ -698,13 +750,56 @@
   </div>
 </div>
 
+<!-- PZC / Kliniken / DIVI-Auslastung (v2.7.0) -->
+<div class="ov" id="ovPzc">
+  <div class="sheet">
+    <h2>
+      <span>PZC &amp; Kliniken <small id="pzcDiviStatus" style="font-size:12px;font-weight:600;color:var(--muted);margin-left:6px">Lade DIVI…</small></span>
+      <button class="btn small" data-close>Schließen</button>
+    </h2>
+
+    <div class="pzc-kpis" id="pzcKpis">
+      <button type="button" class="pzc-kpi on" data-pst="all"><small>Kliniken</small><b id="pzcKpiAll">–</b></button>
+      <button type="button" class="pzc-kpi" data-pst="free"><small>DIVI Frei</small><b id="pzcKpiFree" style="color:var(--ok)">–</b></button>
+      <button type="button" class="pzc-kpi" data-pst="limited"><small>Begrenzt</small><b id="pzcKpiLim" style="color:var(--warn)">–</b></button>
+      <button type="button" class="pzc-kpi" data-pst="full"><small>Belegt</small><b id="pzcKpiFull" style="color:var(--dangertext)">–</b></button>
+    </div>
+
+    <div class="pzc-search-row">
+      <input class="field" id="pzcSearch" type="search" placeholder="PZC, Indikation, Fachrichtung oder Klinik (z. B. Anaphylaxie, 321, Polytrauma, 211…)" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="btn small" id="pzcReset">Reset</button>
+    </div>
+
+    <div class="pzc-inline-banner" id="pzcMatchesBox" hidden></div>
+
+    <div class="pzc-specs" id="pzcSpecs"></div>
+
+    <div class="hint" id="pzcCount" style="margin:0 0 4px"></div>
+    <div class="pzc-list" id="pzcList"></div>
+
+    <details class="pzc-kvb" id="pzcKvbDrawer">
+      <summary>
+        <span>Zusatzinfo: KVB-Bereitschaftspraxen (116 117)</span>
+        <span id="pzcKvbSummary" style="font-size:12px;color:var(--blue)">–/8 offen ▾</span>
+      </summary>
+      <div class="pzc-kvb-body" id="pzcKvbList"></div>
+    </details>
+
+    <div class="hint" style="margin-top:12px">
+      DIVI-Ampel = Intensivregister High-Care-Indikator (RKI, auto-aktualisiert über GitHub Actions). Verbindliche Zuweisung über ILS München / IVENA.
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<script src="pzc-catalog.js"></script>
+<script src="pzc-clinics.js"></script>
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.6.1';
-const APP_DATE = '2026-12-07';
+const APP_VERSION = '2.7.0';
+const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -1144,9 +1239,14 @@ function render(){
   document.querySelectorAll('#navSel button').forEach(b => b.classList.toggle('on', b.dataset.app === curApp()));
 
   const q = query.trim().toLowerCase();
-  // Beim Suchen immer alle Ordner durchsuchen
-  let items = state.items.filter(i => (q || !sel.length || sel.includes(i.group || 'ZNA')) &&
-    (!q || [i.name,i.w3w,i.note,i.group].join(' ').toLowerCase().includes(q)));
+  const qPzc = q ? pzcMatchQuery(query.trim()) : [];
+  // Beim Suchen immer alle Ordner durchsuchen (inkl. IVENA-PZC- & Fachrichtungs-Treffer)
+  let items = state.items.filter(i => {
+    if(!(q || !sel.length || sel.includes(i.group || 'ZNA'))) return false;
+    if(!q) return true;
+    if([i.name,i.w3w,i.note,i.group].join(' ').toLowerCase().includes(q)) return true;
+    return itemMatchesPzcOrSpec(i, query.trim(), qPzc);
+  });
 
   if(byDistance && pos){
     items.forEach(i => i._d = hasCoords(i) ? haversine(pos, i) : Infinity);
@@ -1179,15 +1279,24 @@ function render(){
 
   if(q) html += `<button class="back" id="btnBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Zurück zur Liste</button>`;
 
+  if(q && qPzc.length){
+    html += `<div class="pzc-inline-banner"><div class="pzc-inline-top"><b>IVENA PZC (${qPzc.length})</b><button type="button" id="btnOpenPzcFromSearch">Alle Kliniken &amp; Fachrichtungen →</button></div><div class="pzc-pill-row">` +
+      qPzc.slice(0, 4).map(p => `<button type="button" class="pzc-pill" data-open-pzc="${esc(p.code)}"><b>${esc(p.code)}</b><span>${esc(p.name)}</span><small>→ ${esc(pzcSpecLabels(p.specs))}</small></button>`).join('') +
+      `</div></div>`;
+  }
+
   const showFolderTag = sel.length !== 1 || !!q;
   if(items.length){
-    if(q) html += `<div class="sec">Gespeicherte Ziele</div>`;
+    if(q) html += `<div class="sec">${qPzc.length ? 'Passende ZNA-Ziele' : 'Gespeicherte Ziele'}</div>`;
     html += items.map((i, idx) => {
       const ok = hasCoords(i);
       const top = byDistance && pos && idx===0 && ok && !editing && !q;
       const grp = i.group || 'ZNA';
+      const divi = diviForItem(i);
+      const diviHtml = divi ? `<span class="divi-tag ${divi.cls}" title="DIVI-Intensiv-Indikator (${esc(divi.time)})"><i></i>${esc(divi.short)}</span>` : '';
       const info = [i.w3w ? '///' + i.w3w : '', i.note || ''].filter(Boolean).join(' · ');
-      const meta = (!ok ? '<span class="warn">Koordinaten fehlen</span>' : '') +
+      const meta = diviHtml +
+        (!ok ? '<span class="warn">Koordinaten fehlen</span>' : '') +
         (i.w3w ? `<span class="w3w">///${esc(i.w3w)}</span>` : '') +
         (i.note ? `<span class="info">${esc(i.note)}</span>` : '');
       const right = showFolderTag ? `<span class="gtag" data-c="${chipColor(grp)}"><span class="gdot" aria-hidden="true"></span>${esc(grp)}</span>` : '';
@@ -1225,6 +1334,8 @@ function render(){
   }
   L.innerHTML = html;
   const bb = $('#btnBack'); if(bb) bb.onclick = clearSearch;
+  const bop = $('#btnOpenPzcFromSearch'); if(bop) bop.onclick = () => openPzc(query.trim());
+  L.querySelectorAll('[data-open-pzc]').forEach(el => { el.onclick = () => openPzc(el.dataset.openPzc); });
   const efa = $('#emptyFAdd'); if(efa) efa.onclick = () => openEditor(null);
   const efi = $('#emptyFImp'); if(efi) efi.onclick = () => openImportFor(curF);
 }
@@ -3794,6 +3905,267 @@ $('#repBody').addEventListener('submit', async e => {
   }catch(err){ box.innerHTML = '<div class="hint">Adresssuche gerade nicht erreichbar</div>'; }
 });
 
+/* ---------- PZC / DIVI / Fachrichtungen & KVB (v2.7.0) ---------- */
+const PZC_SPEC_MAP = Object.fromEntries((window.ZNA_SPECIALTIES || []).map(s => [s.id, s]));
+let diviById = {};
+let diviFetchedAt = null;
+let pzcState = { status: 'all', specs: new Set(), q: '' };
+
+function pzcNorm(s){
+  return String(s || '').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+}
+function pzcSpecLabels(ids){
+  return (ids || []).map(id => PZC_SPEC_MAP[id]?.label || id).join(' + ');
+}
+function pzcMatchQuery(rawQ){
+  const q = pzcNorm(rawQ).trim();
+  if(!q) return [];
+  const terms = q.split(/\s+/).filter(Boolean);
+  return (window.PZC_CATALOG || []).filter(p => {
+    const hay = pzcNorm(`${p.code} ${p.name} ${p.alias || ''}`);
+    return terms.every(t => hay.includes(t));
+  });
+}
+function pzcSpecMatchesQuery(spec, rawQ){
+  const q = pzcNorm(rawQ).trim();
+  if(!q || !spec) return false;
+  const hay = pzcNorm(`${spec.label} ${spec.keywords || ''}`);
+  return q.split(/\s+/).every(t => hay.includes(t));
+}
+function clinicForItem(item){
+  const n = pzcNorm(item && item.name);
+  if(!n) return null;
+  return (window.ZNA_CLINICS || []).find(c =>
+    (c.znaNames || []).some(zn => pzcNorm(zn) === n || n.includes(pzcNorm(zn)))
+  ) || null;
+}
+function fmtDiviTime(iso){
+  if(!iso) return 'k. A.';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return 'k. A.';
+  const now = new Date();
+  const t = d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+  const same = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  return same ? `Heute ${t}` : `${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${t}`;
+}
+function diviStatusForClinic(clinic){
+  const rec = clinic && clinic.diviId ? diviById[clinic.diviId] : null;
+  const raw = rec ? rec.maxBettenStatusEinschaetzungHighCare : null;
+  const ecmo = rec ? rec.maxBettenStatusEinschaetzungEcmo : null;
+  const time = fmtDiviTime(rec && rec.letzteMeldezeitpunkt);
+  if(raw === 'VERFUEGBAR') return { code:'free', short:'DIVI Frei', label:'DIVI Verfügbar', cls:'divi-free', rank:1, time, ecmo };
+  if(raw === 'BEGRENZT') return { code:'limited', short:'DIVI Begrenzt', label:'DIVI Begrenzt', cls:'divi-limited', rank:2, time, ecmo };
+  if(raw === 'NICHT_VERFUEGBAR') return { code:'full', short:'DIVI Belegt', label:'DIVI Ausgelastet', cls:'divi-full', rank:4, time, ecmo };
+  return { code:'unknown', short:'DIVI k. A.', label:'Keine DIVI-Angabe', cls:'divi-unknown', rank:3, time, ecmo };
+}
+function diviForItem(item){
+  if((item.group || 'ZNA') !== 'ZNA') return null;
+  const clinic = clinicForItem(item);
+  if(!clinic || !clinic.diviId) return null;
+  const st = diviStatusForClinic(clinic);
+  return st.code === 'unknown' ? null : st;
+}
+function itemMatchesPzcOrSpec(item, rawQ, matchedPzc){
+  const clinic = clinicForItem(item);
+  if(!clinic) return false;
+  if(matchedPzc && matchedPzc.length){
+    if(matchedPzc.some(p => p.specs.every(s => clinic.specialties.includes(s)))) return true;
+  }
+  const q = pzcNorm(rawQ).trim();
+  const hay = pzcNorm([clinic.name, clinic.level, clinic.note, ...clinic.specialties.map(id => {
+    const sp = PZC_SPEC_MAP[id]; return sp ? `${sp.label} ${sp.keywords}` : id;
+  })].join(' '));
+  return q.split(/\s+/).every(t => hay.includes(t));
+}
+async function loadDiviLive(){
+  try{
+    const res = await fetch('data/divi-live.json?t=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) return;
+    const json = await res.json();
+    if(!json || !Array.isArray(json.data)) return;
+    const map = {};
+    json.data.forEach(e => { const id = e.krankenhausStandort && e.krankenhausStandort.id; if(id) map[id] = e; });
+    diviById = map;
+    diviFetchedAt = json.fetchedAt || null;
+    const stEl = $('#pzcDiviStatus');
+    if(stEl){
+      const t = diviFetchedAt ? new Date(diviFetchedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
+      stEl.textContent = `DIVI Live${t ? ' · ' + t : ''}`;
+    }
+    render();
+    if($('#ovPzc').classList.contains('show')) renderPzc();
+  }catch(e){}
+}
+function kvbStatusNow(p, now){
+  const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60, slot = p.hours[d];
+  if(slot){
+    const [o, c] = slot;
+    if(h >= o && h < c){
+      const left = Math.round((c - h) * 60);
+      return left <= 45
+        ? { open:true, label:`Schließt in ${left} Min`, cls:'divi-limited' }
+        : { open:true, label:`Offen bis ${c}:00`, cls:'divi-free' };
+    }
+    if(h < o) return { open:false, label:`Ab ${o}:00`, cls:'divi-unknown' };
+  }
+  return { open:false, label:'Geschlossen', cls:'divi-unknown' };
+}
+function navTargetForClinic(clinic){
+  // Bevorzuge exakte gespeicherte ZNA-Koordinaten aus state.items (z. B. Tor 6 / Liegendanfahrt)
+  const saved = state.items.find(i => (clinic.znaNames || []).some(zn => pzcNorm(zn) === pzcNorm(i.name)) && hasCoords(i));
+  return saved || { name: clinic.name, lat: clinic.lat, lon: clinic.lon };
+}
+function renderPzc(){
+  const all = (window.ZNA_CLINICS || []).map(c => ({ ...c, divi: diviStatusForClinic(c) }));
+  const matchedPzc = pzcMatchQuery(pzcState.q);
+  const pzcSpecs = new Set(matchedPzc.flatMap(p => p.specs));
+
+  $('#pzcKpiAll').textContent = all.length;
+  $('#pzcKpiFree').textContent = all.filter(c => c.divi.code === 'free').length;
+  $('#pzcKpiLim').textContent = all.filter(c => c.divi.code === 'limited').length;
+  $('#pzcKpiFull').textContent = all.filter(c => c.divi.code === 'full').length;
+  document.querySelectorAll('#pzcKpis .pzc-kpi').forEach(b => b.classList.toggle('on', b.dataset.pst === pzcState.status));
+
+  const mbox = $('#pzcMatchesBox');
+  if(pzcState.q.trim() && matchedPzc.length){
+    mbox.hidden = false;
+    mbox.innerHTML = `<div class="pzc-inline-top"><b>IVENA PZC (${matchedPzc.length})</b><small>Antippen zum Übernehmen</small></div><div class="pzc-pill-row">` +
+      matchedPzc.slice(0, 6).map(p => `<button type="button" class="pzc-pill" data-pick-pzc="${esc(p.specs.join(','))}"><b>${esc(p.code)}</b><span>${esc(p.name)}</span><small>→ ${esc(pzcSpecLabels(p.specs))}</small></button>`).join('') +
+      `</div>`;
+    mbox.querySelectorAll('[data-pick-pzc]').forEach(b => {
+      b.onclick = () => {
+        pzcState.specs = new Set(b.dataset.pickPzc.split(',').filter(Boolean));
+        pzcState.q = '';
+        $('#pzcSearch').value = '';
+        renderPzc();
+      };
+    });
+  }else{
+    mbox.hidden = true;
+    mbox.innerHTML = '';
+  }
+
+  const sbox = $('#pzcSpecs');
+  sbox.innerHTML = (window.ZNA_SPECIALTIES || []).map(sp => {
+    const cnt = all.filter(c => c.specialties.includes(sp.id)).length;
+    const on = pzcState.specs.has(sp.id);
+    const match = !on && (pzcSpecMatchesQuery(sp, pzcState.q) || pzcSpecs.has(sp.id));
+    return `<button type="button" class="pzc-spec${on?' on':''}${match?' match':''}" data-pspec="${esc(sp.id)}">${esc(sp.label)} <small>${cnt}</small></button>`;
+  }).join('');
+  sbox.querySelectorAll('[data-pspec]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.pspec;
+      if(pzcState.specs.has(id)) pzcState.specs.delete(id); else pzcState.specs.add(id);
+      renderPzc();
+    };
+  });
+
+  const q = pzcNorm(pzcState.q).trim();
+  const filtered = all.filter(c => {
+    if(pzcState.status !== 'all' && c.divi.code !== pzcState.status) return false;
+    for(const sid of pzcState.specs){ if(!c.specialties.includes(sid)) return false; }
+    if(!q) return true;
+    if(matchedPzc.length && matchedPzc.some(p => p.specs.every(s => c.specialties.includes(s)))) return true;
+    const hay = pzcNorm([c.name, c.level, c.address, c.note, ...c.specialties.map(id => {
+      const sp = PZC_SPEC_MAP[id]; return sp ? `${sp.label} ${sp.keywords}` : id;
+    })].join(' '));
+    return q.split(/\s+/).every(t => hay.includes(t));
+  }).sort((a,b) => {
+    if(a.divi.rank !== b.divi.rank) return a.divi.rank - b.divi.rank;
+    if(pos){
+      const da = haversine(pos, a), db = haversine(pos, b);
+      if(Math.abs(da - db) > 500) return da - db;
+    }
+    return a.name.localeCompare(b.name, 'de');
+  });
+
+  $('#pzcCount').textContent = `${filtered.length} von ${all.length} Münchner Notaufnahmen · Navigation startet direkt in ${APPS[curApp()]}`;
+
+  const lbox = $('#pzcList');
+  if(!filtered.length){
+    lbox.innerHTML = `<div class="vkempty">Keine Notaufnahme erfüllt alle gewählten Filter.</div>`;
+  }else{
+    lbox.innerHTML = filtered.map(c => {
+      const navT = navTargetForClinic(c);
+      const distStr = pos ? ` · ${fmtDist(haversine(pos, navT))}` : '';
+      const ecmoTag = c.divi.ecmo && c.divi.ecmo !== 'KEINE_ANGABE'
+        ? `<span class="divi-tag divi-unknown">ECMO: ${c.divi.ecmo==='VERFUEGBAR'?'Frei':c.divi.ecmo==='BEGRENZT'?'Begrenzt':'Belegt'}</span>` : '';
+      const specTags = c.specialties.map(id => {
+        const sp = PZC_SPEC_MAP[id];
+        const on = pzcState.specs.has(id) || pzcSpecs.has(id) || pzcSpecMatchesQuery(sp, pzcState.q);
+        return `<button type="button" class="pzc-ctag${on?' on':''}" data-ctag="${esc(id)}">${esc(sp ? sp.label : id)}</button>`;
+      }).join('');
+      return `<div class="pzc-card">
+        <div class="pzc-card-top">
+          <div>
+            <span class="pzc-card-lvl">${esc(c.level)}${distStr}</span>
+            <div class="pzc-card-name">${esc(c.name)}</div>
+            <div class="pzc-card-sub">${esc(c.address)} · DIVI: ${esc(c.divi.time)}</div>
+          </div>
+          <span class="divi-tag ${c.divi.cls}"><i></i>${esc(c.divi.label)}</span>
+        </div>
+        <div class="pzc-card-tags">${specTags}</div>
+        <div class="pzc-card-sub">${esc(c.note)}</div>
+        <div class="pzc-card-act">
+          <a class="btn primary small" href="${esc(navUrl(navT))}">In ${esc(APPS[curApp()])} starten ↗</a>
+          <a class="btn small" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">Tel: ${esc(c.phone)}</a>
+          ${ecmoTag}
+        </div>
+      </div>`;
+    }).join('');
+    lbox.querySelectorAll('[data-ctag]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.ctag;
+        if(pzcState.specs.has(id)) pzcState.specs.delete(id); else pzcState.specs.add(id);
+        renderPzc();
+      };
+    });
+  }
+
+  // KVB Zusatzinfo
+  const now = new Date();
+  const kvbs = (window.ZNA_KVB_PRACTICES || []).map(p => ({ ...p, st: kvbStatusNow(p, now) }))
+    .sort((a,b) => Number(b.st.open) - Number(a.st.open));
+  const nOpen = kvbs.filter(k => k.st.open).length;
+  $('#pzcKvbSummary').textContent = `${nOpen}/${kvbs.length} offen ▾`;
+  $('#pzcKvbList').innerHTML = kvbs.map(k => `
+    <div class="pzc-kvb-row">
+      <div>
+        <b>${esc(k.name)}</b>
+        <small>${esc(k.address)} · ${esc(k.tags)}</small>
+        <small>${esc(k.hoursSummary)}</small>
+      </div>
+      <div style="display:grid;gap:5px;justify-items:end;flex:none">
+        <span class="divi-tag ${k.st.cls}"><i></i>${esc(k.st.label)}</span>
+        <a class="btn small" style="padding:4px 8px;font-size:12px;text-decoration:none" href="${esc(navUrl({name:k.name,lat:k.lat,lon:k.lon}))}">Navi ↗</a>
+      </div>
+    </div>`).join('');
+}
+function openPzc(initialQ){
+  if(typeof initialQ === 'string'){
+    pzcState.q = initialQ;
+    pzcState.specs.clear();
+    pzcState.status = 'all';
+    $('#pzcSearch').value = initialQ;
+  }
+  closeAll();
+  $('#ovPzc').classList.add('show');
+  $('#ovPzc .sheet').scrollTop = 0;
+  renderPzc();
+  if(!diviFetchedAt) loadDiviLive();
+}
+$('#btnPzc').onclick = () => openPzc();
+document.querySelectorAll('#pzcKpis .pzc-kpi').forEach(b => {
+  b.onclick = () => {
+    pzcState.status = pzcState.status === b.dataset.pst ? 'all' : b.dataset.pst;
+    renderPzc();
+  };
+});
+const pzcInp = $('#pzcSearch');
+const syncPzcQ = () => { if(pzcState.q !== pzcInp.value){ pzcState.q = pzcInp.value; renderPzc(); } };
+['input','search','keyup','change'].forEach(ev => pzcInp.addEventListener(ev, syncPzcQ));
+$('#pzcReset').onclick = () => { pzcState.status='all'; pzcState.specs.clear(); pzcState.q=''; pzcInp.value=''; renderPzc(); };
+
 /* ---------- Start ---------- */
 load();
 if(window.parent !== window){
@@ -3806,6 +4178,7 @@ updSync();
 updEndBtn();
 touchUse();
 checkAppVersion();
+loadDiviLive();
 loadIls();
 starteIlsWache();
 if(!canStore) $('#storageWarn').hidden = false;
@@ -3832,6 +4205,10 @@ if(startAnsicht === 'leitstellen'){
   try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
   openIls(null);
 }
+if(startAnsicht === 'pzc'){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  openPzc('');
+}
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible'){ state.settings.lastUse = Date.now(); save(); stoppeIlsWache(); return; }
   if(resetOnReturn) clearSearch();
@@ -3839,6 +4216,7 @@ document.addEventListener('visibilitychange', () => {
   locate(true); // Standort bei jeder Rückkehr aktualisieren
   if(state.settings.autoSrv) checkServer(false);
   checkAppVersion();
+  loadDiviLive();
   loadIls(); starteIlsWache();
   if($('#ovIls').classList.contains('show')) ilsRefresh(false);
   if($('#ovVk').classList.contains('show')) vkLoad(false);
