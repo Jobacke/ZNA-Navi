@@ -93,10 +93,10 @@
   .chip.fmgmt{border-style:dashed;border-color:rgba(255,255,255,.24);background:transparent;color:#9aa8c7;padding:4px 8px}
   .chip.fmgmt:active{background:rgba(255,255,255,.1);color:#fff}
   .chip.fmgmt svg{width:14px;height:14px;flex:none;opacity:.9}
-  .chip.ilschip{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#cfd8eb}
-  .chip.ilschip svg{width:13.5px;height:13.5px;flex:none;color:#8fa0c0}
-  .chip.ilschip.known{border-color:rgba(46,194,126,.52);background:rgba(46,194,126,.14);color:#e9fff4;box-shadow:0 1px 8px rgba(46,194,126,.2)}
-  .chip.ilschip.known svg{color:#2ec27e}
+  .chip.ilschip{border-radius:8px;border:1px solid rgba(148,163,184,.28);background:rgba(148,163,184,.1);color:#cbd5e1;font-weight:600}
+  .chip.ilschip svg{width:13.5px;height:13.5px;flex:none;color:#94a3b8}
+  .chip.ilschip.known{border-color:rgba(148,163,184,.42);background:rgba(148,163,184,.16);color:#e2e8f0;box-shadow:none}
+  .chip.ilschip.known svg{color:#38bdf8}
   .status[hidden]{display:none}
   @media (max-width:390px){ .chip{padding:3.5px 8px;font-size:11.5px;gap:5px} }
   .chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -392,7 +392,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.5</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.6</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -827,7 +827,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.5';
+const APP_VERSION = '2.8.6';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
@@ -1303,8 +1303,8 @@ function render(){
   const gs = groups();
   const sel = selGroups();
   const curF = activeFolder();
-  const isOn = x => x === '__all' ? !sel.length : (sel.includes(x) || (gs.length === 1 && !sel.length));
-  const chips = gs.length > 1 ? ['__all', ...gs] : gs;
+  const isOn = x => sel.includes(x);
+  const chips = gs;
   const chipsKey = chips.join('|') + '#' + sel.join('|');
   if(render._chips !== chipsKey){
     render._chips = chipsKey;

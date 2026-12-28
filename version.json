@@ -1,1 +1,1 @@
-{"version":"2.8.5","date":"2026-12-27","notes":"PZC-Abruf im GitHub-Actions-Workflow fehlertolerant gemacht (kein Abbruch bei IVENA Geo-Block/Timeout)"}
+{"version":"2.8.6","date":"2026-12-28","notes":"ILS-Button neutral statt grün gestaltet (klar von Kategorien unterscheidbar) & Button „Alle“ entfernt"}
