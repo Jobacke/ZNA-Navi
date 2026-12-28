@@ -392,7 +392,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.6</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.7</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -418,7 +418,7 @@
   <div class="toolrow">
     <button type="button" class="ilsbtn" id="btnNavToggle" title="Navigations-App wechseln" aria-label="Navigations-App wechseln" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span id="btnNavTxt">Apple</span><span class="chev" aria-hidden="true">▾</span></button>
     <button type="button" class="ilsbtn" id="btnVk" title="Verkehrslage: Sperrungen, Staus, Baustellen" aria-label="Verkehrslage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l4.5 16h-13z"/><path d="M7.6 11.5h8.8M6.4 15.5h11.2"/><path d="M3 19h18"/></svg><span>Verkehr</span></button>
-    <a class="endbtn" id="endBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span class="lg">Fahrt beenden</span><span class="sm">Beenden</span></a>
+    <a class="endbtn" id="endBtn" href="#" title="Blitzer.de in den Ruhemodus versetzen" aria-label="Blitzer beenden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff5470" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z"/><path d="M3 3l18 18"/></svg><span>Blitzer aus</span></a>
   </div>
   <div class="navsel" id="navSel" aria-label="Navigations-App" hidden>
     <button type="button" data-app="waze">Waze<span class="op">↗</span></button><button type="button" data-app="gmaps"><span class="lg">Google Maps</span><span class="sm">Google</span><span class="op">↗</span></button><button type="button" data-app="apple"><span class="lg">Apple Karten</span><span class="sm">Apple</span><span class="op">↗</span></button><button type="button" data-app="here"><span class="lg">HERE WeGo</span><span class="sm">HERE</span><span class="op">↗</span></button>
@@ -827,7 +827,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.6';
+const APP_VERSION = '2.8.7';
 const APP_DATE = '2026-12-27';
 
 /* ---------- Speicher ---------- */
