@@ -1701,6 +1701,7 @@
 #viewNotes #app-screen.hidden {
   display: none !important;
 }
+#viewNotes #fab-record,
 #viewNotes .fab-record {
   display: none !important;
 }
