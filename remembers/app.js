@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '3.0.4';
+const APP_VERSION = '3.0.5';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -3492,7 +3492,7 @@ async function handleAuthSubmit(e) {
         }
     } catch (error) {
         console.error('Auth Error:', error);
-        let msg = 'Ein Fehler ist aufgetreten.';
+        let msg = `Ein Fehler ist aufgetreten (${error.code || error.message || 'unbekannt'}).`;
         const code = error.code;
         if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
             msg = 'E-Mail oder Passwort falsch.';
@@ -3500,6 +3500,12 @@ async function handleAuthSubmit(e) {
             msg = 'Diese E-Mail wird bereits verwendet.';
         } else if (code === 'auth/weak-password') {
             msg = 'Passwort ist zu schwach (min 6 Zeichen).';
+        } else if (code === 'auth/operation-not-allowed') {
+            msg = 'E-Mail/Passwort ist in Firebase nicht aktiviert – bitte oben „Mit Google anmelden“ nutzen.';
+        } else if (code === 'auth/unauthorized-domain') {
+            msg = 'Domain in Firebase noch nicht freigegeben (bitte kurz warten oder neu laden).';
+        } else if (code === 'auth/too-many-requests') {
+            msg = 'Zu viele Versuche – bitte kurz warten oder „Mit Google anmelden“ nutzen.';
         }
         els.loginError.textContent = msg;
         els.loginError.classList.remove('hidden');
