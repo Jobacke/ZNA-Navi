@@ -1702,7 +1702,7 @@
   display: none !important;
 }
 #viewNotes .fab-record {
-  bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  display: none !important;
 }
 #viewNotes .modal {
   position: fixed !important;
