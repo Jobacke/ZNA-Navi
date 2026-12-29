@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.3';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -267,6 +267,7 @@ import {
     query,
     orderBy,
     where,
+    onSnapshot,
     serverTimestamp,
     Timestamp,
     enableIndexedDbPersistence,
@@ -3938,6 +3939,15 @@ async function initApp(user) {
     // Load data
     await Promise.all([loadCategories(), loadNotes(), loadTechnicalTerms(), loadAiSettings()]);
 
+    // Cloud-Sync Banner + Echtzeit-Sync (onSnapshot) zwischen iPhone & Mac
+    updateCloudSyncBanner(user);
+    if (!user.isLocalDefault) {
+        startRealtimeSync(user);
+        syncOfflineNotes().catch(() => {});
+    } else {
+        stopRealtimeSync();
+    }
+
     // Color Migration (visual only, for old purple data)
     state.categories.forEach(c => {
         // Aggressive check for ANY purple variant or default
@@ -4507,6 +4517,83 @@ async function checkAppUpdateManual() {
     }
 });
 
+
+// ============================================================
+// REALTIME CLOUD SYNC (iPhone <-> Mac via Firestore onSnapshot)
+// ============================================================
+let unsubNotesSnap = null;
+let unsubCatsSnap = null;
+
+function stopRealtimeSync() {
+    if (unsubNotesSnap) { try { unsubNotesSnap(); } catch {} unsubNotesSnap = null; }
+    if (unsubCatsSnap) { try { unsubCatsSnap(); } catch {} unsubCatsSnap = null; }
+}
+
+function startRealtimeSync(user) {
+    stopRealtimeSync();
+    if (!user || user.isLocalDefault) return;
+    try {
+        const notesQ = query(
+            collection(db, 'users', user.uid, 'notes'),
+            orderBy('createdAt', 'desc')
+        );
+        unsubNotesSnap = onSnapshot(notesQ, (snap) => {
+            const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            // Behalte noch nicht synchronisierte Offline-Notizen (temp_*)
+            const pendingLocal = (state.notes || []).filter(n => n.isOffline && String(n.id || '').startsWith('temp_'));
+            state.notes = [...pendingLocal, ...remote];
+            writeLocalNotes(remote);
+            filterNotes();
+            emitRemembersUpdated();
+        }, (err) => {
+            console.warn('Realtime notes sync error:', err);
+        });
+
+        const catsQ = query(
+            collection(db, 'users', user.uid, 'categories'),
+            orderBy('name')
+        );
+        unsubCatsSnap = onSnapshot(catsQ, (snap) => {
+            if (!snap.empty) {
+                state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                writeLocalCats(state.categories);
+                renderCategoryFilter();
+                renderCategorySelect();
+            }
+        }, () => {});
+    } catch (e) {
+        console.warn('startRealtimeSync failed:', e);
+    }
+}
+
+function updateCloudSyncBanner(user) {
+    const appMain = document.querySelector('#viewNotes .app-main');
+    if (!appMain) return;
+    let banner = document.getElementById('cloud-sync-banner');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'cloud-sync-banner';
+        appMain.insertBefore(banner, appMain.firstChild);
+    }
+    if (!user || user.isLocalDefault) {
+        banner.className = 'cloud-sync-banner local';
+        banner.innerHTML = `
+            <div class="csb-text"><strong>⚠️ Nur lokal gespeichert</strong><span>Kein Sync zwischen iPhone &amp; Mac – bitte Cloud-Konto anmelden.</span></div>
+            <button type="button" class="csb-btn" id="csb-login-btn">Anmelden</button>
+        `;
+        const btn = document.getElementById('csb-login-btn');
+        if (btn) btn.onclick = () => showLogin();
+    } else {
+        banner.className = 'cloud-sync-banner synced';
+        banner.innerHTML = `<div class="csb-text"><strong>☁️ Cloud-Sync aktiv (Live)</strong><span>${user.email || 'Verbunden'} · iPhone ↔ Mac</span></div>`;
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.user && !state.user.isLocalDefault) {
+        syncOfflineNotes().catch(() => {});
+    }
+});
 
 // ============================================================
 // ZNA-NAVI v3.0.0 UNIFIED BRIDGE API
