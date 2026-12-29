@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-np.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-np.png">
 <link rel="icon" href="favicon-np-64.png">
+<link rel="stylesheet" href="remembers/style.css">
 <style>
   :root{
     --bg:#0b1020; --panel:#141b2f; --panel2:#1b2440; --line:#2a3555;
@@ -385,14 +386,48 @@
   .pzc-kvb-body{padding:10px 12px;display:grid;gap:7px;border-top:1px solid var(--line)}
   .pzc-kvb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12.5px}
   .pzc-kvb-row small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+  /* === Unified 2-Mode Shell & Bottom Dock (v3.0.0) === */
+  .app-view{display:none;flex:1 1 auto;min-height:0;min-width:0;flex-direction:column;overflow:hidden}
+  .app-view.active{display:flex}
+  #scroller{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}
+  .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .app-dock{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(8,12,24,.96) 0%,#04070f 100%);border-top:1px solid rgba(255,255,255,.1);z-index:40}
+  body.kbd .app-dock{display:none!important}
+  .dock-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#9aa8c7;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
+  .dock-btn svg{width:18px;height:18px;flex:none}
+  .dock-btn.active{background:rgba(51,204,255,.15);border-color:rgba(51,204,255,.5);color:#ffffff;box-shadow:0 2px 10px rgba(51,204,255,.18)}
+  .dock-badge{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:#eef2fb;font-variant-numeric:tabular-nums}
+  .dock-btn.active .dock-badge{background:rgba(51,204,255,.32);color:#fff}
+  .dock-mic{flex:0 0 auto;width:46px;height:40px;border-radius:12px;border:1px solid rgba(224,40,60,.55);
+    background:linear-gradient(135deg,#e52d42,#b91c2e);color:#fff;display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 3px 12px rgba(224,40,60,.32);transition:transform .12s}
+  .dock-mic:active{transform:scale(.94)}
+  .dock-mic svg{width:19px;height:19px}
+
+  /* Cross-Link Badges & Cards */
+  .note-pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:750;padding:1px 7px;border-radius:999px;
+    background:rgba(167,139,250,.18);color:#c4b5fd;border:1px solid rgba(167,139,250,.45);cursor:pointer;vertical-align:middle;white-space:nowrap}
+  html[data-theme="light"] .note-pill{background:rgba(124,58,237,.11);color:#6d28d9;border-color:rgba(124,58,237,.35)}
+  .note-search-card{display:grid;gap:4px;padding:11px 13px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);
+    border-left:4px solid #a78bfa;background:var(--panel);color:var(--text);text-align:left;width:100%;cursor:pointer}
+  .note-search-card b{font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .note-search-card small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ils-notes-box{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;gap:7px}
+  .ils-note-row{padding:7px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:13px}
+  .ils-note-row small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
 </style>
 </head>
 <body>
 
+<div id="viewNavi" class="app-view active">
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v2.8.7</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v3.0.0</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -438,6 +473,528 @@
 </div>
 
 <button class="fab" id="fab">+ Ziel</button>
+</div>
+
+<!-- ========== NOTIZEN (REMEMBERS v5.5.1 INTEGRIERT) ========== -->
+<div id="viewNotes" class="app-view">
+<!-- Service Worker managed in app.js -->
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loading-screen">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ========== LOGIN SCREEN ========== -->
+  <div id="login-screen" class="hidden">
+    <div class="login-container">
+      <img src="remembers/icon-192.png" alt="App Icon" class="login-logo">
+      <h1 class="login-title">Sprachnotizen</h1>
+      <p class="login-subtitle">Nimm deine Gedanken auf, organisiere sie in Bereichen und finde sie jederzeit wieder.
+      </p>
+      <button id="login-google-btn" class="login-btn google-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+            fill="#4285F4" />
+          <path
+            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            fill="#34A853" />
+          <path
+            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+            fill="#FBBC05" />
+          <path
+            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+            fill="#EA4335" />
+        </svg>
+        Mit Google anmelden
+      </button>
+
+      <div class="auth-divider">
+        <span>oder mit E-Mail</span>
+      </div>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div class="auth-input-group hidden" id="auth-name-group">
+          <input type="text" id="auth-name" class="auth-input" placeholder="Dein Name" autocomplete="name">
+        </div>
+        <div class="auth-input-group">
+          <input type="email" id="auth-email" class="auth-input" placeholder="E-Mail Adresse" required
+            autocomplete="username">
+        </div>
+        <div class="auth-input-group">
+          <input type="password" id="auth-password" class="auth-input" placeholder="Passwort" required
+            autocomplete="current-password">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="login-btn primary-btn">Anmelden</button>
+        <button type="button" id="auth-skip-btn" class="login-btn" style="margin-top:8px;background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--border);">Direkt als Johannes öffnen (ohne Passwort)</button>
+      </form>
+
+      <div class="auth-links">
+        <button type="button" id="auth-toggle-btn" class="text-link">Noch kein Konto? Registrieren</button>
+        <button type="button" id="auth-forgot-btn" class="text-link secondary">Passwort vergessen?</button>
+      </div>
+      <div id="login-error" class="login-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN APP ========== -->
+  <div id="app" class="hidden">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-brand" style="min-width:0;flex:1;overflow:hidden">
+          <img src="remembers/icon-192.png" alt="" class="header-brand-icon" style="flex-shrink:0">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0">
+            <h1 style="line-height:1.1;font-size:clamp(18px,5.2vw,22px)">Sprachnotizen</h1>
+            <span id="version-header-badge" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen" style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.9);cursor:pointer;white-space:nowrap;line-height:1.3">v5.5.1</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-categories" class="header-btn" title="Kategorien verwalten">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+            </svg>
+          </button>
+          <button id="btn-user-menu" class="header-btn" title="Menü">
+            <div id="header-avatar" class="header-avatar"></div>
+          </button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <input id="search-input" type="search" placeholder="Notizen durchsuchen…" autocomplete="off">
+      </div>
+
+      <!-- User Menu Dropdown -->
+      <div id="user-menu" class="user-menu">
+        <div class="user-menu-header">
+          <div id="user-menu-name" class="user-menu-name"></div>
+          <div id="user-menu-email" class="user-menu-email"></div>
+        </div>
+        <button id="btn-manage-categories" class="user-menu-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+          </svg>
+          Kategorien verwalten
+        </button>
+        <button id="btn-manage-terms" class="user-menu-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+            <line x1="9" y1="20" x2="15" y2="20"></line>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          Fachbegriffe
+        </button>
+        <button id="btn-ai-settings" class="user-menu-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"></path>
+            <path d="M16 10v1a4 4 0 0 1-8 0v-1"></path>
+            <line x1="12" y1="15" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+          KI-Spracherkennung
+        </button>
+        <button id="btn-faq" class="user-menu-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Hilfe & FAQ
+        </button>
+        <button id="btn-toggle-passlock" class="user-menu-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="passlock-menu-label">Passwort beim Start: Aus</span>
+        </button>
+        <button id="btn-logout" class="user-menu-item danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+          </svg>
+          <span id="logout-menu-label">Abmelden</span>
+        </button>
+        <div class="user-menu-footer" id="app-version-menu" style="padding: 12px; font-size: 11px; text-align: center; color: white; cursor: pointer;" title="Tippen zum Prüfen &amp; Laden neuer Versionen">
+          Version <span id="app-version-display">5.5.1</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Filter -->
+    <div id="category-filter" class="category-filter">
+      <!-- Dynamically populated -->
+    </div>
+
+    <!-- Notes List -->
+    <main class="notes-container">
+      <div class="notes-header">
+        <span id="notes-count" class="notes-count"></span>
+      </div>
+      <div id="notes-list" class="notes-list">
+        <!-- Dynamically populated -->
+      </div>
+    </main>
+
+    <!-- FAB -->
+    <button id="fab-record" class="fab" title="Neue Aufnahme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+        <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ========== RECORD MODAL ========== -->
+  <div id="record-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2>Neue Aufnahme</h2>
+        <button id="record-modal-close" class="modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Recording Section -->
+      <div id="transcript-preview" class="transcript-preview hidden">
+        <p id="transcript-placeholder" class="transcript-placeholder">Spreche, um Text zu sehen...</p>
+        <p id="transcript-text" class="transcript-text hidden"></p>
+      </div>
+
+      <div id="record-section" class="record-section">
+        <div id="record-timer" class="record-timer">00:00</div>
+        <div id="record-visualizer" class="record-visualizer">
+          <!-- Bars generated by JS -->
+        </div>
+        <p id="record-status" class="record-status">Tippe zum Aufnehmen</p>
+        <div class="record-btn-container">
+          <button id="record-discard-btn" class="record-secondary-btn hidden" title="Verwerfen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+            </svg>
+          </button>
+          <button id="record-btn" class="record-btn" title="Aufnahme starten/stoppen">
+            <div class="record-icon"></div>
+          </button>
+          <button id="record-done-btn" class="record-secondary-btn hidden" title="Fertig">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Save Form (shown after recording) -->
+      <div id="save-form" class="save-form hidden">
+        <div class="form-group">
+          <label class="form-label" for="note-title">Titel</label>
+          <input id="note-title" class="form-input" type="text" placeholder="Titel der Notiz…" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategorie</label>
+          <div id="category-select" class="category-select-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="form-label" for="note-transcript" style="margin-bottom:0;">Transkript (bearbeitbar)</label>
+              <span id="ai-transcript-badge" class="hidden" style="font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(234, 179, 8, 0.2); color:var(--primary-light); font-weight:600; display:inline-flex; align-items:center; gap:4px;">✨ KI-optimiert</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="retranscribe-ai-btn" type="button" class="btn btn-sm btn-secondary" style="font-size:11px; padding:3px 8px; flex:none;"
+                title="Mit medizinischer KI aus Audio neu transkribieren">🎙️ KI-Präzision</button>
+              <button id="summarize-btn" type="button" class="sum-pill-btn" style="height:26px; padding:0 9px; font-size:11px; flex:none;"
+                title="Gleiche Materialien automatisch aufsummieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="12" height="12" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H6l6 7-6 7h12"/></svg>
+                <span>Summe</span>
+              </button>
+              <button id="toggle-terms-inline" type="button" class="btn btn-sm btn-secondary"
+                style="font-size:11px; padding:3px 8px; flex:none;">+ Fachbegriff</button>
+            </div>
+          </div>
+
+          <div id="inline-terms-container" class="hidden"
+            style="margin-bottom:8px; padding:8px; background:var(--bg-elevated); border-radius:var(--radius-md); border:1px solid var(--border);">
+            <div class="search-container" style="margin-bottom: 8px; position: relative;">
+              <input id="inline-term-search" type="text" class="search-input" placeholder="Wort suchen..."
+                style="width:100%;padding:8px;font-size:13px;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text-primary);background:var(--bg);">
+              <div id="inline-term-action" class="hidden"
+                style="position:absolute; right:4px; top:50%; transform:translateY(-50%);">
+                <button id="inline-use-term-btn" class="btn btn-sm btn-secondary"
+                  style="padding:2px 6px; font-size:11px;">Übernehmen</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <input id="inline-term-wrong" type="text" class="term-input" placeholder="Falsch"
+                style="flex:1; padding:6px; font-size:13px;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text-primary);background:var(--bg);">
+              <input id="inline-term-correct" type="text" class="term-input" placeholder="Richtig"
+                style="flex:1; padding:6px; font-size:13px;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text-primary);background:var(--bg);">
+              <button id="inline-add-term-btn" class="btn btn-primary" style="padding:6px 10px;">+</button>
+            </div>
+            <div id="inline-terms-status"
+              style="font-size:11px; color:var(--text-muted); margin-top:4px; min-height:16px;"></div>
+          </div>
+
+          <textarea id="note-transcript" class="form-input textarea"
+            placeholder="Hier erscheint der erkannte Text..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button id="save-cancel-btn" class="btn btn-secondary">Zurück</button>
+          <button id="save-btn" class="btn btn-primary">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CATEGORIES MODAL ========== -->
+  <div id="categories-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="categories-modal-title">Kategorien</h2>
+        <button id="categories-modal-close" class="modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Category List View -->
+      <div id="categories-list-view">
+        <div id="categories-list" class="categories-list">
+          <!-- Dynamically populated -->
+        </div>
+        <button id="add-category-btn" class="add-category-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Neue Kategorie
+        </button>
+      </div>
+
+      <!-- Category Form View -->
+      <div id="category-form-view" class="category-form hidden">
+        <div class="form-group">
+          <label class="form-label" for="category-name">Name</label>
+          <input id="category-name" class="form-input" type="text" placeholder="Kategorie-Name…" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Farbe</label>
+          <div id="color-picker" class="color-picker-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Icon</label>
+          <div id="icon-picker" class="icon-picker-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="category-cancel-btn" class="btn btn-secondary">Abbrechen</button>
+          <button id="category-save-btn" class="btn btn-primary">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TERMS MODAL ========== -->
+  <div id="terms-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title">Fachbegriffe <span id="terms-count"
+            style="font-size:0.8em;opacity:0.6;font-weight:normal;"></span></h2>
+        <button id="terms-modal-close" class="modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="padding: 0 4px 20px 4px;">
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px;">
+          Füge Wörter hinzu, die oft falsch verstanden werden.
+        </p>
+
+        <div class="search-container" style="margin-bottom: 12px; position: relative;">
+          <input id="term-search" type="text" class="search-input" placeholder="Suchen..."
+            style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-primary);">
+          <div id="term-search-action" class="hidden"
+            style="position:absolute; right:8px; top:50%; transform:translateY(-50%);">
+            <button id="use-search-term-btn" class="btn btn-sm btn-secondary" style="padding:4px 8px; font-size:12px;">
+              Als "Falsch" übernehmen
+            </button>
+          </div>
+        </div>
+
+        <div id="terms-list" class="terms-list">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div
+          style="background:var(--bg-elevated);padding:12px;border-radius:var(--radius-md);border:1px solid var(--border);">
+          <h3 style="font-size:0.9rem;margin-bottom:8px;color:var(--text-secondary);">Neuer Begriff</h3>
+          <div class="term-input-group">
+            <input id="term-wrong" type="text" class="term-input" placeholder="Falsches Wort (z.B. rtw)">
+          </div>
+          <div class="term-input-group">
+            <input id="term-correct" type="text" class="term-input" placeholder="Korrekter Begriff (z.B. RTW)">
+          </div>
+          <button id="add-term-btn" class="btn btn-primary" style="width:100%;">Hinzufügen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== AI SETTINGS MODAL ========== -->
+  <div id="ai-settings-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title">🎙️ KI-Spracherkennung & Audio</h2>
+        <button id="ai-settings-modal-close" class="modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="padding: 0 4px 20px 4px;">
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:16px;line-height:1.5;">
+          Die App nutzt eine <strong>mehrstufige Hybrid-Erkennung</strong> mit aktiver Störgeräuschfilterung (Hochpass- & Sprachfrequenzfilter + Kompressor) und einem umfangreichen <strong>medizinischen Fachwörterbuch</strong>.
+        </p>
+
+        <div style="background:var(--bg-elevated);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:600;font-size:0.95rem;">Status der Erkennungs-Engine</span>
+            <span id="ai-engine-status-badge" style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(52, 211, 153, 0.15);color:var(--success);font-weight:600;">Aktiv</span>
+          </div>
+          <p id="ai-engine-status-desc" style="font-size:0.82rem;color:var(--text-muted);line-height:1.4;">
+            Prüfe verfügbare KI-Modelle...
+          </p>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="ai-gemini-key">Google Gemini API-Key (optional für direkte Multimodale Audio-KI)</label>
+          <input id="ai-gemini-key" type="password" class="form-input" placeholder="AIzaSy... (leer lassen für Firebase AI / Standard)" autocomplete="off" style="font-size:14px;">
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;line-height:1.4;">
+            Mit Gemini 2.5 Flash oder Groq Whisper Large v3 wird die tatsächliche Audiodatei nach dem Stoppen nochmals komplett mit deinem medizinischen Vokabular analysiert – ideal bei starken Umgebungsgeräuschen (z.B. im RTW/Fahrzeug).
+          </p>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="ai-groq-key">Groq API-Key (optional für extrem schnelles Whisper Large v3)</label>
+          <input id="ai-groq-key" type="password" class="form-input" placeholder="gsk_... (optional)" autocomplete="off" style="font-size:14px;">
+        </div>
+
+        <div class="form-group" style="margin-bottom:20px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:var(--text-primary);">
+            <input id="ai-noise-filter-toggle" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--primary);">
+            <span><strong>Rettungsdienst-Audiofilter aktivieren</strong> (filtert Motor-/Fahrgeräusche unter 85 Hz und verstärkt leise Sprache automatisch)</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button id="ai-settings-test-btn" type="button" class="btn btn-secondary">Verbindung testen</button>
+          <button id="ai-settings-save-btn" type="button" class="btn btn-primary">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FAQ MODAL ========== -->
+  <div id="faq-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title">Hilfe & FAQ</h2>
+        <button id="faq-modal-close" class="modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="faq-content" style="padding-bottom:20px;line-height:1.6;color:var(--text-secondary);">
+        <!-- Content injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CONFIRM DIALOG ========== -->
+  <div id="confirm-dialog" class="confirm-dialog hidden">
+    <div class="confirm-dialog-content">
+      <div id="confirm-icon" class="confirm-dialog-icon">⚠️</div>
+      <h3 id="confirm-title">Bist du sicher?</h3>
+      <p id="confirm-message">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+      <div class="confirm-dialog-actions">
+        <button id="confirm-cancel" class="btn btn-secondary">Abbrechen</button>
+        <button id="confirm-ok" class="btn btn-danger">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== UPLOAD OVERLAY ========== -->
+  <div id="upload-overlay" class="uploading-overlay hidden">
+    <div class="spinner"></div>
+    <div class="uploading-text">Wird gespeichert…</div>
+    <div class="upload-progress">
+      <div id="upload-progress-fill" class="upload-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========== SCRIPTS ========== -->
+</div>
+
+<!-- ========== UNIFIED BOTTOM DOCK (v3.0.0) ========== -->
+<nav id="appDock" class="app-dock" aria-label="App-Bereiche">
+  <button type="button" class="dock-btn active" id="dockNavi" data-view="navi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+    <span>Navi</span>
+  </button>
+  <button type="button" class="dock-mic" id="dockQuickRec" title="Schnelle Sprachnotiz aufnehmen" aria-label="Schnelle Sprachnotiz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  </button>
+  <button type="button" class="dock-btn" id="dockNotes" data-view="notes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    <span>Notizen</span>
+    <span class="dock-badge" id="dockNotesBadge" hidden>0</span>
+  </button>
+</nav>
 
 <!-- Editor -->
 <div class="ov" id="ovEdit">
@@ -827,8 +1384,8 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '2.8.7';
-const APP_DATE = '2026-12-27';
+const APP_VERSION = '3.0.0';
+const APP_DATE = '2026-12-29';
 
 /* ---------- Speicher ---------- */
 const KEY = 'zna-navi-v1';
@@ -1375,8 +1932,10 @@ function render(){
       const grp = i.group || 'ZNA';
       const divi = diviForItem(i);
       const diviHtml = divi ? `<span class="divi-tag ${divi.cls}" title="DIVI-Intensiv-Indikator (${esc(divi.time)})"><i></i>${esc(divi.short)}</span>` : '';
+      const tNotes = notesForQuery(i.name);
+      const noteHtml = tNotes.length ? `<span class="note-pill" role="button" data-open-notes="${esc(i.name)}" title="${tNotes.length} Notiz(en) zu ${esc(i.name)} anzeigen">📝 ${tNotes.length}</span>` : '';
       const info = [i.w3w ? '///' + i.w3w : '', i.note || ''].filter(Boolean).join(' · ');
-      const meta = diviHtml +
+      const meta = diviHtml + noteHtml +
         (!ok ? '<span class="warn">Koordinaten fehlen</span>' : '') +
         (i.w3w ? `<span class="w3w">///${esc(i.w3w)}</span>` : '') +
         (i.note ? `<span class="info">${esc(i.note)}</span>` : '');
@@ -1385,6 +1944,18 @@ function render(){
         icon: editing || !ok ? ICON_PEN : ICON_ARROW, name: i.name, title: [i.name, grp, info].filter(Boolean).join(' – '),
         icon2: (ok && i.w3w) ? ICON_GRID : '', dist: (i._d != null && isFinite(i._d)) ? fmtDist(i._d) : '', meta, right });
     }).join('');
+  }
+
+  if(q.length >= 2 && !editing){
+    const matchedNotes = notesForQuery(query.trim());
+    if(matchedNotes.length){
+      html += `<div class="sec">Passende Notizen (${matchedNotes.length})</div>`;
+      html += matchedNotes.slice(0, 4).map(n => {
+        const dt = n.createdAt ? new Date(n.createdAt.seconds ? n.createdAt.seconds * 1000 : n.createdAt).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) : '';
+        const txt = (n.summary || n.transcript || '').slice(0, 110);
+        return `<button type="button" class="note-search-card" data-open-notes="${esc(n.title || query.trim())}"><b><span>📝 ${esc(n.title || 'Sprachnotiz')}</span><small>${esc(dt)}</small></b>${txt ? `<small>${esc(txt)}</small>` : ''}</button>`;
+      }).join('');
+    }
   }
 
   if(q.length >= 3 && !editing){
@@ -1417,6 +1988,12 @@ function render(){
   const bb = $('#btnBack'); if(bb) bb.onclick = clearSearch;
   const bop = $('#btnOpenPzcFromSearch'); if(bop) bop.onclick = () => openPzc(query.trim());
   L.querySelectorAll('[data-open-pzc]').forEach(el => { el.onclick = () => openPzc(el.dataset.openPzc); });
+  L.querySelectorAll('[data-open-notes]').forEach(el => {
+    el.onclick = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      if(window.__remembers) window.__remembers.filterBySearch(el.dataset.openNotes);
+    };
+  });
   const efa = $('#emptyFAdd'); if(efa) efa.onclick = () => openEditor(null);
   const efi = $('#emptyFImp'); if(efi) efi.onclick = () => openImportFor(curF);
 }
@@ -1659,6 +2236,16 @@ function cleanSpoken(t){
     s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?:bei|in)\s+(?=[A-ZÄÖÜ])/g, '$1, ');
     s = s.replace(/\b(\d{1,4}[a-h]?)\s+(?=(?:\d{5}\s)?[A-ZÄÖÜ][a-zäöüß-]+$)/g, '$1, ');
   }
+  try{
+    const terms = window.__remembers && window.__remembers.getTerms ? window.__remembers.getTerms() : null;
+    if(terms){
+      for(const [wrong, right] of Object.entries(terms)){
+        if(!wrong || wrong.length < 2) continue;
+        const escW = wrong.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        s = s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escW}(?![\\p{L}\\p{N}])`, 'giu'), right);
+      }
+    }
+  }catch(e){}
   return s.replace(/\s+,/g, ',').trim();
 }
 function groqBoardSave(){
@@ -2877,6 +3464,24 @@ function ilsEditSave(){
 /* Ansicht */
 const ICON_ILS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="1.6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M12 11l-3.5 10M12 11l3.5 10M9.6 18h4.8"/></svg>';
 const funkHTML = f => f.length ? `<div class="funk">📻 ${f.map(esc).join('<br>📻 ')}</div>` : '';
+$('#ilsBody').addEventListener('click', ev => {
+  const addBtn = ev.target.closest('#ilsAddNote');
+  if(addBtn && window.__remembers){
+    const nm = addBtn.dataset.ilsName || 'ILS';
+    closeAll();
+    window.__remembers.openNewNoteWithContext({
+      title: nm,
+      categoryName: 'JUH',
+      transcriptPrefix: `${nm} (${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr): `
+    });
+    return;
+  }
+  const openN = ev.target.closest('[data-ils-open-note]');
+  if(openN && window.__remembers){
+    closeAll();
+    window.__remembers.filterBySearch(openN.dataset.ilsOpenNote);
+  }
+});
 function openIls(name){
   closeAll();
   ilsSel = name || null; ilsListTop = 0; ilsEditing = false;
@@ -2921,6 +3526,11 @@ function renderIls(force){
         <h3>Zuständigkeitsbereich</h3><div class="help"><ul>${e.kreise.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
         <h3>Funkgruppen</h3><div class="help">${e.funk.length ? e.funk.map(f => '📻 ' + esc(f)).join('<br>') : 'Keine Funkgruppen hinterlegt – über „Bearbeiten“ ergänzen.'}</div>
         ${status}
+        ${(() => {
+          const inotes = notesForQuery(e.name);
+          const rows = inotes.slice(0, 3).map(n => `<div class="ils-note-row" data-ils-open-note="${esc(n.title || e.name)}"><b>📝 ${esc(n.title || 'Notiz')}</b><small>${esc((n.summary || n.transcript || '').slice(0, 90))}</small></div>`).join('');
+          return `<h3>Notizen zu ${esc(e.name)}</h3><div class="ils-notes-box">${rows || '<div class="hint" style="margin:0">Noch keine Notizen zu dieser Leitstelle.</div>'}<button class="btn small" type="button" id="ilsAddNote" data-ils-name="${esc(e.name)}">🎙️ Notiz zu ${esc(e.name)}</button></div>`;
+        })()}
         <div class="row" style="margin-top:12px"><button class="btn" type="button" id="ilsEdit">✏️ Bearbeiten</button></div>
         <div class="hint">Zuständigkeit nach AVBayRDG Anlage 1 (Rettungsdienstbereiche). Entfernung: Luftlinie zum Ort der ILS (Ortsmitte, ungefähr).</div>
       </div>`;
@@ -4201,6 +4811,7 @@ function renderPzc(){
         <div class="pzc-card-act">
           <a class="btn nav-subtle" data-pzc-nav="${esc(c.id)}" href="${esc(navUrl(navT))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>${esc(APPS[curApp()])} ↗</a>
           <a class="btn small" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">Tel: ${esc(c.phone)}</a>
+          <button type="button" class="btn nav-subtle" data-pzc-note="${esc(c.id)}" title="Einsatz-Notiz zu ${esc(c.name)} aufnehmen">🎙️ Notiz</button>
           ${ecmoTag}
         </div>
       </div>`;
@@ -4216,6 +4827,21 @@ function renderPzc(){
       a.onclick = () => {
         const c = filtered.find(x => x.id === a.dataset.pzcNav);
         if(c && c.navT && !c.navT._fallback) countUse(c.navT);
+      };
+    });
+    lbox.querySelectorAll('[data-pzc-note]').forEach(btn => {
+      btn.onclick = () => {
+        const c = filtered.find(x => x.id === btn.dataset.pzcNote);
+        if(!c || !window.__remembers) return;
+        const pzcHit = matchedPzc[0];
+        const pzcTxt = pzcHit ? ` · PZC ${pzcHit.code} (${pzcHit.name})` : (pzcState.specs.size ? ` · ${pzcSpecLabels([...pzcState.specs])}` : '');
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+        closeAll();
+        window.__remembers.openNewNoteWithContext({
+          title: `${c.name}${pzcHit ? ' · PZC ' + pzcHit.code : ''}`,
+          categoryName: 'JUH',
+          transcriptPrefix: `Klinik: ${c.name}${pzcTxt}\nZeit: ${nowStr} Uhr\n`
+        });
       };
     });
   }
@@ -4314,6 +4940,60 @@ const btnReloadPzc = $('#btnReloadPzc');
 if(btnReloadPzc) btnReloadPzc.onclick = reloadPzcAndDivi;
 updPzcSettingsInfo();
 
+
+/* ---------- Unified Shell & Remembers Cross-Links (v3.0.0) ---------- */
+function notesForQuery(raw){
+  const q = pzcNorm(raw).trim();
+  if(!q || q.length < 3) return [];
+  const notes = window.__remembers && window.__remembers.getNotes ? window.__remembers.getNotes() : [];
+  const terms = q.split(/\s+/).filter(t => t.length >= 2);
+  if(!terms.length) return [];
+  return notes.filter(n => {
+    const hay = pzcNorm(`${n.title || ''} ${n.transcript || ''} ${n.summary || ''}`);
+    return terms.every(t => hay.includes(t));
+  });
+}
+function syncSharedGroqKey(){
+  try{
+    if(!window.__remembers) return;
+    const zKey = (state.settings && state.settings.groqKey || '').trim();
+    const rKey = (window.__remembers.getGroqKey() || '').trim();
+    if(rKey && !zKey){
+      state.settings.groqKey = rKey; save();
+    }else if(zKey && !rKey){
+      window.__remembers.setGroqKey(zKey);
+    }
+  }catch(e){}
+}
+function updateDockBadge(){
+  const b = $('#dockNotesBadge');
+  if(!b) return;
+  const n = window.__remembers && window.__remembers.getNotes ? window.__remembers.getNotes().length : 0;
+  b.textContent = n;
+  b.hidden = n <= 0;
+}
+function switchAppView(view){
+  const isNotes = view === 'notes';
+  $('#viewNavi').classList.toggle('active', !isNotes);
+  $('#viewNotes').classList.toggle('active', isNotes);
+  $('#dockNavi').classList.toggle('active', !isNotes);
+  $('#dockNotes').classList.toggle('active', isNotes);
+  if(!isNotes) fitHeader();
+}
+window.__switchAppView = switchAppView;
+$('#dockNavi').onclick = () => switchAppView('navi');
+$('#dockNotes').onclick = () => switchAppView('notes');
+$('#dockQuickRec').onclick = () => {
+  if(window.__remembers) window.__remembers.openQuickRecord();
+  else switchAppView('notes');
+};
+window.addEventListener('remembers-updated', () => {
+  updateDockBadge();
+  syncSharedGroqKey();
+  render();
+  if($('#ovIls').classList.contains('show')) renderIls();
+});
+
 /* ---------- Start ---------- */
 load();
 if(window.parent !== window){
@@ -4357,6 +5037,10 @@ if(startAnsicht === 'pzc'){
   try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
   openPzc('');
 }
+if(startAnsicht === 'notizen'){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  switchAppView('notes');
+}
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible'){ state.settings.lastUse = Date.now(); save(); stoppeIlsWache(); return; }
   if(resetOnReturn) clearSearch();
@@ -4377,5 +5061,7 @@ window.__zna = { folders: { groups, activeFolder, addFolder, renameFolder, delet
   ils: { norm, kreisSchluessel, zustaendigeILS, data: () => ilsData, ilsIndex, ilsIndexText, ilsSerialize, applyIlsEdits, uploadIls, edits: () => ilsEdits, pruefeIls, meldeIlsWechsel, openIls, merkeKreis, renderIls } };
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module" src="remembers/app.js"></script>
 </body>
 </html>

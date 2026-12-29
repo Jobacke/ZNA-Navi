@@ -1,0 +1,1723 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+#viewNotes {
+  
+  --bg-primary: #0a0a1a;
+  --bg-secondary: #11112a;
+  --bg-tertiary: #1a1a3e;
+  --bg-elevated: #1e1e42;
+
+  
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-hover: rgba(255, 255, 255, 0.08);
+  --glass-active: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.15);
+
+  
+  --primary: #EAB308;
+  --primary-light: #FACC15;
+  --primary-dark: #CA8A04;
+  --primary-glow: rgba(234, 179, 8, 0.4);
+  --primary-subtle: rgba(234, 179, 8, 0.15);
+
+  --text-on-primary: #1F2937;
+
+  
+  --accent-pink: #ec4899;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+
+  
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --info: #60a5fa;
+
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #0f0f23;
+
+  
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.15);
+
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px var(--primary-glow);
+
+  
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+#viewNotes *, #viewNotes *::before, #viewNotes *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+#viewNotes {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+#viewNotes {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+#viewNotes body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(234, 179, 8, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(236, 72, 153, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+#viewNotes a {
+  color: inherit;
+  text-decoration: none;
+}
+#viewNotes button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+#viewNotes input, #viewNotes textarea, #viewNotes select {
+  font: inherit;
+  color: inherit;
+}
+#viewNotes ul, #viewNotes ol {
+  list-style: none;
+}
+#viewNotes img {
+  max-width: 100%;
+  display: block;
+}
+#viewNotes .hidden {
+  display: none !important;
+}
+#viewNotes .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+#viewNotes ::-webkit-scrollbar {
+  width: 6px;
+}
+#viewNotes ::-webkit-scrollbar-track {
+  background: transparent;
+}
+#viewNotes ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+#viewNotes ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#viewNotes #login-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  background: var(--bg-primary);
+  padding: var(--space-lg);
+}
+#viewNotes .login-container {
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: fadeInUp 0.6s ease;
+}
+#viewNotes .login-logo {
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-xl);
+  margin: 0 auto var(--space-lg);
+  box-shadow: var(--shadow-glow);
+}
+#viewNotes .login-title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: var(--space-sm);
+  background: linear-gradient(135deg, var(--primary-light), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#viewNotes .login-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin-bottom: var(--space-2xl);
+  line-height: 1.6;
+}
+#viewNotes .login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 14px 32px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all var(--transition-normal);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  justify-content: center;
+}
+#viewNotes .login-btn:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+#viewNotes .login-btn:active {
+  transform: translateY(0);
+}
+#viewNotes .login-btn svg {
+  width: 24px;
+  height: 24px;
+}
+#viewNotes .login-error {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: var(--radius-md);
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+#viewNotes .auth-input-group {
+  margin-bottom: var(--space-sm);
+  width: 100%;
+}
+#viewNotes .auth-input {
+  width: 100%;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+#viewNotes .auth-input:focus {
+  border-color: var(--primary);
+}
+#viewNotes .auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: var(--space-lg) 0;
+  width: 100%;
+}
+#viewNotes .auth-divider::before, #viewNotes .auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--border);
+}
+#viewNotes .auth-divider span {
+  padding: 0 var(--space-sm);
+}
+#viewNotes .login-btn.primary-btn {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  margin-top: var(--space-md);
+}
+#viewNotes .login-btn.primary-btn:hover {
+  background: var(--primary-dark);
+}
+#viewNotes .login-btn.google-btn {
+  background: white;
+  color: #374151;
+}
+#viewNotes .auth-links {
+  margin-top: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+}
+#viewNotes .text-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--primary);
+  cursor: pointer;
+}
+#viewNotes .text-link:hover {
+  text-decoration: underline;
+}
+#viewNotes .text-link.secondary {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+#viewNotes #loading-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  z-index: 200;
+}
+#viewNotes .spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+#viewNotes #app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+#viewNotes .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: var(--space-md) var(--space-lg);
+  padding-top: calc(var(--space-md) + var(--safe-top));
+  background: rgba(10, 10, 26, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+#viewNotes .header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+#viewNotes .header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+#viewNotes .header-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+#viewNotes .header-brand h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-light), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#viewNotes .header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+#viewNotes .header-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  transition: all var(--transition-fast);
+}
+#viewNotes .header-btn:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border-hover);
+}
+#viewNotes .header-btn svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+}
+#viewNotes .header-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--primary);
+  
+  background-color: var(--primary);
+  background-position: center;
+  background-size: cover;
+  color: var(--text-on-primary);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+#viewNotes .search-bar {
+  position: relative;
+}
+#viewNotes .search-bar input {
+  width: 100%;
+  padding: 10px 16px 10px 42px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: all var(--transition-fast);
+  outline: none;
+}
+#viewNotes .search-bar input::placeholder {
+  color: var(--text-muted);
+}
+#viewNotes .search-bar input:focus {
+  border-color: var(--primary);
+  background: var(--glass-hover);
+  box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+#viewNotes .search-bar svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+#viewNotes .category-filter {
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+#viewNotes .filter-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+#viewNotes .filter-chip:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+#viewNotes .filter-chip.active {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+  color: var(--primary-light);
+}
+#viewNotes .filter-chip .chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#viewNotes .filter-chip .chip-count {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+#viewNotes .filter-chip.active .chip-count {
+  background: rgba(139, 92, 246, 0.2);
+}
+#viewNotes .notes-container {
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+#viewNotes .notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+  padding-top: var(--space-sm);
+}
+#viewNotes .notes-header h2 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#viewNotes .notes-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+#viewNotes .notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+#viewNotes .note-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+#viewNotes .note-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+}
+#viewNotes .note-card:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+#viewNotes .note-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+#viewNotes .note-card-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--space-sm);
+}
+#viewNotes .note-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#viewNotes .note-card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+#viewNotes .note-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#viewNotes .note-card-meta svg {
+  width: 14px;
+  height: 14px;
+}
+#viewNotes .note-card-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#viewNotes .note-card-bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-left: var(--space-sm);
+}
+#viewNotes .note-play-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: white;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+#viewNotes .note-play-btn:hover {
+  background: var(--primary-dark);
+  transform: scale(1.05);
+}
+#viewNotes .note-play-btn.playing {
+  background: var(--accent-pink);
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.3);
+  animation: pulse-glow 1.5s infinite;
+}
+#viewNotes .note-play-btn svg {
+  width: 18px;
+  height: 18px;
+}
+#viewNotes .note-waveform {
+  flex: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-sm);
+}
+#viewNotes .note-waveform-bar {
+  flex: 1;
+  max-width: 4px;
+  background: var(--glass-border);
+  border-radius: 2px;
+  transition: background var(--transition-fast);
+  min-height: 4px;
+}
+#viewNotes .note-waveform-bar.active {
+  background: var(--primary);
+}
+#viewNotes .note-duration {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+#viewNotes .note-card-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+#viewNotes .note-action-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  color: var(--text-muted);
+}
+#viewNotes .note-action-btn:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+#viewNotes .note-action-btn.delete:hover {
+  background: rgba(248, 113, 113, 0.1);
+  color: var(--danger);
+}
+#viewNotes .note-action-btn svg {
+  width: 16px;
+  height: 16px;
+}
+#viewNotes .empty-state {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-lg);
+}
+#viewNotes .empty-state-icon {
+  font-size: 4rem;
+  margin-bottom: var(--space-lg);
+  opacity: 0.5;
+}
+#viewNotes .empty-state h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+  color: var(--text-secondary);
+}
+#viewNotes .empty-state p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  max-width: 280px;
+  margin: 0 auto;
+}
+#viewNotes .fab {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  right: 24px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4), var(--shadow-lg);
+  z-index: 40;
+  transition: all var(--transition-normal);
+}
+#viewNotes .fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 30px var(--primary-glow), var(--shadow-lg);
+}
+#viewNotes .fab:active {
+  transform: scale(0.95);
+}
+#viewNotes .fab svg {
+  width: 28px;
+  height: 28px;
+}
+#viewNotes .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+}
+#viewNotes .modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+#viewNotes .modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-lg);
+  padding-bottom: calc(var(--space-lg) + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform var(--transition-slow);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+#viewNotes .modal-overlay.active .modal {
+  transform: translateY(0);
+}
+#viewNotes .modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--glass-border);
+  border-radius: 2px;
+  margin: 0 auto var(--space-lg);
+}
+#viewNotes .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+#viewNotes .modal-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+#viewNotes .modal-close {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  transition: all var(--transition-fast);
+}
+#viewNotes .modal-close:hover {
+  background: var(--glass-hover);
+}
+#viewNotes .modal-close svg {
+  width: 18px;
+  height: 18px;
+}
+#viewNotes .record-section {
+  text-align: center;
+  padding: var(--space-xl) 0;
+}
+#viewNotes .record-timer {
+  font-size: 3rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  margin-bottom: var(--space-xl);
+  letter-spacing: 2px;
+}
+#viewNotes .record-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 60px;
+  margin-bottom: var(--space-xl);
+}
+#viewNotes .record-visualizer .viz-bar {
+  width: 4px;
+  background: var(--primary);
+  border-radius: 2px;
+  transition: height 100ms ease;
+  min-height: 4px;
+}
+#viewNotes .record-btn-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+#viewNotes .record-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all var(--transition-normal);
+}
+#viewNotes .record-btn::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(239, 68, 68, 0.3);
+  transition: all var(--transition-normal);
+}
+#viewNotes .record-btn.recording::before {
+  animation: pulse-ring 1.5s infinite;
+}
+#viewNotes .record-btn:hover {
+  transform: scale(1.05);
+}
+#viewNotes .record-btn:active {
+  transform: scale(0.95);
+}
+#viewNotes .record-btn .record-icon {
+  width: 28px;
+  height: 28px;
+  background: white;
+  border-radius: var(--radius-full);
+  transition: all var(--transition-normal);
+}
+#viewNotes .record-btn.recording .record-icon {
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+}
+#viewNotes .record-secondary-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+#viewNotes .record-secondary-btn:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+#viewNotes .record-secondary-btn svg {
+  width: 22px;
+  height: 22px;
+}
+#viewNotes .record-status {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-lg);
+}
+#viewNotes .record-status.recording-active {
+  color: var(--danger);
+  animation: blink 1s infinite;
+}
+#viewNotes .save-form {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-lg);
+}
+#viewNotes .form-group {
+  margin-bottom: var(--space-lg);
+}
+#viewNotes .form-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-sm);
+}
+#viewNotes .form-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 1rem;
+  outline: none;
+  transition: all var(--transition-fast);
+}
+#viewNotes .form-input::placeholder {
+  color: var(--text-muted);
+}
+#viewNotes .form-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+#viewNotes .category-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-sm);
+}
+#viewNotes .category-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px 12px;
+  background: var(--glass);
+  border: 2px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+#viewNotes .category-option:hover {
+  background: var(--glass-hover);
+}
+#viewNotes .category-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+#viewNotes .category-option .cat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#viewNotes .category-option .cat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#viewNotes .form-actions {
+  display: flex;
+  gap: var(--space-md);
+}
+#viewNotes .btn {
+  flex: 1;
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+#viewNotes .btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: var(--text-on-primary);
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+#viewNotes .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px var(--primary-glow);
+}
+#viewNotes .btn-primary:active {
+  transform: translateY(0);
+}
+#viewNotes .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+#viewNotes .btn-secondary {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+}
+#viewNotes .btn-secondary:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+#viewNotes .categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+#viewNotes .category-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+#viewNotes .category-item:hover {
+  background: var(--glass-hover);
+}
+#viewNotes .category-item-icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+#viewNotes .category-item-info {
+  flex: 1;
+  min-width: 0;
+}
+#viewNotes .category-item-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+#viewNotes .category-item-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+#viewNotes .category-item-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+#viewNotes .add-category-btn {
+  width: 100%;
+  padding: var(--space-md);
+  border: 2px dashed var(--glass-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  margin-top: var(--space-sm);
+}
+#viewNotes .add-category-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-light);
+  background: var(--primary-subtle);
+}
+#viewNotes .add-category-btn svg {
+  width: 20px;
+  height: 20px;
+}
+#viewNotes .category-form {
+  padding: var(--space-lg) 0;
+}
+#viewNotes .color-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+}
+#viewNotes .color-option {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  border: 3px solid transparent;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+#viewNotes .color-option:hover {
+  transform: scale(1.1);
+}
+#viewNotes .color-option.selected {
+  border-color: white;
+  box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 10px rgba(255, 255, 255, 0.2);
+}
+#viewNotes .color-option.selected::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+#viewNotes .icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-sm);
+}
+#viewNotes .icon-option {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background: var(--glass);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+#viewNotes .icon-option:hover {
+  background: var(--glass-hover);
+  transform: scale(1.1);
+}
+#viewNotes .icon-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+#viewNotes .user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: var(--space-lg);
+  min-width: 200px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: all var(--transition-normal);
+  z-index: 60;
+}
+#viewNotes .user-menu.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+#viewNotes .user-menu-header {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+#viewNotes .user-menu-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+#viewNotes .user-menu-email {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#viewNotes .user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: 12px var(--space-md);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+#viewNotes .user-menu-item:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+#viewNotes .user-menu-item.danger {
+  color: var(--danger);
+}
+#viewNotes .user-menu-item.danger:hover {
+  background: rgba(248, 113, 113, 0.1);
+}
+#viewNotes .user-menu-item svg {
+  width: 18px;
+  height: 18px;
+}
+#viewNotes .confirm-dialog {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  padding: var(--space-lg);
+}
+#viewNotes .confirm-dialog-content {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  animation: fadeInUp 0.3s ease;
+}
+#viewNotes .confirm-dialog-icon {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-md);
+}
+#viewNotes .confirm-dialog h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+#viewNotes .confirm-dialog p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-xl);
+}
+#viewNotes .confirm-dialog-actions {
+  display: flex;
+  gap: var(--space-md);
+}
+#viewNotes .btn-danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+}
+#viewNotes .btn-danger:hover {
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+#viewNotes .toast-container {
+  position: fixed;
+  top: calc(var(--space-lg) + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  pointer-events: none;
+  width: calc(100% - 2 * var(--space-lg));
+  max-width: 400px;
+}
+#viewNotes .toast {
+  padding: 12px 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: auto;
+  animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+}
+#viewNotes .toast.success {
+  border-left: 3px solid var(--success);
+}
+#viewNotes .toast.error {
+  border-left: 3px solid var(--danger);
+}
+#viewNotes .toast.info {
+  border-left: 3px solid var(--info);
+}
+#viewNotes .toast-icon {
+  font-size: 1.1rem;
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    box-shadow: 0 2px 10px rgba(236, 72, 153, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 2px 20px rgba(236, 72, 153, 0.6);
+  }
+}
+@keyframes blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+#viewNotes .note-card {
+  animation: fadeInUp 0.4s ease backwards;
+}
+#viewNotes .note-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+#viewNotes .note-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+#viewNotes .note-card:nth-child(3) {
+  animation-delay: 0.15s;
+}
+#viewNotes .note-card:nth-child(4) {
+  animation-delay: 0.2s;
+}
+#viewNotes .note-card:nth-child(5) {
+  animation-delay: 0.25s;
+}
+@media (min-width: 768px) {
+#viewNotes .modal {
+    border-radius: var(--radius-xl);
+    margin-bottom: var(--space-xl);
+    border: 1px solid var(--border);
+    max-height: 85vh;
+  }
+#viewNotes .modal-overlay {
+    align-items: center;
+  }
+#viewNotes .notes-container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+#viewNotes .app-header {
+    padding: 0 var(--space-xl);
+  }
+}
+#viewNotes .transcript-preview {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  max-height: 120px;
+  overflow-y: auto;
+  transition: all var(--transition-fast);
+}
+#viewNotes .transcript-preview.hidden {
+  display: none;
+}
+#viewNotes .transcript-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+  margin: 0;
+  text-align: center;
+}
+#viewNotes .transcript-text {
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin: 0;
+}
+#viewNotes .transcript-text.hidden {
+  display: none;
+}
+#viewNotes .textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+#viewNotes .note-transcript {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+#viewNotes .note-transcript-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+#viewNotes .transcript-preview {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  max-height: 120px;
+  overflow-y: auto;
+  transition: all var(--transition-fast);
+}
+#viewNotes .transcript-preview.hidden {
+  display: none;
+}
+#viewNotes .transcript-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+  margin: 0;
+  text-align: center;
+}
+#viewNotes .transcript-text {
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin: 0;
+}
+#viewNotes .transcript-text.hidden {
+  display: none;
+}
+#viewNotes .textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: inherit;
+}
+#viewNotes .note-transcript {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+#viewNotes .note-transcript-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+#viewNotes .category-filter {
+  max-width: 640px;
+  margin: 0 auto;
+}
+#viewNotes .audio-progress {
+  flex: 1;
+  height: 6px;
+  background: var(--glass);
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+#viewNotes .audio-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent-pink));
+  border-radius: 3px;
+  width: 0%;
+  transition: width 100ms linear;
+}
+@supports (-webkit-touch-callout: none) {
+#viewNotes .record-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+#viewNotes .fab {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+#viewNotes .uploading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+}
+#viewNotes .uploading-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+#viewNotes .upload-progress {
+  width: 200px;
+  height: 4px;
+  background: var(--glass);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#viewNotes .upload-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent-pink));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 200ms ease;
+}
+#viewNotes .note-title-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--glass-border);
+  padding: 4px 0;
+  width: 100%;
+  outline: none;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+#viewNotes .note-title-input:focus {
+  border-bottom-color: var(--primary);
+}
+#viewNotes .terms-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: var(--space-md);
+}
+#viewNotes .term-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+#viewNotes .term-item-info {
+  display: flex;
+  flex-direction: column;
+}
+#viewNotes .term-wrong {
+  color: var(--danger);
+  font-size: 0.85rem;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+#viewNotes .term-arrow {
+  color: var(--text-muted);
+  margin: 0 4px;
+}
+#viewNotes .term-correct {
+  color: var(--success);
+  font-weight: 600;
+  font-size: 1rem;
+}
+#viewNotes .term-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+#viewNotes .term-input-group {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+#viewNotes .term-input {
+  flex: 1;
+  padding: 10px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 16px;
+}
+#viewNotes .term-input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+#viewNotes .search-input {
+  font-size: 16px;
+}
+#viewNotes .terms-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: var(--space-md);
+}
+#viewNotes .term-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+#viewNotes .term-item-info {
+  display: flex;
+  flex-direction: column;
+}
+#viewNotes .term-wrong {
+  color: var(--danger);
+  font-size: 0.85rem;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+#viewNotes .term-arrow {
+  color: var(--text-muted);
+  margin: 0 4px;
+}
+#viewNotes .term-correct {
+  color: var(--success);
+  font-weight: 600;
+  font-size: 1rem;
+}
+#viewNotes .term-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+#viewNotes .term-input-group {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+#viewNotes .term-input {
+  flex: 1;
+  padding: 10px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+#viewNotes .term-input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* === ZNA-Navi v3.0.0 Unified View Overrides === */
+#viewNotes {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-primary, #0b1020);
+  color: var(--text-primary, #eef2fb);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+#viewNotes #loading-screen,
+#viewNotes #login-screen {
+  position: relative;
+  min-height: 100%;
+  height: auto;
+}
+#viewNotes .hidden,
+#viewNotes #loading-screen.hidden,
+#viewNotes #login-screen.hidden,
+#viewNotes #app-screen.hidden {
+  display: none !important;
+}
+#viewNotes .fab-record {
+  bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+}
+#viewNotes .modal {
+  z-index: 60 !important;
+}
+#viewNotes .toast-container {
+  bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+  z-index: 70 !important;
+}
+html[data-theme="light"] #viewNotes {
+  --bg-primary: #eef1f6;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f2f4f8;
+  --text-primary: #141a26;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-color: #d3d9e4;
+}
