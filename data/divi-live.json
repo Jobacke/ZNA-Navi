@@ -1,6 +1,6 @@
 {
   "source": "github-pages-auto",
-  "fetchedAt": "2026-12-30T01:44:44Z",
+  "fetchedAt": "2026-12-30T08:52:31Z",
   "count": 14,
   "data": [
     {
@@ -40,8 +40,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T07:30:39Z",
-      "oldestMeldezeitpunkt": "2026-12-29T07:30:38Z",
+      "letzteMeldezeitpunkt": "2026-12-30T07:30:34Z",
+      "oldestMeldezeitpunkt": "2026-12-30T07:30:33Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
     },
@@ -82,8 +82,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T06:32:36Z",
-      "oldestMeldezeitpunkt": "2026-12-29T06:32:36Z",
+      "letzteMeldezeitpunkt": "2026-12-30T06:40:42Z",
+      "oldestMeldezeitpunkt": "2026-12-30T06:40:42Z",
       "maxBettenStatusEinschaetzungEcmo": "BEGRENZT",
       "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
     },
@@ -166,8 +166,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T07:30:38Z",
-      "oldestMeldezeitpunkt": "2026-12-29T07:30:38Z",
+      "letzteMeldezeitpunkt": "2026-12-30T07:30:33Z",
+      "oldestMeldezeitpunkt": "2026-12-30T07:30:33Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
     },
@@ -187,8 +187,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T07:30:38Z",
-      "oldestMeldezeitpunkt": "2026-12-29T07:30:37Z",
+      "letzteMeldezeitpunkt": "2026-12-30T07:30:33Z",
+      "oldestMeldezeitpunkt": "2026-12-30T07:30:32Z",
       "maxBettenStatusEinschaetzungEcmo": "BEGRENZT",
       "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
     },
@@ -250,8 +250,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-30T01:34:48Z",
-      "oldestMeldezeitpunkt": "2026-12-29T07:36:26Z",
+      "letzteMeldezeitpunkt": "2026-12-30T07:49:49Z",
+      "oldestMeldezeitpunkt": "2026-12-30T01:32:22Z",
       "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
@@ -271,8 +271,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T23:19:05Z",
-      "oldestMeldezeitpunkt": "2026-12-29T05:42:47Z",
+      "letzteMeldezeitpunkt": "2026-12-30T07:44:59Z",
+      "oldestMeldezeitpunkt": "2026-12-29T23:19:05Z",
       "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
@@ -292,10 +292,10 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T06:06:31Z",
-      "oldestMeldezeitpunkt": "2026-12-29T06:06:31Z",
+      "letzteMeldezeitpunkt": "2026-12-30T08:31:59Z",
+      "oldestMeldezeitpunkt": "2026-12-30T08:31:59Z",
       "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
-      "maxBettenStatusEinschaetzungHighCare": "BEGRENZT"
+      "maxBettenStatusEinschaetzungHighCare": "NICHT_VERFUEGBAR"
     }
   ]
 }
