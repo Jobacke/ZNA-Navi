@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '3.0.5';
+const APP_VERSION = '3.1.0';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -4529,10 +4529,25 @@ async function checkAppUpdateManual() {
 // ============================================================
 let unsubNotesSnap = null;
 let unsubCatsSnap = null;
+let unsubHandoffSnap = null;
+
+const ZNA_DEVICE_ID = (() => {
+    try {
+        let id = localStorage.getItem('zna_device_id');
+        if (!id) {
+            id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+            localStorage.setItem('zna_device_id', id);
+        }
+        return id;
+    } catch {
+        return 'dev_' + Math.random().toString(36).slice(2, 10);
+    }
+})();
 
 function stopRealtimeSync() {
     if (unsubNotesSnap) { try { unsubNotesSnap(); } catch {} unsubNotesSnap = null; }
     if (unsubCatsSnap) { try { unsubCatsSnap(); } catch {} unsubCatsSnap = null; }
+    if (unsubHandoffSnap) { try { unsubHandoffSnap(); } catch {} unsubHandoffSnap = null; }
 }
 
 function startRealtimeSync(user) {
@@ -4566,6 +4581,13 @@ function startRealtimeSync(user) {
                 renderCategoryFilter();
                 renderCategorySelect();
             }
+        }, () => {});
+
+        // Live-Handoff Listener (Einsatzort-iPhone -> Auto-iPhone)
+        const handoffRef = doc(db, 'users', user.uid, 'handoff', 'current');
+        unsubHandoffSnap = onSnapshot(handoffRef, (snap) => {
+            const data = snap.exists() ? snap.data() : null;
+            try { window.dispatchEvent(new CustomEvent('zna-handoff-updated', { detail: data })); } catch {}
         }, () => {});
     } catch (e) {
         console.warn('startRealtimeSync failed:', e);
@@ -4664,6 +4686,34 @@ window.__remembers = {
                 els.liveTranscriptPreview.textContent = transcriptPrefix;
             }
         }, 60);
+    },
+    getDeviceId: () => ZNA_DEVICE_ID,
+    isCloudSignedIn: () => !!(state.user && !state.user.isLocalDefault),
+    sendHandoff: async (payload) => {
+        if (!state.user || state.user.isLocalDefault) return false;
+        try {
+            const ref = doc(db, 'users', state.user.uid, 'handoff', 'current');
+            await setDoc(ref, {
+                ...payload,
+                cleared: false,
+                fromDevice: ZNA_DEVICE_ID,
+                updatedAt: Date.now()
+            });
+            return true;
+        } catch (e) {
+            console.warn('sendHandoff failed:', e);
+            return false;
+        }
+    },
+    clearHandoff: async () => {
+        if (!state.user || state.user.isLocalDefault) return false;
+        try {
+            const ref = doc(db, 'users', state.user.uid, 'handoff', 'current');
+            await setDoc(ref, { cleared: true, fromDevice: ZNA_DEVICE_ID, updatedAt: Date.now() });
+            return true;
+        } catch {
+            return false;
+        }
     },
     syncNow: () => {
         if (state.user) {
