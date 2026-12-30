@@ -1,6 +1,6 @@
 {
   "source": "github-pages-auto",
-  "fetchedAt": "2026-12-30T08:52:31Z",
+  "fetchedAt": "2026-12-30T19:01:43Z",
   "count": 14,
   "data": [
     {
@@ -61,7 +61,7 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-30T01:31:17Z",
+      "letzteMeldezeitpunkt": "2026-12-30T10:38:18Z",
       "oldestMeldezeitpunkt": "2026-12-23T23:42:20Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
@@ -103,10 +103,10 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T09:09:34Z",
-      "oldestMeldezeitpunkt": "2026-12-29T09:09:08Z",
+      "letzteMeldezeitpunkt": "2026-12-30T09:59:45Z",
+      "oldestMeldezeitpunkt": "2026-12-30T09:58:58Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
-      "maxBettenStatusEinschaetzungHighCare": "NICHT_VERFUEGBAR"
+      "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
     {
       "krankenhausStandort": {
@@ -124,8 +124,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T10:13:52Z",
-      "oldestMeldezeitpunkt": "2026-12-29T10:13:52Z",
+      "letzteMeldezeitpunkt": "2026-12-30T10:01:07Z",
+      "oldestMeldezeitpunkt": "2026-12-30T10:01:07Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
     },
@@ -145,10 +145,10 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-29T05:38:41Z",
-      "oldestMeldezeitpunkt": "2026-12-29T05:38:41Z",
+      "letzteMeldezeitpunkt": "2026-12-30T18:12:23Z",
+      "oldestMeldezeitpunkt": "2026-12-30T18:12:23Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
-      "maxBettenStatusEinschaetzungHighCare": "NICHT_VERFUEGBAR"
+      "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
     },
     {
       "krankenhausStandort": {
