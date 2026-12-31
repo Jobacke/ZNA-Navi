@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '3.2.2';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
