@@ -1,6 +1,6 @@
 {
   "source": "github-pages-auto",
-  "fetchedAt": "2026-12-30T22:37:08Z",
+  "fetchedAt": "2026-12-31T03:18:12Z",
   "count": 14,
   "data": [
     {
@@ -62,7 +62,7 @@
         "gemeindeschluessel": "09162000"
       },
       "letzteMeldezeitpunkt": "2026-12-30T10:38:18Z",
-      "oldestMeldezeitpunkt": "2026-12-23T23:42:20Z",
+      "oldestMeldezeitpunkt": "2026-12-30T01:30:48Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
@@ -250,8 +250,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-30T07:49:49Z",
-      "oldestMeldezeitpunkt": "2026-12-30T01:32:22Z",
+      "letzteMeldezeitpunkt": "2026-12-30T23:01:48Z",
+      "oldestMeldezeitpunkt": "2026-12-30T07:49:49Z",
       "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
@@ -271,8 +271,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2026-12-30T07:44:59Z",
-      "oldestMeldezeitpunkt": "2026-12-29T23:19:05Z",
+      "letzteMeldezeitpunkt": "2026-12-30T23:26:22Z",
+      "oldestMeldezeitpunkt": "2026-12-30T07:44:59Z",
       "maxBettenStatusEinschaetzungEcmo": "VERFUEGBAR",
       "maxBettenStatusEinschaetzungHighCare": "VERFUEGBAR"
     },
