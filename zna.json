@@ -1,15 +1,15 @@
 {
   "app": "zna-navi",
   "v": 1,
-  "rev": 26,
+  "rev": 27,
   "updated": "2026-12-31",
   "groups": ["ZNA","JUH / Dienst","Mopped","Privat","Pflegeheime","Sanitätsdienste"],
   "items": [
     {"name":"B 33","group":"JUH / Dienst","w3w":"baumhaus.ölig.verbunden","lat":48.09992,"lon":11.537,"note":"Moppeds JUH"},
     {"name":"Feuerwache 4","group":"JUH / Dienst","w3w":"maus.lauter.teilen","lat":48.156007,"lon":11.555468},
-    {"name":"Geschäftsstelle","group":"JUH / Dienst","w3w":"kumpel.winkel.dieser","lat":48.11768,"lon":11.55792},
     {"name":"Wache Hohenbrunn","group":"JUH / Dienst","w3w":"gelbes.langer.tiere","lat":48.05486,"lon":11.67076},
     {"name":"Wache Obersendling","group":"JUH / Dienst","w3w":"stockwerk.baldig.vierer","lat":48.095071,"lon":11.531553},
+    {"name":"Wache Sendling","group":"JUH / Dienst","w3w":"kumpel.winkel.dieser","lat":48.11768,"lon":11.55792},
     {"name":"Rainer Boltenhagen","group":"Mopped","w3w":"pfeffern.beladene.bricht","lat":48.176275,"lon":11.767496},
     {"name":"Münchenstift","group":"Pflegeheime","w3w":"erzählt.ernsthaft.weiche","lat":48.114044,"lon":11.519319},
     {"name":"Friseur in Laim","group":"Privat","w3w":"pfeffer.eisbär.sonne","lat":48.137115,"lon":11.502607},
@@ -85,8 +85,6 @@
     "friseur in laim": "waze://?ll=48.137115,11.502607&navigate=yes",
     "friseurin": "waze://?ll=48.137115,11.502607&navigate=yes",
     "friseurinlaim": "waze://?ll=48.137115,11.502607&navigate=yes",
-    "geschäftsstelle": "waze://?ll=48.117680,11.557920&navigate=yes",
-    "geschäftßtelle": "waze://?ll=48.117680,11.557920&navigate=yes",
     "grosshadern": "waze://?ll=48.112427,11.469578&navigate=yes",
     "großhadern": "waze://?ll=48.112427,11.469578&navigate=yes",
     "haar": "waze://?ll=48.117198,11.746346&navigate=yes",
@@ -160,7 +158,9 @@
     "torsechsrechtsderisar": "waze://?ll=48.138247,11.599519&navigate=yes",
     "wache hohenbrunn": "waze://?ll=48.054860,11.670760&navigate=yes",
     "wache obersendling": "waze://?ll=48.095071,11.531553&navigate=yes",
+    "wache sendling": "waze://?ll=48.117680,11.557920&navigate=yes",
     "wachehohenbrunn": "waze://?ll=48.054860,11.670760&navigate=yes",
-    "wacheobersendling": "waze://?ll=48.095071,11.531553&navigate=yes"
+    "wacheobersendling": "waze://?ll=48.095071,11.531553&navigate=yes",
+    "wachesendling": "waze://?ll=48.117680,11.557920&navigate=yes"
   }
 }
