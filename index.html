@@ -445,7 +445,7 @@
 <header>
   <div class="bar">
     <img class="logo" src="icon-np-192.png" alt="" aria-hidden="true">
-    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v3.2.2</span></h1>
+    <h1><span>ZNA-Navi</span><span class="ver" id="verHead" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen">v3.3.0</span></h1>
     <button class="iconbtn" id="btnNearest" title="Nach Entfernung sortieren" aria-label="Nächstes Ziel finden">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -566,7 +566,7 @@
           <img src="remembers/icon-192.png" alt="" class="header-brand-icon" style="flex-shrink:0">
           <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0">
             <h1 style="line-height:1.1;font-size:clamp(18px,5.2vw,22px)">Sprachnotizen</h1>
-            <span id="version-header-badge" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen" style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.9);cursor:pointer;white-space:nowrap;line-height:1.3">v3.2.2</span>
+            <span id="version-header-badge" role="button" tabindex="0" title="Tippen zum Prüfen &amp; Laden neuer Versionen" style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.9);cursor:pointer;white-space:nowrap;line-height:1.3">v3.3.0</span>
           </div>
         </div>
         <div class="header-actions">
@@ -1081,6 +1081,10 @@
 <div class="ov" id="ovIls">
   <div class="sheet">
     <h2><span id="ilsTitle">Leitstellen</span><button class="btn small" data-close>Schließen</button></h2>
+    <div id="ilsSearchWrap" class="pzc-search-row" style="margin-bottom:10px">
+      <input class="field" id="ilsSearch" type="search" placeholder="Leitstelle, Ort, Landkreis oder Funkgruppe (z. B. Deggendorf, Prien) …" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="btn small" id="ilsSearchClear" hidden>✕</button>
+    </div>
     <div id="ilsBody"></div>
   </div>
 </div>
@@ -1409,7 +1413,7 @@
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '3.2.2';
+const APP_VERSION = '3.3.0';
 const APP_DATE = '2026-12-31';
 
 /* ---------- Speicher ---------- */
@@ -3530,9 +3534,52 @@ $('#ilsBody').addEventListener('click', ev => {
     window.__remembers.filterBySearch(openN.dataset.ilsOpenNote);
   }
 });
+let ilsQuery = '';
+let ilsGeoLookup = { q: '', status: 'idle', place: '', kreis: '', ils: null, err: '' };
+let ilsGeoTimer = null;
+
+function scheduleIlsPlaceLookup(rawQ){
+  clearTimeout(ilsGeoTimer);
+  const q = rawQ.trim();
+  if(q.length < 3){
+    ilsGeoLookup = { q: '', status: 'idle', place: '', kreis: '', ils: null, err: '' };
+    return;
+  }
+  if(ilsGeoLookup.q === q && (ilsGeoLookup.status === 'done' || ilsGeoLookup.status === 'loading')) return;
+  ilsGeoLookup = { q, status: 'loading', place: '', kreis: '', ils: null, err: '' };
+  ilsGeoTimer = setTimeout(async () => {
+    if(ilsQuery.trim() !== q) return;
+    try{
+      const hits = await geocode(q + ', Bayern');
+      const hit = (hits && hits[0]) || (await geocode(q))[0];
+      if(ilsQuery.trim() !== q) return;
+      if(!hit || !hasCoords(hit)){
+        ilsGeoLookup = { q, status: 'done', place: q, kreis: '', ils: null, err: 'Ort nicht gefunden' };
+        renderIls(); return;
+      }
+      const k = await kreisAbfrage(hit.lat, hit.lon);
+      if(ilsQuery.trim() !== q) return;
+      const found = inBayern(k) ? zustaendigeILS(k.name) : null;
+      ilsGeoLookup = {
+        q, status: 'done', place: hit.label || q, kreis: k.name || k.land || '', ils: found,
+        err: !inBayern(k) ? `„${hit.label || q}“ liegt außerhalb Bayerns (${k.land || k.name || 'unbekannt'})` : (!found ? `Keine bayerische ILS für „${k.name || q}“` : '')
+      };
+      renderIls();
+    }catch(err){
+      if(ilsQuery.trim() !== q) return;
+      ilsGeoLookup = { q, status: 'done', place: q, kreis: '', ils: null, err: 'Ortsabfrage gerade nicht erreichbar (offline?)' };
+      renderIls();
+    }
+  }, 380);
+}
+
 function openIls(name){
   closeAll();
   ilsSel = name || null; ilsListTop = 0; ilsEditing = false;
+  ilsQuery = '';
+  ilsGeoLookup = { q: '', status: 'idle', place: '', kreis: '', ils: null, err: '' };
+  const inp = $('#ilsSearch'); if(inp) inp.value = '';
+  const clr = $('#ilsSearchClear'); if(clr) clr.hidden = true;
   renderIls(); $('#ovIls').classList.add('show'); $('#ovIls .sheet').scrollTop = 0;
   if(!ilsData.length) loadIls();
   ilsRefresh(false);
@@ -3558,8 +3605,10 @@ function renderIls(force){
   else list.sort((a, b) => a.e.name.localeCompare(b.e.name, 'de'));
 
   // Detail einer ILS
+  const sw = $('#ilsSearchWrap');
   const sel = ilsSel && list.find(x => x.e.name === ilsSel);
   if(sel){
+    if(sw) sw.hidden = true;
     const { e, d } = sel, isZ = !!zust && zust.name === e.name, ed = ilsEditOf(e.name);
     $('#ilsTitle').textContent = e.name;
     if(ilsEditing){ body.innerHTML = ilsEditorHTML(e); return; }
@@ -3585,8 +3634,53 @@ function renderIls(force){
     return;
   }
   ilsSel = null;
+  if(sw) sw.hidden = false;
   $('#ilsTitle').textContent = 'Leitstellen';
   let html = '';
+  const rawQ = ilsQuery.trim();
+  const nq = pzcNorm(rawQ);
+  const terms = nq ? nq.split(/\s+/).filter(Boolean) : [];
+
+  if(terms.length){
+    const matched = list.filter(({ e }) => {
+      const hay = pzcNorm([e.name, e.sitz, ...(e.kreise || []), ...(e.funk || [])].join(' '));
+      return terms.every(t => hay.includes(t));
+    });
+
+    if(matched.length){
+      const top = matched[0].e;
+      const hitKreise = (top.kreise || []).filter(kr => terms.some(t => pzcNorm(kr).includes(t)));
+      if(hitKreise.length){
+        html += `<button type="button" class="zcard" data-ils="${esc(top.name)}"><small>📍 Zuständig für ${esc(hitKreise.join(', '))}</small><strong>${esc(top.name)}</strong><span class="kreis">${esc(top.kreise.join(', '))}</span>${funkHTML(top.funk)}</button>`;
+      }
+      html += `<div class="ilsstat">${matched.length} ${matched.length === 1 ? 'Leitstelle' : 'Leitstellen'} für „${esc(rawQ)}“</div>`;
+      html += matched.map(({ e, d }) => tileHTML({ cls: ' ils' + (zust && zust.name === e.name ? ' zust' : ''), href: '#', attrs: `data-ils="${esc(e.name)}"`,
+        icon: ICON_ILS, name: e.name, title: `${e.name} – ${e.kreise.join(', ')}`, dist: d != null ? '≈ ' + fmtDist(d) : '',
+        meta: `<span class="info">${esc(e.kreise.join(', '))}</span>`,
+        right: (ilsEditOf(e.name) && !ilsEditOf(e.name).up) ? '<span class="gtag">✎ nur hier</span>' : e.funk.length ? '<span class="gtag">📻 Funk</span>' : '' })).join('');
+    } else {
+      // Kein direkter Name/Kreis-Treffer -> Orts-Lookup über Geocode + Landkreis-Zuordnung
+      if(rawQ.length >= 3 && ilsGeoLookup.q !== rawQ) scheduleIlsPlaceLookup(rawQ);
+      if(rawQ.length < 3){
+        html += `<div class="ilsstat">Mindestens 3 Zeichen für Ortssuche eingeben …</div>`;
+      } else if(ilsGeoLookup.status === 'loading' || ilsGeoLookup.q !== rawQ){
+        html += `<div class="ilsstat">📍 Ermittle zuständige Leitstelle für „${esc(rawQ)}“ …</div>`;
+      } else if(ilsGeoLookup.ils){
+        const f = ilsGeoLookup.ils;
+        const d = pos ? haversine(pos, f) : null;
+        html += `<button type="button" class="zcard" data-ils="${esc(f.name)}"><small>📍 ${esc(ilsGeoLookup.place)} (${esc(ilsGeoLookup.kreis)})</small><strong>${esc(f.name)}</strong><span class="kreis">${esc(f.kreise.join(', '))}</span>${funkHTML(f.funk)}</button>`;
+        html += tileHTML({ cls: ' ils', href: '#', attrs: `data-ils="${esc(f.name)}"`,
+          icon: ICON_ILS, name: f.name, title: `${f.name} – ${f.kreise.join(', ')}`, dist: d != null ? '≈ ' + fmtDist(d) : '',
+          meta: `<span class="info">${esc(f.kreise.join(', '))}</span>`,
+          right: f.funk.length ? '<span class="gtag">📻 Funk</span>' : '' });
+      } else {
+        html += `<div class="ilsnote">${esc(ilsGeoLookup.err || `Keine Leitstelle für „${rawQ}“ gefunden.`)}</div>`;
+      }
+    }
+    body.innerHTML = html;
+    return;
+  }
+
   if(ilsDataErr) html += `<div class="ilsnote">${esc(ilsDataErr)}</div>`;
   if(ilsBusy) html += `<div class="ilsstat">📍 Standort und zuständige ILS werden ermittelt …</div>`;
   else if(pos){
@@ -3603,6 +3697,29 @@ function renderIls(force){
   body.innerHTML = html;
 }
 $('#btnIls').onclick = () => openIls(null);
+const ilsInp = $('#ilsSearch'), ilsClr = $('#ilsSearchClear');
+if(ilsInp){
+  const syncIlsQ = () => {
+    ilsQuery = ilsInp.value;
+    if(ilsClr) ilsClr.hidden = !ilsQuery.trim();
+    if(ilsQuery.trim().length < 3){
+      clearTimeout(ilsGeoTimer);
+      ilsGeoLookup = { q: '', status: 'idle', place: '', kreis: '', ils: null, err: '' };
+    }
+    renderIls();
+  };
+  ['input','search','keyup','change'].forEach(ev => ilsInp.addEventListener(ev, syncIlsQ));
+}
+if(ilsClr){
+  ilsClr.onclick = () => {
+    ilsQuery = '';
+    if(ilsInp){ ilsInp.value = ''; ilsInp.focus(); }
+    ilsClr.hidden = true;
+    clearTimeout(ilsGeoTimer);
+    ilsGeoLookup = { q: '', status: 'idle', place: '', kreis: '', ils: null, err: '' };
+    renderIls();
+  };
+}
 $('#ilsBody').addEventListener('click', e => {
   const sh = $('#ovIls .sheet');
   if(e.target.closest('#ilsNeu')){ ilsRefresh(true); return; }
