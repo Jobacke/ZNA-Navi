@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -1154,38 +1154,42 @@ async function loadNotes() {
 
 async function saveNote(title, categoryId, audioBlob, duration, transcript, isSync = false) {
     try {
-        if (!audioBlob) {
-            showToast('Keine Aufnahme vorhanden', 'error');
+        const cleanTranscript = (transcript || '').trim();
+        if (!audioBlob && !cleanTranscript) {
+            showToast('Bitte Text eingeben oder Sprachaufnahme starten', 'error');
             return;
         }
+        const isTextOnly = !audioBlob;
 
         // Offline or Default Local Profile Check
         if ((!navigator.onLine || state.user?.isLocalDefault) && !isSync) {
-            transcript = applyCategoryTemplate(transcript, categoryId);
+            transcript = applyCategoryTemplate(cleanTranscript, categoryId);
             const tempId = `temp_${Date.now()}`;
             const finalTitle = title || `Notiz vom ${new Date().toLocaleDateString('de-DE')}`;
-            const offlineNote = {
-                id: tempId,
-                title: finalTitle,
-                categoryId,
-                audioBlob,
-                duration,
-                transcript,
-                type: 'create',
-                createdAt: Date.now()
-            };
-
-            await OfflineManager.addToQueue(offlineNote);
+            if (!isTextOnly) {
+                const offlineNote = {
+                    id: tempId,
+                    title: finalTitle,
+                    categoryId,
+                    audioBlob,
+                    duration,
+                    transcript,
+                    type: 'create',
+                    createdAt: Date.now()
+                };
+                await OfflineManager.addToQueue(offlineNote);
+            }
 
             // Add to state for immediate display
             state.notes.unshift({
                 id: tempId,
                 title: finalTitle,
                 categoryId,
-                duration,
-                audioUrl: URL.createObjectURL(audioBlob),
-                waveform: generateWaveformData(),
+                duration: isTextOnly ? 0 : duration,
+                audioUrl: isTextOnly ? '' : URL.createObjectURL(audioBlob),
+                waveform: isTextOnly ? [] : generateWaveformData(),
                 transcript: transcript || '',
+                isTextOnly,
                 createdAt: new Date(),
                 createdAtMs: Date.now(),
                 isOffline: !navigator.onLine
@@ -1200,36 +1204,47 @@ async function saveNote(title, categoryId, audioBlob, duration, transcript, isSy
         }
 
         // Apply Template
-        transcript = applyCategoryTemplate(transcript, categoryId);
+        transcript = applyCategoryTemplate(cleanTranscript, categoryId);
 
-        els.uploadOverlay.classList.remove('hidden');
-        els.uploadProgressFill.style.width = '0%';
+        let audioUrl = '';
+        let audioPath = '';
+        let audioType = '';
+        let waveform = [];
 
-        // Upload
-        const { url: audioUrl, path: audioPath } = await uploadAudioToStorage(audioBlob, `users/${state.user.uid}/notes`);
+        if (!isTextOnly) {
+            els.uploadOverlay.classList.remove('hidden');
+            els.uploadProgressFill.style.width = '0%';
+            const uploaded = await uploadAudioToStorage(audioBlob, `users/${state.user.uid}/notes`);
+            audioUrl = uploaded.url;
+            audioPath = uploaded.path;
+            audioType = audioBlob.type;
+            waveform = generateWaveformData();
+        }
 
         // Save metadata to Firestore
-        const waveform = generateWaveformData();
         await addDoc(collection(db, 'users', state.user.uid, 'notes'), {
             title: title || `Notiz vom ${new Date().toLocaleDateString('de-DE')}`,
             categoryId,
-            duration,
+            duration: isTextOnly ? 0 : duration,
             audioUrl,
             audioPath,
-            audioType: audioBlob.type,
+            audioType,
+            isTextOnly,
             waveform,
             transcript: transcript || '',
             createdAt: serverTimestamp()
         });
 
         els.uploadOverlay.classList.add('hidden');
-        if (!isSync && navigator.onLine) {
+        if (!isTextOnly && !isSync && navigator.onLine) {
             triggerSeamlessReload('Notiz gespeichert!');
             return;
         }
         showToast('Notiz gespeichert!', 'success');
-        await loadNotes();
-        renderNotes();
+        if (!unsubNotesSnap) {
+            await loadNotes();
+            renderNotes();
+        }
     } catch (error) {
         console.error('Error saving note:', error);
         els.uploadOverlay.classList.add('hidden');
@@ -2960,15 +2975,12 @@ function renderNotes() {
     if (isEmpty) {
         els.notesList.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">🎙️</div>
+        <div class="empty-state-icon">📝</div>
         <h3>${state.searchQuery ? 'Keine Ergebnisse' : 'Noch keine Notizen'}</h3>
-        <p>${state.searchQuery ? 'Versuch es mit einem anderen Suchbegriff.' : 'Tippe auf den Aufnahme-Button, um deine erste Sprachnotiz zu erstellen.'}</p>
+        <p>${state.searchQuery ? 'Versuch es mit einem anderen Suchbegriff.' : 'Nutze das rote Mikrofon unten für eine Sprachnotiz oder tippe direkt eine Textnotiz.'}</p>
         ${!state.searchQuery ? `
-        <button class="empty-state-record-btn" title="Neue Aufnahme" style="margin:24px auto 0;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg, #ef4444, #dc2626);color:white;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(239, 68, 68, 0.4);cursor:pointer;transition:transform 0.2s;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
-            <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
-            </svg>
+        <button type="button" class="empty-state-text-btn" style="margin:18px auto 0;padding:11px 20px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;">
+          ✏️ Textnotiz schreiben
         </button>
         ` : ''}
       </div>
@@ -3233,9 +3245,25 @@ function openRecordModal(isAppend = false, noteId = null) {
         }
     }
     els.noteTitle.value = '';
+    const hdr = els.recordModal.querySelector('.modal-header h2');
+    if (hdr) hdr.textContent = isAppend ? 'Aufnahme anhängen' : 'Neue Aufnahme';
     initVisualizer();
     renderCategorySelect();
     openModal(els.recordModal);
+}
+
+function openTextNoteModal(prefill = {}) {
+    openRecordModal(false, null);
+    const hdr = els.recordModal.querySelector('.modal-header h2');
+    if (hdr) hdr.textContent = 'Neue Textnotiz';
+    els.recordSection.classList.add('hidden');
+    if (els.transcriptPreview) els.transcriptPreview.classList.add('hidden');
+    els.saveForm.classList.remove('hidden');
+    if (prefill.title) els.noteTitle.value = prefill.title;
+    if (prefill.transcript) els.noteTranscript.value = prefill.transcript;
+    setTimeout(() => {
+        if (els.noteTranscript) els.noteTranscript.focus();
+    }, 80);
 }
 
 function closeRecordModal(isSaving = false) {
@@ -3738,16 +3766,20 @@ function bindEvents() {
     });
 
     els.saveBtn.addEventListener('click', async () => {
-        if (!state.audioBlob) {
-            showToast('Keine Aufnahme vorhanden', 'error');
-            return;
-        }
-
         const duration = state.recordingDuration || 0;
         const blob = state.audioBlob;
         const transcript = els.noteTranscript.value.trim();
 
+        if (!blob && !transcript) {
+            showToast('Bitte Text eingeben oder Sprachaufnahme starten', 'error');
+            return;
+        }
+
         if (state.isAppending && state.appendingNoteId) {
+            if (!blob) {
+                showToast('Bitte für das Anhängen eine Aufnahme starten', 'error');
+                return;
+            }
             closeRecordModal(true);
             await appendNote(state.appendingNoteId, blob, duration, transcript);
             return;
@@ -3765,6 +3797,22 @@ function bindEvents() {
         await saveNote(title, categoryId, blob, duration, transcript);
         renderCategoryFilter();
     });
+
+    const btnNewText = document.getElementById('btn-new-text-note');
+    if (btnNewText) btnNewText.addEventListener('click', () => openTextNoteModal());
+
+    const btnSwitchText = document.getElementById('btn-switch-to-text');
+    if (btnSwitchText) {
+        btnSwitchText.addEventListener('click', () => {
+            if (state.isRecording) stopRecording();
+            const hdr = els.recordModal.querySelector('.modal-header h2');
+            if (hdr) hdr.textContent = 'Neue Textnotiz';
+            els.recordSection.classList.add('hidden');
+            if (els.transcriptPreview) els.transcriptPreview.classList.add('hidden');
+            els.saveForm.classList.remove('hidden');
+            setTimeout(() => { if (els.noteTranscript) els.noteTranscript.focus(); }, 60);
+        });
+    }
 
     // Categories Modal backdrop
     els.categoriesModal.addEventListener('click', (e) => {
@@ -3890,6 +3938,13 @@ function bindEvents() {
         if (seekBar) {
             e.stopPropagation();
             seekAudio(seekBar.dataset.seekId, e);
+            return;
+        }
+
+        const emptyTextBtn = target.closest('.empty-state-text-btn');
+        if (emptyTextBtn) {
+            e.stopPropagation();
+            openTextNoteModal();
             return;
         }
 
