@@ -1,6 +1,6 @@
 {
   "source": "github-pages-auto",
-  "fetchedAt": "2027-01-01T14:18:10Z",
+  "fetchedAt": "2027-01-01T21:24:51Z",
   "count": 14,
   "data": [
     {
@@ -145,8 +145,8 @@
         },
         "gemeindeschluessel": "09162000"
       },
-      "letzteMeldezeitpunkt": "2027-01-01T02:24:21Z",
-      "oldestMeldezeitpunkt": "2027-01-01T02:24:21Z",
+      "letzteMeldezeitpunkt": "2027-01-01T18:08:27Z",
+      "oldestMeldezeitpunkt": "2027-01-01T18:08:27Z",
       "maxBettenStatusEinschaetzungEcmo": "KEINE_ANGABE",
       "maxBettenStatusEinschaetzungHighCare": "KEINE_ANGABE"
     },
